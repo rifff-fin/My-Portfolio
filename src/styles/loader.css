@@ -1,19 +1,132 @@
-.loader-overlay-spline {
+.loader {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(
-    135deg,
-    var(--color-bg) 0%,
-    var(--color-bg-pure) 100%
-  );
+  inset: 0;
+  z-index: 9999;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 9999;
   overflow: hidden;
+}
+
+/* the two curtain halves that slide away to reveal the site */
+.loader__half {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50.5%;
+  background:
+    radial-gradient(90% 120% at 50% 100%, #1a120b 0%, transparent 60%),
+    #0a0a0b;
+}
+
+.loader__half--top {
+  top: 0;
+}
+
+.loader__half--bottom {
+  bottom: 0;
+  background:
+    radial-gradient(90% 120% at 50% 0%, #1a120b 0%, transparent 60%),
+    #0a0a0b;
+}
+
+.loader__center {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4rem;
+}
+
+.loader__logo {
+  position: relative;
+  width: clamp(92px, 14vw, 132px);
+  aspect-ratio: 248 / 375;
+}
+
+.loader__logo .fin-mark,
+.loader__node {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.loader__node {
+  mix-blend-mode: screen;
+}
+
+html[data-reduced] .loader__node {
+  display: none;
+}
+
+.loader__halo {
+  position: absolute;
+  inset: -45%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 122, 27, 0.28), transparent 70%);
+  animation: haloBreath 2.6s ease-in-out 1.2s infinite both;
+}
+
+@keyframes haloBreath {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.loader__name {
+  font-family: var(--font-code);
+  font-size: 0.78rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  animation: fadeUp 0.7s var(--ease-out) 0.6s both;
+}
+
+.loader__bar {
+  width: min(42vw, 220px);
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(244, 223, 200, 0.1);
+}
+
+.loader__bar span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+  animation: loadFill 2.3s cubic-bezier(0.3, 0.1, 0.3, 1) forwards;
+}
+
+@keyframes loadFill {
+  from {
+    transform: scaleX(0.04);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Hacking Style Text - Bottom Left */
@@ -27,7 +140,7 @@
 
 .hacking-prompt {
   font-family: var(--font-code);
-  font-size: clamp(1.25rem, 3vw, 2rem);
+  font-size: clamp(1rem, 2.4vw, 1.5rem);
   font-weight: var(--font-weight-normal);
   color: var(--color-primary);
   display: flex;
@@ -54,94 +167,41 @@
 }
 
 @keyframes blink {
-  0%, 50% {
+  0%,
+  50% {
     opacity: 1;
   }
-  51%, 100% {
+  51%,
+  100% {
     opacity: 0;
   }
 }
 
 @keyframes pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
-    text-shadow: 0 0 5px rgba(0, 200, 255, 0.6);
+    text-shadow: 0 0 5px rgba(255, 122, 27, 0.6);
   }
   50% {
     opacity: 0.7;
-    text-shadow: 0 0 15px rgba(0, 200, 255, 0.9);
+    text-shadow: 0 0 15px rgba(255, 122, 27, 0.9);
   }
-}
-
-/* Spline Container - Crop Bottom 25% */
-.spline-container {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-  pointer-events: auto;
-  overflow: hidden;
-}
-
-/* Wrapper to crop and overlay */
-.spline-container::before {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 35%;
-  background: linear-gradient(
-    to top,
-    var(--color-bg-pure) 0%,
-    var(--color-bg-pure) 45%,
-    rgba(10, 10, 10, 0.98) 65%,
-    rgba(10, 10, 10, 0.85) 80%,
-    transparent 100%
-  );
-  z-index: 10;
-  pointer-events: none;
-}
-
-/* Crop the spline viewer itself */
-.spline-container spline-viewer {
-  clip-path: inset(0 0 28% 0);
-  -webkit-clip-path: inset(0 0 28% 0);
 }
 
 @media (max-width: 768px) {
   .loader-hacking-text {
     bottom: 2.5rem;
     left: 1.5rem;
-  }
-  
-  .hacking-prompt {
-    font-size: clamp(1rem, 4vw, 1.5rem);
+    right: 1rem;
   }
 
-  .spline-container {
-    max-width: 100vw;
-    max-height: 100vh;
+  .hacking-prompt {
+    font-size: clamp(0.85rem, 3.6vw, 1.15rem);
   }
-  
-  .spline-container::before {
-    height: 35%;
-    background: linear-gradient(
-      to top,
-      var(--color-bg-pure) 0%,
-      var(--color-bg-pure) 40%,
-      rgba(10, 10, 10, 0.95) 60%,
-      rgba(10, 10, 10, 0.8) 75%,
-      transparent 100%
-    );
-  }
-  
-  .spline-container spline-viewer {
-    clip-path: inset(0 0 30% 0);
-    -webkit-clip-path: inset(0 0 30% 0);
+
+  .typing-text {
+    white-space: normal;
   }
 }
 
@@ -150,46 +210,9 @@
     bottom: 2rem;
     left: 1rem;
   }
-  
-  .hacking-prompt {
-    font-size: clamp(0.9rem, 4.5vw, 1.25rem);
-    gap: 0.4rem;
-  }
-  
-  .spline-container::before {
-    height: 38%;
-    background: linear-gradient(
-      to top,
-      var(--color-bg-pure) 0%,
-      var(--color-bg-pure) 45%,
-      rgba(10, 10, 10, 0.96) 65%,
-      rgba(10, 10, 10, 0.85) 80%,
-      transparent 100%
-    );
-  }
-  
-  .spline-container spline-viewer {
-    clip-path: inset(0 0 32% 0);
-    -webkit-clip-path: inset(0 0 32% 0);
-  }
-}
 
-@media (max-width: 390px) {
-  .loader-hacking-text {
-    bottom: 1.75rem;
-    left: 0.875rem;
-  }
-  
   .hacking-prompt {
-    font-size: clamp(0.85rem, 4.5vw, 1.15rem);
-  }
-  
-  .spline-container::before {
-    height: 40%;
-  }
-  
-  .spline-container spline-viewer {
-    clip-path: inset(0 0 33% 0);
-    -webkit-clip-path: inset(0 0 33% 0);
+    font-size: clamp(0.8rem, 4vw, 1rem);
+    gap: 0.4rem;
   }
 }

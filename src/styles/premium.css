@@ -1,0 +1,701 @@
+/* ---------------------------------------------------------
+   PREMIUM PASS — the finprojukti.tech design language across the portfolio:
+   restraint, hairlines, small radii, mono labels, two-voice headlines, and orange used
+   only as a signal (primary buttons, active states, a few accents). Loaded last.
+--------------------------------------------------------- */
+:root {
+  --hair: rgba(244, 223, 200, 0.09);
+  --hair-hi: rgba(244, 223, 200, 0.22);
+  --panel: rgba(13, 12, 11, 0.9);
+  --r: 6px;
+}
+
+/* ---------- section titles: light line + serif italic accent, no gradient ---------- */
+.app h2.split-text {
+  font-family: var(--font-body);
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  text-align: left;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--color-text-primary);
+}
+
+.app h2.split-text em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: #ffd2a8;
+}
+
+.app .fin-title {
+  font-family: var(--font-body);
+  font-weight: 300;
+  letter-spacing: -0.045em;
+}
+
+/* headers sit left, under their chapter label */
+.app .timeline-header,
+.app .projects-header,
+.app .achievements-header {
+  text-align: left;
+  margin-bottom: 2.5rem;
+}
+
+.app .skills-container {
+  align-items: stretch;
+}
+
+.app .skills-title {
+  margin-bottom: 2.5rem;
+}
+
+.app .timeline-title,
+.app .projects-title,
+.app .achievements-title {
+  margin-bottom: 0.75rem;
+}
+
+.app .timeline-subtitle,
+.app .projects-subtitle,
+.app .achievements-subtitle {
+  max-width: 60ch;
+  color: rgba(244, 223, 200, 0.6);
+}
+
+/* card titles: Inter, not the rounded display face */
+.app .expert-card h4,
+.app .fin-step h3,
+.app .fin-service h4,
+.app .fin-card h4,
+.app .timeline-card-title,
+.app .category-title,
+.app .achievement-name,
+.app .project-card__title {
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+/* ---------- surfaces: small radius, hairline, no glow ---------- */
+.app .expert-card,
+.app .fin-step,
+.app .fin-service,
+.app .fin-card,
+.app .timeline-card-new,
+.app .category-block,
+.app .project-card,
+.app .achievement-card,
+.app .contact-left,
+.app .contact-right {
+  border-radius: var(--r);
+  border: 1px solid var(--hair);
+  background: var(--panel);
+  box-shadow: none;
+}
+
+.app .expert-card:hover,
+.app .fin-service:hover,
+.app a.fin-card:hover,
+.app .timeline-card-new:hover,
+.app .category-block:hover,
+.app .project-card:hover,
+.app .achievement-card:hover {
+  border-color: var(--hair-hi);
+  background: rgba(18, 16, 14, 0.85);
+  box-shadow: none;
+}
+
+.app .fin-card--nfc {
+  background:
+    radial-gradient(80% 90% at 100% 0%, rgba(255, 122, 27, 0.08), transparent 60%),
+    var(--panel);
+}
+
+.app .fin-showcase {
+  border-radius: 8px;
+  border-color: var(--hair);
+  box-shadow: none;
+}
+
+.app .fin-step.is-active {
+  transform: none;
+  box-shadow: none;
+}
+
+.app .fin-service__icon {
+  border-radius: 4px;
+  width: 38px;
+  height: 38px;
+}
+
+.app .project-card__media,
+.app .fin-card__media {
+  border-bottom: 1px solid var(--hair);
+}
+
+.app .project-cover__icon {
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+/* ---------- labels, chips and badges: square-ish, mono ---------- */
+.app .fin-eyebrow__pill,
+.app .fin-badge,
+.app .project-badge,
+.app .filter-chip,
+.app .filter-btn,
+.app .projects-more,
+.app .project-card__tags li,
+.app .fin-card__tags span,
+.app .timeline-year-badge,
+.app .timeline-card-type {
+  border-radius: 3px;
+}
+
+.app .filter-chip,
+.app .filter-btn {
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--hair);
+  background: transparent;
+  color: rgba(244, 223, 200, 0.7);
+  font-family: var(--font-code);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  box-shadow: none;
+}
+
+.app .filter-chip:hover,
+.app .filter-btn:hover {
+  border-color: var(--hair-hi);
+  color: var(--color-text-primary);
+  background: transparent;
+}
+
+.app .filter-chip.is-active,
+.app .filter-btn.active {
+  border-color: var(--color-accent);
+  background: rgba(255, 122, 27, 0.1);
+  color: #ffd2a8;
+  box-shadow: none;
+}
+
+.app .filter-chip__count {
+  background: none;
+  color: inherit;
+  opacity: 0.6;
+}
+
+.app .projects-filters,
+.app .achievements-filters {
+  justify-content: flex-start;
+}
+
+.app .project-card__links a {
+  border-radius: 4px;
+}
+
+.app .projects-more {
+  font-family: var(--font-code);
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ---------- about: open layout, not a box ---------- */
+.app .about-card {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.app .about-card > h2 {
+  text-align: left;
+  margin-bottom: 1.5rem;
+}
+
+.app .about-icon {
+  display: none;
+}
+
+.app .lead {
+  max-width: 68ch;
+  color: rgba(244, 223, 200, 0.72);
+}
+
+.app .about-card > .lead:first-of-type {
+  font-family: var(--font-code);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent-alt);
+}
+
+.app .stats-row {
+  gap: 0;
+  margin: 2.75rem 0;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+}
+
+.app .stat-card,
+.app .stat-card:hover {
+  padding: 1.75rem 1.5rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  text-align: left;
+}
+
+.app .stat-card + .stat-card {
+  border-left: 1px solid var(--hair);
+}
+
+.app .stat-card h1 {
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: clamp(2.4rem, 1.8rem + 2.4vw, 3.6rem);
+  letter-spacing: -0.05em;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--color-text-primary);
+}
+
+.app .stat-card p {
+  margin-top: 0.4rem;
+  font-family: var(--font-code);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.app .expertise-title {
+  font-family: var(--font-body);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+}
+
+.app .expert-card li {
+  border-radius: 3px;
+}
+
+/* ---------- skills: tidy lists ---------- */
+.app .category-header {
+  padding-bottom: 1rem;
+  margin-bottom: 0.25rem;
+  border-bottom: 1px solid var(--hair);
+}
+
+.app .category-icon {
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  color: var(--color-accent);
+}
+
+.app .category-title {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--color-text-primary);
+}
+
+.app .skill-list {
+  list-style: none;
+}
+
+.app .skill-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid rgba(244, 223, 200, 0.05);
+  font-size: var(--fs-sm);
+  color: rgba(244, 223, 200, 0.82);
+}
+
+.app .skill-list li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.app .skill-list li::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  flex-shrink: 0;
+  background: var(--color-accent);
+  opacity: 0.7;
+}
+
+/* ---------- timeline ---------- */
+.app .timeline-dot {
+  width: 40px;
+  height: 40px;
+  border-width: 1px;
+  background: #0d0c0b;
+  box-shadow: none;
+}
+
+.app .timeline-dot svg {
+  width: 16px;
+  height: 16px;
+}
+
+.app .timeline-item-new.is-founder .timeline-dot {
+  box-shadow: 0 0 0 4px rgba(255, 122, 27, 0.08);
+}
+
+.app .timeline-year-badge {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--hair);
+  background: transparent;
+  font-family: var(--font-code);
+  font-weight: 400;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  color: var(--color-text-secondary);
+}
+
+.app .timeline-card-type {
+  padding: 0.15rem 0.45rem;
+  border: 1px solid currentColor;
+  background: transparent;
+  font-family: var(--font-code);
+  font-weight: 400;
+  font-size: 0.64rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.app .timeline-item-new.is-founder .timeline-card-new {
+  border-color: rgba(255, 122, 27, 0.35);
+  background:
+    radial-gradient(90% 120% at 0% 0%, rgba(255, 122, 27, 0.07), transparent 60%),
+    var(--panel);
+  box-shadow: none;
+}
+
+/* ---------- achievements ---------- */
+.app .achievement-icon-wrapper {
+  width: 44px;
+  height: 44px;
+  border-width: 1px;
+  border-radius: 4px;
+  background: transparent;
+}
+
+.app .achievement-icon-wrapper svg {
+  width: 20px;
+  height: 20px;
+}
+
+.app .achievement-card::before {
+  height: 1px;
+}
+
+.app .achievement-category {
+  font-family: var(--font-code);
+  font-weight: 400;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.app .achievement-date {
+  font-family: var(--font-code);
+  color: var(--color-text-muted);
+}
+
+.app .achievement-badge {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 3px;
+  background: transparent;
+  color: #ffd2a8;
+  font-family: var(--font-code);
+  font-weight: 400;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ---------- contact ---------- */
+.app .contact-form input,
+.app .contact-form textarea {
+  border-radius: 4px;
+  border: 1px solid var(--hair);
+  background: rgba(244, 223, 200, 0.02);
+}
+
+.app .contact-form input:focus,
+.app .contact-form textarea:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+
+.app .send-btn {
+  border-radius: 4px;
+  background: var(--color-accent);
+  color: #160a02;
+  box-shadow: none;
+}
+
+.app .send-btn:hover {
+  background: #ff9a4d;
+  box-shadow: none;
+}
+
+.app .info-item {
+  border-radius: 4px;
+}
+
+/* ---------- modal ---------- */
+.modal-container {
+  border-radius: 8px;
+}
+
+/* expertise lists: the same quiet square markers as the skills */
+.app .expert-card ul {
+  list-style: none;
+  padding-left: 0;
+}
+
+.app .expert-card li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0;
+  color: rgba(244, 223, 200, 0.8);
+}
+
+.app .expert-card li::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  flex-shrink: 0;
+  background: var(--color-accent);
+  opacity: 0.7;
+}
+
+/* =========================================================
+   COMPACT LAYOUT — no half-empty rows, no stacked padding
+   ========================================================= */
+
+/* sections already carry their spacing; wrappers don't add more at the bottom */
+.app .about-wrap,
+.app .skills-container,
+.app .contact-section,
+.app .projects-wrap-new,
+.app .achievements-container,
+.app .timeline-wrap-new,
+.app .fin-wrap {
+  padding-bottom: 0;
+}
+
+.app .fin-subhead {
+  margin-top: 3rem;
+}
+
+.app .fin-showcase {
+  aspect-ratio: 1 / 1;
+  max-height: 520px;
+}
+
+/* timeline: one column (year | rail | entry) instead of a half-empty zig-zag */
+.app .timeline-wrap-new {
+  max-width: var(--content-w);
+}
+
+.app .timeline-line__fill {
+  display: none;
+}
+
+@media (min-width: 769px) {
+  .app .timeline-container {
+    padding: 0;
+  }
+
+  .app .timeline-line {
+    left: 150px;
+    width: 1px;
+    transform: none;
+    background: var(--hair);
+  }
+
+  .app .timeline-item-new,
+  .app .timeline-item-new.left,
+  .app .timeline-item-new.right {
+    grid-template-columns: 130px 40px minmax(0, 1fr);
+    grid-template-areas: "year dot card";
+    column-gap: 0;
+    align-items: start;
+    margin-bottom: 1rem;
+  }
+
+  .app .timeline-item-new .timeline-year-badge {
+    justify-self: start;
+    margin: 0.85rem 0 0;
+  }
+
+  .app .timeline-item-new .timeline-dot {
+    justify-self: center;
+    margin-top: 0.5rem;
+  }
+
+  .app .timeline-item-new .timeline-card-new {
+    margin-left: 1.25rem;
+    max-width: 780px;
+  }
+}
+
+/* achievements: three columns, icon beside the title */
+@media (min-width: 900px) {
+  .app .achievements-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.app .achievement-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: 1rem;
+  align-items: start;
+  padding: 1.25rem 1.35rem;
+}
+
+.app .achievement-icon-wrapper {
+  margin: 0;
+}
+
+/* featured projects: full width, image beside the text, nothing left empty */
+@media (min-width: 641px) {
+  .app .project-card.is-featured {
+    grid-column: 1 / -1;
+  }
+
+  .app .project-card.is-featured .project-card__media {
+    flex: 1.35;
+    min-height: 0; /* the image takes the text's height: no gap under the tags */
+  }
+
+  /* the picture fills whatever height the text needs, instead of setting the height itself */
+  .app .project-card.is-featured .project-card__media > img,
+  .app .project-card.is-featured .project-card__media > .project-cover {
+    position: absolute;
+    inset: 0;
+  }
+
+  .app .project-card.is-featured .project-card__body {
+    flex: 1;
+  }
+}
+
+/* =========================================================
+   FINPROJUKTI.TECH HOVER MODE — a signal line draws across the top of a card,
+   the surface lifts a shade, covers zoom a touch
+   ========================================================= */
+.app .project-card,
+.app .achievement-card,
+.app .fin-service,
+.app .timeline-card-new,
+.app .expert-card,
+.app .category-block {
+  position: relative;
+}
+
+.app .project-card::after,
+.app .achievement-card::after,
+.app .fin-service::after,
+.app .timeline-card-new::after,
+.app .expert-card::after,
+.app .category-block::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  height: 1px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.app .project-card:hover::after,
+.app .achievement-card:hover::after,
+.app .fin-service:hover::after,
+.app .timeline-card-new:hover::after,
+.app .expert-card:hover::after,
+.app .category-block:hover::after,
+.app .achievement-card:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.app .achievement-card::before {
+  display: none;
+}
+
+/* =========================================================
+   CERTIFICATE PREVIEW — floats beside the cursor over an achievement
+   ========================================================= */
+.cert-preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  width: 300px;
+  pointer-events: none;
+  transform-origin: 20% 80%;
+}
+
+.cert-preview__img {
+  display: block;
+  width: 100%;
+  max-height: 230px;
+  object-fit: cover;
+  object-position: top center;
+  border: 6px solid #f4ede4;
+  border-radius: 4px;
+  background: #f4ede4;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+
+/* a second certificate fans out behind the first */
+.cert-preview__img--1 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  transform: rotate(7deg) translate(26px, 10px);
+  filter: brightness(0.85);
+}
+
+.cert-preview__hint {
+  display: inline-block;
+  margin-top: 0.6rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid rgba(255, 122, 27, 0.6);
+  border-radius: 3px;
+  background: rgba(10, 9, 8, 0.9);
+  color: #ffd2a8;
+  font-family: var(--font-code);
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+@media (hover: none) {
+  .cert-preview {
+    display: none;
+  }
+}

@@ -186,3 +186,8 @@
     font-size: 0.85rem;
   }
 }
+
+.send-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}

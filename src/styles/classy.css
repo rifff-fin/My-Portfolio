@@ -1,0 +1,428 @@
+/* ---------------------------------------------------------
+   CLASSY PASS — loaded last (main.jsx). Editorial structure as on finprojukti.tech:
+   hairline grids instead of floating cards, quiet text links instead of button rows,
+   title-left / intro-right section headers, a closing Contact and a real footer.
+--------------------------------------------------------- */
+:root {
+  --line: rgba(244, 223, 200, 0.1);
+}
+
+/* ---------- section headers: title left, intro bottom-right ---------- */
+@media (min-width: 900px) {
+  .app .timeline-header,
+  .app .projects-header,
+  .app .achievements-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 2rem;
+  }
+
+  .app .timeline-subtitle,
+  .app .projects-subtitle,
+  .app .achievements-subtitle {
+    justify-self: end;
+    max-width: 34ch;
+    margin: 0 0 0.4rem;
+    text-align: left;
+  }
+}
+
+/* ---------- hairline grids: cells share thin rules, no floating boxes ---------- */
+.app :is(.fin-services, .fin-steps, .expertise-grid, .categories-wrapper, .achievements-grid, .projects-grid) {
+  gap: 0;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+
+.app :is(.fin-services, .fin-steps, .expertise-grid, .categories-wrapper, .achievements-grid, .projects-grid) > * {
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  margin: 0;
+}
+
+.app :is(.fin-service, .fin-step, .category-block, .achievement-card, .project-card) {
+  background: rgba(11, 10, 9, 0.92);
+}
+
+.app :is(.fin-service, .fin-step, .category-block, .achievement-card, .project-card):hover {
+  background: rgba(20, 18, 16, 0.95);
+}
+
+/* the expertise card lives inside its grid cell */
+.app .expertise-grid > * > .expert-card {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: rgba(11, 10, 9, 0.92);
+}
+
+.app .fin-step,
+.app .fin-step.is-lit,
+.app .fin-step.is-active {
+  border-color: var(--line);
+}
+
+.app .fin-step.is-active {
+  background: rgba(255, 122, 27, 0.07);
+}
+
+.app .fin-service {
+  padding: 1.75rem;
+}
+
+.app .category-block {
+  padding: 1.75rem;
+}
+
+.app .achievement-card {
+  padding: 1.6rem 1.75rem;
+}
+
+.app .project-card__media {
+  border-radius: 0;
+}
+
+/* ---------- studio sub-heads: light, a plain mono number ---------- */
+.app .fin-subhead {
+  font-family: var(--font-body);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  margin-bottom: 1.75rem;
+}
+
+.app .fin-subhead span {
+  padding: 0;
+  border: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+}
+
+.app .fin-service__icon {
+  width: auto;
+  height: auto;
+  margin-bottom: 1.4rem;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+}
+
+.app .fin-service:hover .fin-service__icon {
+  transform: none;
+}
+
+.app .fin-eyebrow__pill {
+  border-color: var(--line);
+  background: transparent;
+}
+
+/* ---------- project links: quiet mono text, the card stays calm ---------- */
+.app .project-card__links {
+  gap: 1.5rem;
+  padding-top: 0.9rem;
+}
+
+.app .project-card__links a,
+.app .project-card__links a.is-primary {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-code);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.app .project-card__links a.is-primary {
+  color: #ffb27a;
+}
+
+.app .project-card__links a:hover,
+.app .project-card__links a.is-primary:hover {
+  background: none;
+  color: #fff;
+}
+
+.app .project-card__links svg {
+  order: 2;
+}
+
+/* ---------- contact: the closing statement ---------- */
+.app .contact-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(2.5rem, 6vw, 6rem);
+  align-items: start;
+  padding-top: 1.5rem;
+}
+
+.app .contact-title {
+  margin-bottom: 1.25rem;
+}
+
+.app .contact-note {
+  max-width: 40ch;
+  margin-bottom: 2.25rem;
+  font-size: var(--fs-md);
+  color: rgba(244, 223, 200, 0.62);
+}
+
+.app .contact-direct {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.app .contact-email {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: clamp(1.3rem, 1rem + 1.4vw, 2rem);
+  letter-spacing: -0.03em;
+  text-decoration: none;
+  color: var(--color-text-primary);
+  background: linear-gradient(var(--color-accent), var(--color-accent)) left bottom / 0 1px no-repeat;
+  transition: background-size 0.5s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s ease;
+}
+
+.app .contact-email:hover {
+  color: #ffd2a8;
+  background-size: 100% 1px;
+}
+
+.app .contact-email svg {
+  transition: transform 0.3s ease;
+}
+
+.app .contact-email:hover svg {
+  transform: translate(3px, -3px);
+}
+
+.app .contact-phone {
+  width: fit-content;
+  font-family: var(--font-code);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  color: var(--color-text-secondary);
+}
+
+.app .contact-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.75rem;
+  margin-top: 1.5rem;
+  list-style: none;
+}
+
+.app .contact-socials a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-code);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-text-secondary);
+}
+
+.app .contact-socials a:hover {
+  color: #fff;
+}
+
+.app .contact-form-wrap {
+  padding: 2rem;
+  border: 1px solid var(--line);
+  background: rgba(11, 10, 9, 0.92);
+}
+
+.app .contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.app .field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.app .field > span {
+  font-family: var(--font-code);
+  font-size: 0.64rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.app .contact-form input,
+.app .contact-form textarea {
+  width: 100%;
+  padding: 0.6rem 0;
+  border: 0;
+  border-bottom: 1px solid rgba(244, 223, 200, 0.18);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  resize: vertical;
+  transition: border-color 0.3s ease;
+}
+
+.app .contact-form input:focus,
+.app .contact-form textarea:focus {
+  outline: none;
+  border-bottom-color: var(--color-accent);
+}
+
+.app .contact-form__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.app .contact-form .send-btn {
+  width: auto;
+  padding: 0.85rem 1.4rem;
+}
+
+.app .contact-form .status {
+  margin: 0;
+  font-family: var(--font-code);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 860px) {
+  .app .contact-section {
+    grid-template-columns: 1fr;
+  }
+
+  .app .contact-form-wrap {
+    padding: 1.5rem;
+  }
+}
+
+/* ---------- footer ---------- */
+.app .site-footer {
+  display: block;
+  padding: clamp(3rem, 7vh, 5rem) max(4vw, 1rem) 1.5rem;
+  border-top: 1px solid var(--line);
+  background: rgba(7, 7, 7, 0.92);
+}
+
+.app .site-footer__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  max-width: var(--content-w);
+  margin: 0 auto;
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.app .site-footer__name {
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3rem);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  color: var(--color-text-primary);
+}
+
+.app .site-footer__name em {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: #ffd2a8;
+}
+
+.app .site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.75rem;
+}
+
+.app .site-footer__links a,
+.app .site-footer__top-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-code);
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.app .site-footer__links a:hover,
+.app .site-footer__top-link:hover {
+  color: #fff;
+}
+
+.app .site-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: var(--content-w);
+  margin: 0 auto;
+  padding-top: 1.25rem;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+.app .site-footer__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.app .site-footer__brand .fin-mark {
+  width: auto;
+  height: 15px;
+}
+
+.app .easter {
+  max-width: var(--content-w);
+  margin: 0.75rem auto 0;
+  text-align: left;
+}
+
+/* the closing line is the biggest statement after the hero */
+.app .contact-section h2.contact-title {
+  font-family: var(--font-body);
+  font-size: var(--fs-display);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+
+/* service icons line up with the text, left */
+.app .fin-service__icon {
+  display: inline-flex;
+}

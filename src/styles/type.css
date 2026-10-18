@@ -1,0 +1,189 @@
+/* ---------------------------------------------------------
+   TYPE SCALE — one set of sizes for every section.
+   Loaded last (main.jsx), so it settles the per-section sizes the component stylesheets
+   had drifted into. Sizes are fluid: the first clamp value is the phone size.
+--------------------------------------------------------- */
+:root {
+  --fs-label: 0.75rem; /* 12px: mono labels, tags */
+  --fs-sm: clamp(0.875rem, 0.85rem + 0.12vw, 0.95rem); /* 14 → 15px: card text */
+  --fs-base: 1rem;
+  --fs-md: clamp(1rem, 0.95rem + 0.25vw, 1.125rem); /* 16 → 18px: leads, subtitles */
+  --fs-lg: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); /* 17 → 20px: card titles */
+  --fs-xl: clamp(1.3rem, 1.15rem + 0.7vw, 1.75rem); /* 21 → 28px: sub-heads */
+  --fs-h2: clamp(2rem, 1.45rem + 2.2vw, 3rem); /* 32 → 48px: section titles */
+  --fs-display: clamp(2.25rem, 1.5rem + 3vw, 3.5rem); /* 36 → 56px: Fin headline */
+}
+
+/* form controls don't inherit the page font by default (they rendered in Arial) */
+input,
+textarea,
+select,
+button {
+  font: inherit;
+}
+
+body {
+  font-size: var(--fs-base);
+  line-height: 1.6;
+}
+
+/* ---------- section titles: one size, one voice ---------- */
+.app h2.split-text {
+  font-family: var(--font-heading);
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.app .fin-title {
+  font-size: var(--fs-display);
+  line-height: 1.05;
+}
+
+/* ---------- leads and subtitles ---------- */
+.app .lead,
+.app .fin-lede,
+.app .timeline-subtitle,
+.app .projects-subtitle,
+.app .achievements-subtitle,
+.app .small-note {
+  font-size: var(--fs-md);
+  line-height: 1.65;
+}
+
+/* ---------- sub-heads ---------- */
+.app .expertise-title,
+.app .fin-subhead,
+.app .contact-section h2 {
+  font-family: var(--font-heading);
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+/* ---------- card titles ---------- */
+.app .expert-card h4,
+.app .fin-step h3,
+.app .fin-service h4,
+.app .fin-card h4,
+.app .timeline-card-title,
+.app .category-title,
+.app .achievement-name,
+.app .project-card__title {
+  font-family: var(--font-heading);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.app .fin-card--feature h4,
+.app .project-card.is-featured .project-card__title {
+  font-size: var(--fs-xl);
+}
+
+/* ---------- card text ---------- */
+.app .expert-card p,
+.app .expert-card li,
+.app .fin-step p,
+.app .fin-service p,
+.app .fin-card p,
+.app .timeline-card-desc,
+.app .project-card__desc,
+.app .achievement-desc,
+.app .skill-name,
+.app .skill-percent,
+.app .info-item {
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+/* ---------- labels: never below 12px ---------- */
+.app .project-card__kicker,
+.app .fin-card__kicker,
+.app .project-card__tags li,
+.app .fin-card__tags span,
+.app .timeline-card-type,
+.app .achievement-category,
+.app .achievement-date,
+.app .stat-card p {
+  font-size: var(--fs-label);
+}
+
+.app .stat-card p {
+  font-size: var(--fs-sm);
+}
+
+.app .filter-chip,
+.app .filter-btn {
+  font-size: 0.875rem;
+}
+
+/* ---------- numbers ---------- */
+.app .stat-card h1 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 1.35rem + 1.6vw, 2.5rem);
+  line-height: 1.1;
+}
+
+.app .timeline-year-badge {
+  font-size: clamp(0.95rem, 0.85rem + 0.4vw, 1.25rem);
+}
+
+/* ---------- hero ---------- */
+.app .doto {
+  font-family: var(--font-body); /* "Doto" was never loaded; it fell back to Arial */
+}
+
+.app .hero-title {
+  font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.9rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.app .hero-desc {
+  font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.05rem);
+  line-height: 1.6;
+}
+
+.app .hero-name {
+  font-family: var(--font-heading);
+  font-size: clamp(1.3rem, 1.15rem + 0.6vw, 1.6rem);
+  letter-spacing: -0.01em;
+}
+
+.app .hero-alias {
+  font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.05rem);
+}
+
+.app .hero-sub {
+  font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.05rem);
+}
+
+.app .btn,
+.app .send-btn {
+  font-size: clamp(0.95rem, 0.92rem + 0.1vw, 1rem);
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* ---------- nav ---------- */
+.app .nav-link {
+  font-size: 0.9rem;
+}
+
+/* 16px fields: smaller ones make iPhones zoom in on focus */
+.app .contact-form input,
+.app .contact-form textarea {
+  font-size: 1rem;
+}
+
+.app .hero-name,
+.app .hero-alias {
+  line-height: 1.25;
+}

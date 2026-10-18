@@ -1,0 +1,42 @@
+.fin-mark {
+  display: block;
+  overflow: visible;
+}
+
+.fin-mark__ball,
+.fin-mark__foot {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Draw-on: foot pops, the stroke climbs the steps, the node lands */
+.fin-mark--draw .fin-mark__path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: finDraw 1.3s var(--ease-out) 0.35s forwards;
+}
+
+.fin-mark--draw .fin-mark__foot {
+  animation: finPop 0.55s var(--ease-spring) 0.1s both;
+}
+
+.fin-mark--draw .fin-mark__ball {
+  animation: finPop 0.7s var(--ease-spring) 1.5s both;
+}
+
+@keyframes finDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes finPop {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}

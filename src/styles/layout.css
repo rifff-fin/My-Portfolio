@@ -1,0 +1,85 @@
+/* ---------------------------------------------------------
+   LAYOUT POLISH — loaded last (main.jsx), next to type.css.
+   One content width for every section, so each chapter head lines up with the content
+   under it, and calmer spacing between the head and the section.
+--------------------------------------------------------- */
+:root {
+  --content-w: 1120px;
+}
+
+.chapter,
+.app .contact-section,
+.app .projects-wrap-new,
+.app .achievements-container,
+.app .fin-wrap {
+  max-width: var(--content-w);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* these sit inside a 1rem-padded wrapper, so they are 2rem narrower to share the edges */
+.app .about-card,
+.app .categories-wrapper {
+  max-width: calc(var(--content-w) - 2rem);
+}
+
+/* the chapter head already opens each section: wrappers start close under it */
+.app .about-wrap,
+.app .skills-container,
+.app .contact-section,
+.app .projects-wrap-new,
+.app .achievements-container,
+.app .timeline-wrap-new,
+.app .fin-wrap {
+  padding-top: 1.5rem;
+}
+
+.app .about-wrap {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+/* ---------- skills: lighter cards, no box inside a box, no stretched columns ---------- */
+.app .categories-wrapper {
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.app .category-block {
+  padding: 1.4rem 1.5rem 1.5rem;
+}
+
+.app .skills-grid {
+  gap: 1.05rem;
+}
+
+.app .skill-item,
+.app .skill-item:hover {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+
+.app .skill-header {
+  gap: 1rem;
+}
+
+.app .soft-divider {
+  display: none;
+}
+
+/* ---------- contact: the primary button matches the rest of the site ---------- */
+.app .send-btn {
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--sand-dark) 0%, #ffd2a8 55%, var(--color-accent) 130%);
+  color: var(--black);
+  box-shadow: 0 10px 30px rgba(255, 122, 27, 0.18);
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.app .send-btn:hover {
+  box-shadow: 0 14px 40px rgba(255, 122, 27, 0.35);
+}

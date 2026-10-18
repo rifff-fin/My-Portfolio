@@ -1,10 +1,8 @@
-/* Modern Portfolio Design Tokens - Professional Sand/Beige Dark Theme */
-
-/* Import Google Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@300;400;600;700&display=swap');
+/* Design tokens — sand/beige on near-black, with the Fin Projukti orange as the one accent.
+   Fonts are loaded from index.html (a CSS @import here would block rendering). */
 
 :root {
-  /* Colors - Professional Sand/Beige Dark Theme */
+  /* Colors */
   --color-primary: #C2B280;
   --color-primary-dark: #C3B091;
   --color-text-primary: #F5F5DC;
@@ -16,10 +14,10 @@
   --color-surface-hover: rgba(245, 245, 220, 0.08);
   --color-border: rgba(244, 223, 200, 0.15);
   --color-border-hover: rgba(244, 223, 200, 0.35);
-  --color-accent: #00C8FF;
-  --color-accent-alt: #2878FF;
+  --color-accent: #FF7A1B; /* the Fin logo orange */
+  --color-accent-alt: #FF9A4D; /* lighter orange for small text */
   --color-dark: #3B3C36;
-  
+
   /* Legacy compatibility */
   --bg: var(--color-bg);
   --panel: #0f0f10;
@@ -27,19 +25,20 @@
   --text-muted: var(--color-text-muted);
   --accent-1: var(--color-accent-alt);
   --accent-2: var(--color-accent);
-  
+
   /* Typography */
   --font-heading: 'Space Grotesk', system-ui, -apple-system, sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-code: 'JetBrains Mono', 'Courier New', monospace;
+  --font-code: 'JetBrains Mono', ui-monospace, 'Courier New', monospace;
+  --font-serif: 'Instrument Serif', Georgia, serif;
   --font-main: var(--font-body);
-  
+
   /* Font Weights */
   --font-weight-light: 300;
   --font-weight-normal: 400;
   --font-weight-medium: 600;
   --font-weight-bold: 700;
-  
+
   /* Spacing Scale */
   --space-xs: 0.5rem;
   --space-sm: 1rem;
@@ -47,38 +46,43 @@
   --space-lg: 2rem;
   --space-xl: 3rem;
   --space-2xl: 4rem;
-  
+
   /* Border Radius */
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 24px;
   --radius-full: 9999px;
-  
-  /* Shadows - Glassmorphic Elevation */
+
+  /* Shadows */
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
   --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.6);
   --shadow-xl: 0 24px 64px rgba(0, 0, 0, 0.7);
-  --shadow-glow: 0 0 20px rgba(194, 178, 128, 0.3);
-  --shadow-glow-strong: 0 0 30px rgba(194, 178, 128, 0.5);
-  
-  /* Transitions */
+  --shadow-glow: 0 0 20px rgba(255, 122, 27, 0.25);
+  --shadow-glow-strong: 0 0 30px rgba(255, 122, 27, 0.4);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --transition-fast: 0.2s ease;
   --transition-base: 0.3s ease;
   --transition-slow: 0.5s ease;
-  
+
   /* Blur Effects */
   --blur-sm: blur(8px);
   --blur-md: blur(12px);
   --blur-lg: blur(16px);
 }
 
-/* Prefer reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  * { 
-    animation-duration: 0.01ms !important; 
-    animation-iteration-count: 1 !important; 
-    transition-duration: 0.01ms !important; 
-  }
+/* Reduced motion (the OS setting or the header's Motion switch, see lib/motionPref.js):
+   decorative loops stop and entrances finish at once; colour and opacity changes stay. */
+html[data-reduced] *,
+html[data-reduced] *::before,
+html[data-reduced] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
 }

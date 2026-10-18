@@ -1,6 +1,3 @@
-/* Import design tokens */
-@import "./vars.css";
-
 /* Legacy color variables for compatibility */
 :root {
   --black: var(--color-bg-pure);
@@ -18,81 +15,105 @@
   padding: 0;
 }
 
-html,
-body,
-#root {
-  height: 100%;
+/* The page scrolls the window (Lenis smooths it); no scroll container, no snapping. */
+html {
+  background: var(--color-bg);
+  color-scheme: dark;
+  scroll-padding-top: 64px; /* the fixed header; Lenis and native jumps both use it */
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
+  min-height: 100%;
   font-family: var(--font-main);
-  background: var(--bg);
+  background: var(--color-bg);
   color: var(--text-main);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow: hidden;
-  overflow-x: hidden;
-  width: 100%;
-  position: relative;
+  overflow-x: clip;
 }
 
-/* Main scroll area with smooth scroll + snap */
-.main-scroll {
-  height: 100vh;
-  overflow-y: auto;
-  scroll-snap-type: y mandatory;
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
+::selection {
+  background: rgba(255, 122, 27, 0.35);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.app {
+  position: relative;
+  isolation: isolate;
+}
+
+main,
+.site-footer {
+  position: relative;
+  z-index: 1;
 }
 
 /* Sections */
 main section {
-  min-height: 100vh;
-  scroll-snap-align: start;
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 8px 8vw 4rem; /* top padding for fixed header */
+  padding: clamp(2.5rem, 7vh, 4.5rem) 8vw;
 }
 
-/* Mobile section padding */
+/* each section's wrapper fills the width (its own max-width still applies); without this
+   a centred flex child sizes to its content and can spill past a phone screen */
+main section > * {
+  width: 100%;
+  min-width: 0;
+}
+
+main section#hero {
+  overflow-x: clip; /* the hero background bleeds past the padding on purpose */
+  min-height: 100svh;
+  justify-content: center;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
 @media (max-width: 768px) {
   main section {
-    padding: 8px 3vw 3rem;
-    min-height: auto;
-  }
-}
-
-@media (max-width: 480px) {
-  main section {
-    padding: 8px 4vw 3rem;
-  }
-
-  body {
-    font-size: 16px;
+    padding: 2.5rem 4vw;
   }
 }
 
 /* Links */
 a {
   color: inherit;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, opacity 0.2s ease;
 }
 a:hover {
-  opacity: 0.95;
   color: var(--sand-mid);
 }
 
 /* Footer */
 .site-footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem 1.2rem;
+  gap: 0.75rem;
+  padding: 1.25rem clamp(1rem, 4vw, 2rem);
   color: var(--text-muted);
-  background: rgba(8, 8, 8, 0.65);
-  border-top: 1px solid rgba(255, 255, 255, 0.02);
+  font-size: 0.9rem;
+  background: rgba(8, 8, 8, 0.7);
+  border-top: 1px solid rgba(244, 223, 200, 0.08);
+}
+.site-footer__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.site-footer__brand .fin-mark {
+  height: 16px;
+  width: auto;
 }
 .site-footer .footer-right {
   display: flex;
@@ -104,20 +125,80 @@ a:hover {
   text-decoration: none;
   font-weight: 600;
 }
+.site-footer a:hover {
+  color: var(--color-accent-alt);
+}
+.egg-btn {
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.25rem;
+}
+.easter {
+  width: 100%;
+  text-align: right;
+  font-size: 0.85rem;
+}
+
+/* Split headings (useScrollMotion): each masked line paints the heading's gradient itself,
+   since a parent's background-clip: text does not reach transformed children */
+[data-reveal="lines"] * {
+  background: inherit;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* Chapter heads (components/Chapter.jsx) */
+.chapter {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto 0.5rem;
+  padding: 0 var(--space-sm);
+}
+.chapter__label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+  font-family: var(--font-code);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.chapter__n {
+  color: var(--color-accent);
+}
+.chapter__star {
+  margin-left: auto;
+  color: var(--color-accent-alt);
+  font-size: 0.8rem;
+}
+.chapter hr {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(90deg, rgba(255, 122, 27, 0.6), rgba(244, 223, 200, 0.14) 40%, transparent);
+}
 
 /* Utility */
 .muted {
   color: var(--text-muted);
 }
 
-/* Scrollbar styling (optional for dark/sand theme) */
-.main-scroll::-webkit-scrollbar {
+/* Scrollbar */
+html::-webkit-scrollbar {
   width: 8px;
 }
-.main-scroll::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.02);
+html::-webkit-scrollbar-track {
+  background: #0a0a0a;
 }
-.main-scroll::-webkit-scrollbar-thumb {
-  background: var(--sand-mid);
+html::-webkit-scrollbar-thumb {
+  background: rgba(244, 223, 200, 0.25);
   border-radius: 4px;
+}
+html::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent);
 }

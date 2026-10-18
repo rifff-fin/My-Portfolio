@@ -1,0 +1,172 @@
+/* riff — the Fin logo character, bottom-left */
+.mascot-wrap {
+  position: fixed;
+  left: 8px;
+  bottom: 6px;
+  z-index: 80;
+  width: 160px;
+  height: 200px;
+  opacity: 0;
+  transform: translateY(30px);
+  pointer-events: none;
+  transition: opacity 0.6s ease, transform 0.6s var(--ease-out);
+}
+
+.mascot-wrap.is-ready {
+  opacity: 1;
+  transform: none;
+}
+
+.mascot-wrap.is-tucked {
+  opacity: 0;
+  transform: translateY(130%);
+}
+
+.mascot-wrap.is-ready:not(.is-tucked) > * {
+  pointer-events: auto;
+}
+
+.mascot {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.mascot canvas {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mascot:focus-visible {
+  outline-offset: -4px;
+  border-radius: 14px;
+}
+
+.mascot__shadow {
+  position: absolute;
+  left: 22%;
+  right: 30%;
+  bottom: 6px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 122, 27, 0.35), transparent);
+}
+
+/* the small chat icon above riff's head */
+.mascot-chat {
+  position: absolute;
+  top: 2px;
+  left: 104px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50% 50% 50% 4px;
+  border: 1px solid rgba(255, 122, 27, 0.55);
+  background: rgba(16, 12, 9, 0.92);
+  color: #ffb27a;
+  cursor: pointer;
+  animation: chatBob 2.4s ease-in-out infinite;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.mascot-chat:hover {
+  background: var(--color-accent);
+  color: #1a0d03;
+}
+
+@keyframes chatBob {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+/* speech bubble */
+.mascot-bubble {
+  position: absolute;
+  left: 18px;
+  bottom: calc(100% - 6px);
+  z-index: 3;
+  display: flex;
+  gap: 7px;
+  align-items: flex-start;
+  width: max-content;
+  max-width: min(260px, calc(100vw - 40px));
+  padding: 0.6rem 0.8rem;
+  border-radius: 14px 14px 14px 4px;
+  border: 1px solid rgba(255, 122, 27, 0.45);
+  background: rgba(18, 13, 10, 0.95);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), 0 0 24px rgba(255, 122, 27, 0.1);
+  color: var(--color-text-primary);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  transform-origin: 10% 100%;
+  pointer-events: none;
+}
+
+.mascot-bubble::after {
+  content: "";
+  position: absolute;
+  left: 22px;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  border-right: 1px solid rgba(255, 122, 27, 0.45);
+  border-bottom: 1px solid rgba(255, 122, 27, 0.45);
+  background: rgba(18, 13, 10, 0.95);
+  transform: rotate(45deg);
+}
+
+.mascot-bubble__icon {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--color-accent);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .mascot-wrap {
+    left: 2px;
+    bottom: 2px;
+    width: 104px;
+    height: 130px;
+  }
+
+  .mascot-chat {
+    left: 66px;
+    width: 26px;
+    height: 26px;
+  }
+
+  .mascot-bubble {
+    left: 10px;
+    font-size: 0.8rem;
+  }
+}
+
+/* near the right edge the bubble opens to the left */
+.mascot-wrap.is-right .mascot-bubble {
+  left: auto;
+  right: 18px;
+  border-radius: 14px 14px 4px 14px;
+  transform-origin: 90% 100%;
+}
+
+.mascot-wrap.is-right .mascot-bubble::after {
+  left: auto;
+  right: 22px;
+}
