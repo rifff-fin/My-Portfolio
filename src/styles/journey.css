@@ -316,10 +316,11 @@ html.dust .dust-fallback {
 .finale__fin {
   margin: 0;
   text-align: center;
-  font-family: var(--font-serif);
-  font-style: italic;
+  font-family: var(--font-heading);
+  font-weight: 700;
   font-size: clamp(6rem, 22vw, 15rem);
   line-height: 1;
+  letter-spacing: -0.06em;
   color: var(--color-accent);
 }
 

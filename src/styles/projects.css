@@ -74,11 +74,8 @@
 }
 
 .case__title em {
-  font-family: var(--font-serif);
-  font-stretch: normal;
-  font-weight: 400;
-  text-transform: none;
-  color: #ffd2a8;
+  font-style: normal;
+  color: var(--color-accent);
 }
 
 /* the arrow keeps leaning forward: from one version to the next */

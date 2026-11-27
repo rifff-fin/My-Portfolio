@@ -220,7 +220,7 @@ export function buildTimeZone({ scene, mats, station, nextStation, curve, block,
           g.stroke();
         }
         g.fillStyle = "rgba(255,210,122,0.9)";
-        g.font = "italic 400 70px 'Instrument Serif', serif";
+        g.font = "600 60px Archivo, sans-serif";
         g.textAlign = "center";
         g.textBaseline = "middle";
         ["XII", "III", "VI", "IX"].forEach((s, i) => {

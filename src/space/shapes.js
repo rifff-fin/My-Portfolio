@@ -215,13 +215,13 @@ export function burstShape(N) {
   return { pts: out, box: { w: 1, h: 1 }, fill: 0.2 };
 }
 
-/* ---------- the word (the end): "Fin." in the serif italic ---------- */
+/* ---------- the word (the end): "Fin." in the heading font, heavy ---------- */
 export async function wordShape(text, N) {
-  const font = 'italic 400 200px "Instrument Serif"';
+  const font = '700 200px "Archivo"';
   try {
     await document.fonts.load(font);
   } catch {
-    /* falls back to the browser's serif */
+    /* falls back to the browser's sans */
   }
   const probe = canvas2d(4, 4);
   probe.font = font;

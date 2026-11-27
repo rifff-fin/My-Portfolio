@@ -33,7 +33,6 @@
   --font-heading: 'Archivo', system-ui, -apple-system, sans-serif; /* variable width: 62% condensed → 125% wide */
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
   --font-code: 'JetBrains Mono', ui-monospace, 'Courier New', monospace;
-  --font-serif: 'Instrument Serif', Georgia, serif;
   --font-main: var(--font-body);
 
   /* Font Weights */

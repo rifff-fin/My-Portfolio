@@ -1294,9 +1294,7 @@ html[data-reduced] .ghud-hearts {
 }
 
 .game-banner.is-mighty b {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
+  font-weight: 700;
   font-size: clamp(2.8rem, 1.6rem + 5vw, 6.2rem);
   letter-spacing: -0.02em;
   text-transform: none;
@@ -1349,12 +1347,13 @@ html[data-reduced] .ghud-hearts {
   color: var(--g-cream);
 }
 
-/* the old ones speak in the serif */
+/* the old ones speak larger, in the heading font */
 .g-talk.is-keeper .g-talk__text,
 .g-talk.is-ferryman .g-talk__text {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: clamp(1.3rem, 1.1rem + 0.7vw, 1.65rem);
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem);
+  letter-spacing: -0.02em;
   line-height: 1.3;
 }
 

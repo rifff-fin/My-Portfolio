@@ -71,7 +71,7 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
   onProgress?.(0.1);
   await document.fonts?.ready;
   await Promise.all(
-    ["500 92px Archivo", "400 36px Inter", "500 30px 'JetBrains Mono'", "italic 400 200px 'Instrument Serif'"].map((f) =>
+    ["500 92px Archivo", "400 36px Inter", "500 30px 'JetBrains Mono'"].map((f) =>
       document.fonts?.load(f).catch(() => {})
     )
   );
@@ -355,7 +355,7 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
         canvasTexture(1024, 640, (g, w) => {
           g.clearRect(0, 0, w, 640);
           g.fillStyle = CREAM;
-          g.font = "italic 400 300px 'Instrument Serif', serif";
+          g.font = "700 280px Archivo, sans-serif";
           g.textAlign = "center";
           g.fillText("Fin.", w / 2, 310);
           g.font = "500 34px Archivo, sans-serif";
