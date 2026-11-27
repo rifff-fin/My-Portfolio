@@ -30,6 +30,7 @@ This is my personal portfolio website built with React and modern web technologi
 
 **Live Site**: [abdullahalrifatportfolio.netlify.app](https://abdullahalrifatportfolio.netlify.app/)
 
+ [abdullahalrifatportfolio.me](https://abdullahalrifatportfolio.me/)
 ## 📦 Installation & Setup
 
 1. **Clone the repository**
