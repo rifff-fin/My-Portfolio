@@ -24,6 +24,7 @@ import {
   PCFSoftShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
+  Quaternion,
   RingGeometry,
   Scene,
   SphereGeometry,
@@ -42,6 +43,9 @@ import { buildProps } from "./props";
 import { buildTimeZone } from "./timeZone";
 import { buildChallenge } from "./challenge";
 import { buildScenery, SKY_FOG } from "./scenery";
+import { createBifrost } from "./bifrost";
+import { buildRealm, nebulaTexture, REALM } from "./realm";
+import { createSnap } from "./snap";
 import { sfx } from "./audio";
 
 /**
@@ -82,7 +86,8 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
   scene.fog = new Fog(SKY_FOG, 34, 125);
   const camera = new PerspectiveCamera(42, 1, 0.1, 400);
   // the welcome screen's light: an orange glow ahead (toward Fin.), the night behind you
-  scene.add(new HemisphereLight(new Color("#ffcfa0"), new Color("#120804"), 0.95));
+  const hemi = new HemisphereLight(new Color("#ffcfa0"), new Color("#120804"), 0.95);
+  scene.add(hemi);
   const fill = new DirectionalLight(new Color("#ffe2c4"), 0.6);
   scene.add(fill, fill.target);
   const sun = new DirectionalLight(new Color("#ffb070"), 2.1);
@@ -362,8 +367,19 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
   }
   onProgress?.(0.5);
 
-  const props = buildProps({ scene, mats, pathPoints, stations: STATIONS, block, small });
+  /* ---------- the Bifrost by the start, the other realm across it, and the snap ---------- */
+  const PAD = { x: -9.5, z: 3.5 };
+  const props = buildProps({ scene, mats, pathPoints, stations: STATIONS, block, small, clear: [{ at: [PAD.x, PAD.z] }] });
   const challenge = buildChallenge({ scene, mats, curve, stations: STATIONS, block, glow, small });
+  const bifrost = createBifrost({ scene });
+  bifrost.pad(PAD.x, PAD.z, { mats, block });
+  const padSign = textPlane(labelTexture("BIFROST", "To another dimension", 768, 220), 2.8, 0.8);
+  padSign.position.set(PAD.x + 3.3, 1.7, PAD.z + 1.8);
+  padSign.rotation.y = 0.45;
+  scene.add(padSign);
+  const realm = buildRealm({ scene, mats, block, bifrost, small });
+  const nebula = nebulaTexture();
+  const snaps = { main: createSnap({ scene, small }), realm: createSnap({ scene, small }) };
   onProgress?.(0.7);
 
   /* ---------- Riff ---------- */
@@ -380,6 +396,11 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
   );
   shadowBlob.rotation.x = -Math.PI / 2;
   scene.add(shadowBlob);
+  let palm = null;
+  riff.scene.traverse((o) => {
+    if (!palm && o.isBone && /^Palm2\.?R$/i.test(o.name)) palm = o;
+  });
+  if (!palm) riff.scene.traverse((o) => !palm && o.isBone && /^LowerArm\.?R$/i.test(o.name) && (palm = o));
   const mixer = new AnimationMixer(riff.scene);
   const actions = Object.fromEntries(Object.keys(riff.clips).map((k) => [k, mixer.clipAction(riff.clips[k])]));
   let current = actions.Idle.play();
@@ -489,6 +510,9 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
     checkpoint: run.checkpoint,
     started: run.started,
     ended: run.ended,
+    realm: inRealm,
+    worn,
+    dust: snapHere().state,
   });
   let statsAt = 0;
   const camPos = new Vector3(0, 2.2, 10);
@@ -512,6 +536,14 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
   ro.observe(canvas);
 
   const findNear = () => {
+    if (warp) return null;
+    if (inRealm) {
+      if (Math.hypot(pos.x - realm.pad.x, pos.z - realm.pad.z) < 3) return { station: SPECIAL.home };
+      if (Math.hypot(pos.x - realm.pedestal.x, pos.z - realm.pedestal.z) < 3.4) return { station: worn ? SPECIAL.rest : SPECIAL.gauntlet };
+      return null;
+    }
+    if (Math.hypot(pos.x - PAD.x, pos.z - PAD.z) < 3.2) return { station: SPECIAL.pad };
+    if (dusted()) return null; // the stops are dust
     let best = null;
     let bd = Infinity;
     for (const sc of screens) {
@@ -572,6 +604,74 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
 
   const say = (e) => onEvent?.(e);
 
+  /* ---------- the other dimension, the Bifrost, the Gauntlet, the snap ---------- */
+  let inRealm = false;
+  let warp = null; // { t, to, realm, jumped, landed }
+  let worn = false;
+  let wearing = 0; // the Gauntlet flying onto the hand, 1 → 0
+  let snapCue = 0; // the hand is up; the snap comes when this runs out
+  const WORN_SCALE = 0.85;
+  // the light of each place: warm on the path, violet in the realm
+  const lightFor = (realmSide) => {
+    hemi.color.set(realmSide ? "#c9b8ff" : "#ffcfa0");
+    sun.color.set(realmSide ? "#b9a6ff" : "#ffb070");
+    fill.color.set(realmSide ? "#9ad8ff" : "#ffe2c4");
+  };
+  const gPos = new Vector3();
+  const gQuat = new Quaternion();
+  const snapHere = () => (inRealm ? snaps.realm : snaps.main);
+  const dusted = () => snapHere().state !== "whole";
+  // what a snap on the path turns to dust: everything but the land, the sky, the bridge,
+  // Riff, the Gauntlet and the other realm
+  const mainTargets = () => {
+    const keep = new Set([...scenery.keep, ...bifrost.keep, realm.group, realm.gauntlet.group, player, shadowBlob, snaps.main.points, snaps.realm.points]);
+    return scene.children.filter((o) => !keep.has(o) && !o.isLight);
+  };
+  const SPECIAL = {
+    pad: {
+      id: "bifrost",
+      n: "✦",
+      title: "The Bifrost",
+      text: "A bridge of rainbow light. Step on, and it carries you to another dimension.",
+      actionLabel: "Ride the Bifrost",
+      action: "ride",
+    },
+    home: {
+      id: "bifrost-home",
+      n: "✦",
+      title: "The Bifrost",
+      text: "The bridge home: back to the path, where you left it.",
+      actionLabel: "Ride home",
+      action: "ride",
+    },
+    gauntlet: {
+      id: "gauntlet",
+      n: "✦",
+      title: "The Gauntlet",
+      text: "A gold glove set with six gems. Put it on, and one snap turns everything around you to dust.",
+      actionLabel: "Wear it",
+      action: "wear",
+    },
+    rest: {
+      id: "gauntlet-rest",
+      n: "✦",
+      title: "The Gauntlet",
+      text: "Its pedestal. Leave the glove here, or keep it and snap.",
+      actionLabel: "Put it back",
+      action: "unwear",
+    },
+  };
+  // a beam comes down, lifts Riff away and sets him down at `to` (in the realm or on the path)
+  const startWarp = (to, toRealm) => {
+    if (warp || mode !== "play" || snapCue > 0) return false;
+    warp = { t: 0, to: to.clone(), realm: toRealm, jumped: false, landed: false };
+    bifrost.strike(pos);
+    sfx.bifrost();
+    fade("Jump", { once: true });
+    say({ type: "warp", phase: "start", to: toRealm ? "realm" : "main" });
+    return true;
+  };
+
   let raf = 0;
   let tickAt = 0;
   let pushAt = 0;
@@ -584,10 +684,50 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
     if (mode === "play" || mode === "intro") gt += dt;
     if (playing && run.started && !run.ended) run.time += dt;
 
+    // the Bifrost: up the beam, across, and down at the other end
+    if (warp) {
+      warp.t += dt;
+      if (!warp.jumped) {
+        const k = Math.min(1, warp.t / 0.65);
+        pos.y = k * k * 4.5;
+        facing += dt * 14 * k;
+        if (warp.t >= 0.65) {
+          warp.jumped = true;
+          if (warp.realm !== inRealm) {
+            inRealm = warp.realm;
+            scenery.setRealm(inRealm, nebula);
+            lightFor(inRealm);
+          }
+          pos.set(warp.to.x, 4.5, warp.to.z);
+          vel.set(0, 0, 0);
+          camPos.set(pos.x * 0.85, 7.6, pos.z + 11.5);
+          camLook.set(pos.x * 0.92, 1.1, pos.z - 2.5);
+          bifrost.strike(pos);
+          say({ type: "warp", phase: "flash", to: inRealm ? "realm" : "main" });
+        }
+      } else {
+        const k = Math.min(1, (warp.t - 0.65) / 0.5);
+        pos.y = 4.5 * (1 - k) * (1 - k);
+        if (k >= 1 && !warp.landed) {
+          warp.landed = true;
+          pos.y = 0;
+          vy = 0;
+          grounded = true;
+          facing = Math.PI;
+          bifrost.glyph(pos);
+          bifrost.release();
+          run.safeUntil = gt + 1.2;
+          say({ type: "warp", phase: "arrive", to: inRealm ? "realm" : "main" });
+        }
+        if (warp.t > 1.25) warp = null;
+      }
+    }
+    const warping = Boolean(warp);
+
     // move: keys or stick, in screen directions (up the screen is −z)
     let ix = 0;
     let iz = 0;
-    if (playing) {
+    if (playing && !warping) {
       ix = (keys.has("r") ? 1 : 0) - (keys.has("l") ? 1 : 0) + stick.x;
       iz = (keys.has("b") ? 1 : 0) - (keys.has("f") ? 1 : 0) - stick.y;
       const mag = Math.min(1, Math.hypot(ix, iz));
@@ -605,19 +745,22 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
     vel.x += (ix * speed - vel.x) * accel;
     vel.z += (iz * speed - vel.z) * accel;
     if (!playing) vel.multiplyScalar(Math.exp(-dt * 10));
+    if (warping) vel.set(0, 0, 0);
     pos.x += vel.x * dt;
     pos.z += vel.z * dt;
 
-    if (jumpQueued && grounded && playing) {
+    if (jumpQueued && grounded && playing && !warping) {
       vy = 7.5;
       grounded = false;
       fade("Jump", { once: true });
       sfx.jump();
     }
     jumpQueued = false;
-    vy -= 22 * dt;
-    pos.y += vy * dt;
-    if (pos.y <= 0) {
+    if (!warping) {
+      vy -= 22 * dt;
+      pos.y += vy * dt;
+    }
+    if (!warping && pos.y <= 0) {
       pos.y = 0;
       vy = 0;
       if (!grounded) {
@@ -626,8 +769,9 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
       }
     }
 
-    // the world's solid things, then the crates (which you push)
-    for (const c of colliders) {
+    // the world's solid things, then the crates (which you push); dust is not solid
+    const solid = !dusted() && !warping;
+    for (const c of solid ? colliders : []) {
       const dx = pos.x - c.x;
       const dz = pos.z - c.z;
       const d = Math.hypot(dx, dz);
@@ -637,7 +781,7 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
         pos.z += (dz / d) * (min - d);
       }
     }
-    for (const c of crates) {
+    for (const c of solid && !inRealm ? crates : []) {
       const dx = c.x - pos.x;
       const dz = c.z - pos.z;
       const d = Math.hypot(dx, dz);
@@ -712,11 +856,24 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
       c.mesh.position.set(c.x, 0.5, c.z);
       c.mesh.rotation.y += c.spin * dt;
     }
-    pos.x = Math.max(-BOUNDS.x, Math.min(BOUNDS.x, pos.x));
-    pos.z = Math.max(BOUNDS.zMin, Math.min(BOUNDS.zMax, pos.z));
+    if (warping) {
+      // the beam holds you
+    } else if (inRealm) {
+      // the island's edge
+      const dx = pos.x - REALM.x;
+      const dz = pos.z - REALM.z;
+      const d = Math.hypot(dx, dz);
+      if (d > REALM.r) {
+        pos.x = REALM.x + (dx / d) * REALM.r;
+        pos.z = REALM.z + (dz / d) * REALM.r;
+      }
+    } else {
+      pos.x = Math.max(-BOUNDS.x, Math.min(BOUNDS.x, pos.x));
+      pos.z = Math.max(BOUNDS.zMin, Math.min(BOUNDS.zMax, pos.z));
+    }
 
     // shards, hourglasses, pads and obstacles (frozen while paused or on stage)
-    if (mode === "play" || mode === "intro") {
+    if ((mode === "play" || mode === "intro") && !inRealm && snaps.main.state === "whole" && !warping) {
       const events = challenge.update(gt, camera, pos);
       const scoring = playing && run.started && !run.ended;
       for (const e of events) {
@@ -769,22 +926,39 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
     // the time realm: its doors, and the clock ticking when you're near
     if (timeZone) {
       for (const e of timeZone.update(rt, camera, pos)) {
-        if (!playing) continue;
+        if (!playing || inRealm || dusted()) continue;
         sfx.door();
         say(e);
       }
-      if (playing && timeZone.near(pos) && rt - tickAt > 1) {
+      if (playing && !inRealm && timeZone.near(pos) && rt - tickAt > 1) {
         tickAt = rt;
         sfx.tick();
       }
     }
     props.update(rt, camera);
+    realm.update(rt, camera, worn || wearing > 0);
+    bifrost.update(dt, rt);
+    for (const [where, sn] of Object.entries(snaps)) {
+      const r = sn.update(dt);
+      if (r) say({ type: "snap", phase: r, where });
+    }
+    if (snapCue > 0) {
+      snapCue -= dt;
+      if (snapCue <= 0) {
+        const sn = snapHere();
+        if (sn.snap(inRealm ? realm.dust : mainTargets(), pos.clone())) {
+          sfx.snap();
+          shake = 0.5;
+          say({ type: "snap", phase: "snap", where: inRealm ? "realm" : "main" });
+        }
+      }
+    }
 
     // face where you go; on stage, face the camera; wave when left alone, dance after a while
     const v = Math.hypot(vel.x, vel.z);
     let target = null;
     if (!playing) target = 0;
-    else if (v > 0.3 && !hurt) target = Math.atan2(vel.x, vel.z);
+    else if (v > 0.3 && !hurt && !warping) target = Math.atan2(vel.x, vel.z);
     if (target !== null) {
       let d = target - facing;
       d = Math.atan2(Math.sin(d), Math.cos(d));
@@ -794,7 +968,7 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
     player.rotation.y = facing;
     shadowBlob.position.set(pos.x, 0.03, pos.z);
     shadowBlob.material.opacity = 0.5 / (1 + pos.y);
-    if (grounded && oneShot !== "Jump") {
+    if (grounded && oneShot !== "Jump" && !warping) {
       if (v > 0.3 && playing) {
         idleFor = 0;
         if (oneShot) oneShot = null;
@@ -809,6 +983,30 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
       }
     }
     if (mode !== "pause") mixer.update(dt);
+    if ((worn || wearing > 0) && palm) {
+      player.updateWorldMatrix(true, true);
+      palm.getWorldPosition(gPos);
+      palm.getWorldQuaternion(gQuat);
+      const g = realm.gauntlet.group;
+      if (wearing > 0) {
+        // flying from the pedestal onto the hand
+        wearing = Math.max(0, wearing - dt * 2.2);
+        const k = 1 - wearing;
+        const e = k * k * (3 - 2 * k);
+        g.position.set(realm.pedestal.x, 2.55, realm.pedestal.z).lerp(gPos, e);
+        g.quaternion.slerp(gQuat, e);
+        g.scale.setScalar(2.4 + (WORN_SCALE - 2.4) * e);
+        if (!wearing) {
+          worn = true;
+          say({ type: "gauntlet", worn: true });
+        }
+      } else {
+        g.position.copy(gPos);
+        g.quaternion.copy(gQuat);
+        g.scale.setScalar(WORN_SCALE);
+      }
+      g.visible = player.visible;
+    }
 
     // the camera: behind and above while you play; in front of Riff on his stage
     if (playing) {
@@ -852,7 +1050,7 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
       const here = d < 4.2;
       r.material.opacity = here ? 0.95 : run.visited.has(i) ? 0.3 : 0.45 + 0.15 * Math.sin(rt * 2 + i);
       r.scale.setScalar(here ? 1.08 + 0.04 * Math.sin(rt * 5) : 1);
-      if (!playing || d >= 2) return;
+      if (!playing || d >= 2 || inRealm || warping || snaps.main.state !== "whole") return;
       if (!run.visited.has(i)) {
         run.visited.add(i);
         run.checkpoint = Math.max(run.checkpoint, i);
@@ -936,14 +1134,62 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
       run.started = true;
       idleFor = 0;
     },
-    /** jump to a stop you have already reached */
+    /** the Bifrost to a stop you have already reached */
     teleport(i) {
       if (mode !== "play" || !run.visited.has(i)) return false;
-      placeAt(i);
-      run.safeUntil = gt + 1.2;
+      const s = STATIONS[i];
+      return startWarp(new Vector3(s.at[0], 0, s.at[1] + 2.2), false);
+    },
+    /** the Bifrost from a pad: to the other realm, or home again */
+    ride() {
+      return inRealm ? startWarp(new Vector3(PAD.x, 0, PAD.z), false) : startWarp(new Vector3(realm.pad.x, 0, realm.pad.z), true);
+    },
+    /** put the Gauntlet on (at its pedestal) */
+    wear() {
+      if (!inRealm || worn || wearing > 0 || mode !== "play") return false;
+      wearing = 1;
+      sfx.wear();
+      fade("ThumbsUp", { once: true });
       return true;
     },
+    /** leave it on its pedestal */
+    unwear() {
+      if (!worn || snapCue > 0) return false;
+      worn = false;
+      sfx.wear();
+      say({ type: "gauntlet", worn: false });
+      return true;
+    },
+    /** with the Gauntlet on: snap (everything here turns to dust), or snap again to undo it */
+    snap() {
+      if (!worn || warp || mode !== "play" || snapCue > 0) return false;
+      const sn = snapHere();
+      if (sn.state === "whole") {
+        snapCue = 0.6;
+        fade("Wave", { once: true });
+        say({ type: "snap", phase: "raise" });
+        return true;
+      }
+      if (sn.undo()) {
+        sfx.unsnap();
+        say({ type: "snap", phase: "undo", where: inRealm ? "realm" : "main" });
+        return true;
+      }
+      return false;
+    },
     restart() {
+      snaps.main.reset();
+      snaps.realm.reset();
+      warp = null;
+      snapCue = 0;
+      worn = false;
+      wearing = 0;
+      bifrost.release();
+      if (inRealm) {
+        inRealm = false;
+        scenery.setRealm(false, nebula);
+        lightFor(false);
+      }
       challenge.reset();
       crates.forEach((c) => {
         [c.x, c.z] = c.home;
@@ -977,6 +1223,11 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
       mixer.stopAllAction();
       timeZone?.dispose();
       scenery.dispose();
+      bifrost.dispose();
+      realm.dispose();
+      snaps.main.dispose();
+      snaps.realm.dispose();
+      nebula.dispose();
       scene.traverse((o) => {
         if (o.geometry) o.geometry.dispose();
         const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];

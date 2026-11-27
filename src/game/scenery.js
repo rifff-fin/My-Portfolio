@@ -3,6 +3,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
+  Color,
   ConeGeometry,
   Group,
   Mesh,
@@ -136,11 +137,34 @@ export function buildScenery({ scene, small }) {
   disposables.push(starGeo, starMat);
   scene.add(sky);
 
+  const fogMain = { color: new Color(SKY_FOG), near: 34, far: 125 };
+  const fogRealm = { color: new Color("#120a20"), near: 26, far: 110 };
+  let realm = false;
+
   return {
+    /** the land and the far mountains: never turned to dust */
+    keep: [ground, sky, ...peaks],
+    /** in the other dimension: its own sky (`tex`) and a violet haze; back on the path: ours */
+    setRealm(on, tex) {
+      realm = on;
+      dome.material.map = on ? tex : skyTex;
+      dome.material.needsUpdate = true;
+      const f = on ? fogRealm : fogMain;
+      if (scene.fog) {
+        scene.fog.color.copy(f.color);
+        scene.fog.near = f.near;
+        scene.fog.far = f.far;
+      }
+      ground.visible = !on;
+      peaks.forEach((m) => (m.visible = !on));
+    },
+    get realm() {
+      return realm;
+    },
     /** the sky stays round the camera, as if infinitely far */
     update(camera, t) {
       sky.position.copy(camera.position);
-      starMat.opacity = 0.65 + Math.sin(t * 0.7) * 0.1;
+      starMat.opacity = (realm ? 0.9 : 0.65) + Math.sin(t * 0.7) * 0.1;
     },
     dispose() {
       disposables.forEach((d) => d.dispose());

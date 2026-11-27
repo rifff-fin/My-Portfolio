@@ -23,10 +23,12 @@ import { canvasTexture, CREAM, glowTexture, textPlane } from "./kit";
  * pools of light (painted glows, not lights, to stay quick on phones), fireflies, benches and
  * the start arch. Nothing here is interactive except that you can't walk through it.
  */
-export function buildProps({ scene, mats, pathPoints, stations, block, small }) {
+export function buildProps({ scene, mats, pathPoints, stations, block, small, clear = [] }) {
   const rand = mulberry(7);
   const nearPath = (x, z, d) => pathPoints.some((p) => (p.x - x) ** 2 + (p.z - z) ** 2 < d * d);
-  const nearStop = (x, z, d) => stations.some((s) => (s.at[0] - x) ** 2 + (s.at[1] - z) ** 2 < d * d);
+  // the stops, and any other place to keep clear (the Bifrost pad): { at: [x, z] }
+  const spots = [...stations, ...clear];
+  const nearStop = (x, z, d) => spots.some((s) => (s.at[0] - x) ** 2 + (s.at[1] - z) ** 2 < d * d);
   const o = new Object3D();
 
   /* ---------- trees ---------- */

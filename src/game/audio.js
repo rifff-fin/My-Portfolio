@@ -265,6 +265,38 @@ export const sfx = {
     if (!ctx) return;
     tone(sfxBus, { f: midi(76 + Math.min(n, 6) * 2), type: "triangle", t, dur: 0.16, gain: 0.14 });
   },
+  /** the Bifrost: a rising sweep and a bright chord */
+  bifrost() {
+    const t = now();
+    if (!ctx) return;
+    noise(sfxBus, { t, dur: 1.1, gain: 0.22, type: "bandpass", f: 180, to: 5200, q: 1.2 });
+    [60, 67, 72, 76, 79, 84].forEach((n, i) => tone(sfxBus, { f: midi(n), type: "sine", t: t + 0.1 + i * 0.05, dur: 1.2, gain: 0.07 }));
+    tone(sfxBus, { f: 55, to: 110, type: "sawtooth", t, dur: 0.9, gain: 0.08, cutoff: 600 });
+  },
+  /** the Gauntlet goes on (or off): a metal clink */
+  wear() {
+    const t = now();
+    if (!ctx) return;
+    tone(sfxBus, { f: 1320, type: "triangle", t, dur: 0.18, gain: 0.12 });
+    tone(sfxBus, { f: 1980, type: "triangle", t: t + 0.05, dur: 0.3, gain: 0.08 });
+    noise(sfxBus, { t, dur: 0.05, gain: 0.1, f: 5000 });
+  },
+  /** the snap: a crack, a low boom, and the sound of everything going */
+  snap() {
+    const t = now();
+    if (!ctx) return;
+    noise(sfxBus, { t, dur: 0.035, gain: 0.5, type: "highpass", f: 2500 });
+    tone(sfxBus, { f: 90, to: 32, type: "sine", t: t + 0.02, dur: 1.6, gain: 0.32 });
+    noise(sfxBus, { t: t + 0.25, dur: 3, gain: 0.12, type: "lowpass", f: 3200, to: 300 });
+    [84, 79, 76, 72, 67].forEach((n, i) => tone(sfxBus, { f: midi(n), type: "sine", t: t + 0.3 + i * 0.22, dur: 0.9, gain: 0.05 }));
+  },
+  /** undoing it: the same, the other way */
+  unsnap() {
+    const t = now();
+    if (!ctx) return;
+    noise(sfxBus, { t, dur: 2, gain: 0.1, type: "lowpass", f: 300, to: 3200 });
+    [67, 72, 76, 79, 84].forEach((n, i) => tone(sfxBus, { f: midi(n), type: "sine", t: t + i * 0.18, dur: 0.8, gain: 0.05 }));
+  },
   click() {
     const t = now();
     if (!ctx) return;

@@ -40,7 +40,7 @@ const events = [
     year: "2023",
     type: "Founder",
     title: "Founded Fin Projukti",
-    desc: "A technology company delivering web solutions, built end to end: React and TypeScript front ends, back-end services and databases.",
+    desc: "My one-person web & AI studio in Dhaka: 20+ websites shipped for local and international clients since 2023.",
     icon: Rocket,
     link: { label: "finprojukti.tech", href: "https://finprojukti.tech" },
   },

@@ -18,6 +18,8 @@ import {
   VolumeX,
   X,
   Zap,
+  Sparkles,
+  Hand,
 } from "lucide-react";
 import { STATIONS } from "../game/stations";
 import { getPrefs, onPrefs, setMusic, setSfx, sfx, startMusic, stopMusic } from "../game/audio";
@@ -123,7 +125,7 @@ export default function GameMode({ onExit }) {
   const [stats, setStats] = useState(null);
   const [pops, setPops] = useState([]);
   const [banner, setBanner] = useState(null);
-  const [hitAt, setHitAt] = useState(0);
+  const [flash, setFlash] = useState(null); // { at, kind: "hurt" | "white" }
   const [result, setResult] = useState(null);
   const [prefs, setPrefsState] = useState(getPrefs);
   const [best, setBest] = useState(() => readNum(KEY.best));
@@ -163,13 +165,31 @@ export default function GameMode({ onExit }) {
             else if (e.type === "hourglass") announce(`Hourglass ${e.n}/${e.of}`, `+${e.value}`, "gold");
             else if (e.type === "boost") pop("Boost!", "boost");
             else if (e.type === "hit") {
-              setHitAt(performance.now());
+              setFlash({ at: performance.now(), kind: "hurt" });
               pop("−1 ♥", "hurt");
             } else if (e.type === "down") {
-              setHitAt(performance.now());
+              setFlash({ at: performance.now(), kind: "hurt" });
               announce("Out of hearts", "Back to the last checkpoint · −50", "hurt");
             } else if (e.type === "checkpoint") announce("Checkpoint!", `${e.n} — ${e.title} · +25`, "good");
             else if (e.type === "door") announce(e.year, e.what, "door");
+            else if (e.type === "warp") {
+              if (e.phase === "flash") setFlash({ at: performance.now(), kind: "white" });
+              if (e.phase === "arrive")
+                announce(
+                  e.to === "realm" ? "Another dimension" : "Back on the path",
+                  e.to === "realm" ? "Something waits on the pedestal" : "The Bifrost set you down",
+                  "realm"
+                );
+            } else if (e.type === "gauntlet") {
+              if (e.worn) announce("The Gauntlet", "Six gems. Press F, or tap Snap.", "gold");
+              else pop("Put back", "locked");
+            } else if (e.type === "snap") {
+              if (e.phase === "snap") {
+                setFlash({ at: performance.now(), kind: "white" });
+                announce("Snap.", "", "dust");
+              } else if (e.phase === "dust") announce("Everything turned to dust", "Snap again to bring it back", "dust");
+              else if (e.phase === "whole") announce("It’s all back", "", "good");
+            }
             else if (e.type === "finish") {
               const prev = readNum(KEY.best);
               if (e.score > prev) writeNum(KEY.best, e.score);
@@ -240,8 +260,12 @@ export default function GameMode({ onExit }) {
   const act = useCallback(() => {
     if (!near) return;
     const { station, screen } = near;
+    const w = worldRef.current;
+    if (station.action === "ride") return void w?.ride();
+    if (station.action === "wear") return void w?.wear();
+    if (station.action === "unwear") return void w?.unwear();
     const href = screen?.href ?? station.href;
-    worldRef.current?.emote("ThumbsUp");
+    w?.emote("ThumbsUp");
     sfx.click();
     if (href?.startsWith("mailto:")) window.location.href = href;
     else if (href) window.open(href, "_blank", "noopener,noreferrer");
@@ -276,6 +300,7 @@ export default function GameMode({ onExit }) {
         if (e.key === "Escape" || e.key === "p" || e.key === "P") setPhase("pause");
         else if ((e.key === "e" || e.key === "E" || e.key === "Enter") && !onButton) act();
         else if (e.key === "m" || e.key === "M") setMusic(!getPrefs().music);
+        else if (e.key === "f" || e.key === "F") worldRef.current?.snap();
       } else if (p === "pause" && (e.key === "Escape" || e.key === "p" || e.key === "P")) setPhase("play");
     };
     window.addEventListener("keydown", onKey);
@@ -291,7 +316,7 @@ export default function GameMode({ onExit }) {
 
   const s = near?.station;
   const sc = near?.screen;
-  const actionLabel = sc ? `Open ${sc.title}` : s?.hrefLabel ?? (s?.go ? "Read more on the site" : null);
+  const actionLabel = sc ? `Open ${sc.title}` : s?.actionLabel ?? s?.hrefLabel ?? (s?.go ? "Read more on the site" : null);
   const playing = phase === "play";
   const hud = phase === "play" || phase === "pause";
   const ended = stats?.ended;
@@ -320,16 +345,16 @@ export default function GameMode({ onExit }) {
     >
       <canvas ref={canvasRef} className="game__canvas" />
 
-      {/* the hit flash */}
+      {/* the flash: red for a hit, white for the Bifrost and the snap */}
       <AnimatePresence>
-        {hitAt > 0 && (
+        {flash && (
           <motion.div
-            key={hitAt}
-            className="game-flash"
-            initial={{ opacity: 0.85 }}
+            key={flash.at}
+            className={`game-flash is-${flash.kind}`}
+            initial={{ opacity: flash.kind === "white" ? 1 : 0.85 }}
             animate={{ opacity: 0 }}
-            transition={{ duration: 0.7 }}
-            onAnimationComplete={() => setHitAt(0)}
+            transition={{ duration: flash.kind === "white" ? 1.1 : 0.7 }}
+            onAnimationComplete={() => setFlash(null)}
           />
         )}
       </AnimatePresence>
@@ -360,7 +385,7 @@ export default function GameMode({ onExit }) {
                 <Hourglass size={15} className="ic-gold" aria-hidden="true" />
                 <b>{stats.hourglasses}</b>/{stats.totalHourglasses}
               </span>
-              <span key={`h${stats.hearts}`} className="ghud-chip hud-hearts" aria-label={`${stats.hearts} hearts`}>
+              <span key={`h${stats.hearts}`} className="ghud-chip ghud-hearts" aria-label={`${stats.hearts} hearts`}>
                 {[0, 1, 2].map((i) => (
                   <Heart key={i} size={16} className={i < stats.hearts ? "is-full" : ""} aria-hidden="true" />
                 ))}
@@ -372,6 +397,11 @@ export default function GameMode({ onExit }) {
               {stats.boosting && (
                 <span className="ghud-chip is-boost">
                   <Zap size={15} aria-hidden="true" /> Boost
+                </span>
+              )}
+              {stats.realm && (
+                <span className="ghud-chip is-realm">
+                  <Sparkles size={14} aria-hidden="true" /> Another dimension
                 </span>
               )}
               {ended && (
@@ -550,6 +580,12 @@ export default function GameMode({ onExit }) {
                   <b>Ride the boost pads</b> and reach <b>Fin.</b>
                 </span>
               </li>
+              <li>
+                <Sparkles size={18} className="ic-realm" aria-hidden="true" />
+                <span>
+                  <b>Take the Bifrost</b> by the start to another dimension. Something powerful waits there.
+                </span>
+              </li>
             </ul>
             {touch ? (
               <p className="g-controls">Drag the stick to walk, push it to the edge to run. Tap Jump to jump.</p>
@@ -723,6 +759,25 @@ export default function GameMode({ onExit }) {
         )}
       </AnimatePresence>
 
+
+      {/* ---------- the Gauntlet's button ---------- */}
+      <AnimatePresence>
+        {playing && stats?.worn && (
+          <motion.button
+            type="button"
+            className={`g-snap ${stats.dust !== "whole" ? "is-undo" : ""}`}
+            onClick={() => worldRef.current?.snap()}
+            initial={{ opacity: 0, scale: 0.6 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.6 }}
+            transition={POP}
+          >
+            <Hand size={20} aria-hidden="true" />
+            <span>{stats.dust !== "whole" ? "Undo the snap" : "Snap"}</span>
+            {!touch && <kbd>F</kbd>}
+          </motion.button>
+        )}
+      </AnimatePresence>
 
       {/* ---------- controls ---------- */}
       {!touch && playing && (

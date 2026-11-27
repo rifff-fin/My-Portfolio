@@ -788,6 +788,93 @@
   pointer-events: none;
 }
 
+/* the Bifrost and the snap: a bright white-out */
+.game-flash.is-white {
+  box-shadow: none;
+  background: radial-gradient(circle at 50% 55%, #ffffff 0%, rgba(255, 246, 230, 0.92) 35%, rgba(255, 220, 190, 0.6) 100%);
+}
+
+.game-banner.is-realm {
+  border-color: #c9b6ff;
+  background: linear-gradient(120deg, #7b4dff, #3f8cff 45%, #29d3b6);
+  color: #fff;
+  box-shadow: 0 7px 0 #2a1a6a, 0 24px 50px rgba(0, 0, 0, 0.5);
+}
+
+.game-banner.is-dust {
+  border-color: rgba(255, 210, 160, 0.6);
+  background: rgba(20, 14, 10, 0.92);
+  color: #ffd2a8;
+  box-shadow: 0 7px 0 #000, 0 0 60px rgba(255, 150, 70, 0.35);
+}
+
+.game-banner.is-dust span {
+  font-weight: 400;
+  color: rgba(255, 244, 228, 0.75);
+}
+
+.ghud-chip.is-realm {
+  border-color: #a98bff;
+  color: #d9ccff;
+}
+
+.ic-realm {
+  color: #a98bff;
+}
+
+/* ---------- the Gauntlet's button: gold, with the six gems' colours round its edge ---------- */
+.g-snap {
+  position: absolute;
+  z-index: 12;
+  right: clamp(0.8rem, 2vw, 1.25rem);
+  bottom: clamp(0.8rem, 2vh, 1.25rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.85rem 1.25rem;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, #ffd77a, #d8a23a) padding-box,
+    conic-gradient(#9b5cff, #2f7bff, #26d76f, #ffd43b, #ff8a1a, #ff2f45, #9b5cff) border-box;
+  color: #2a1706;
+  font-family: var(--g-display);
+  font-weight: 800;
+  font-stretch: 112%;
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  box-shadow: 0 5px 0 #7a5410, 0 0 30px rgba(255, 200, 90, 0.45);
+  cursor: pointer;
+}
+
+.g-snap:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #7a5410;
+}
+
+.g-snap.is-undo {
+  background:
+    linear-gradient(180deg, #3a2f28, #241d19) padding-box,
+    conic-gradient(#9b5cff, #2f7bff, #26d76f, #ffd43b, #ff8a1a, #ff2f45, #9b5cff) border-box;
+  color: var(--g-cream);
+}
+
+.g-snap kbd {
+  background: rgba(0, 0, 0, 0.2);
+  border-color: rgba(0, 0, 0, 0.25);
+  box-shadow: none;
+  color: inherit;
+}
+
+.game.is-touch .g-snap {
+  bottom: 220px;
+}
+
+.game:not(.is-touch) .game-card {
+  /* leave room for the Snap button on the right */
+  max-width: min(460px, calc(100% - 15rem));
+}
+
 /* ---------- the stop you stand at ---------- */
 .game-card {
   position: absolute;
