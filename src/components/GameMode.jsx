@@ -20,9 +20,12 @@ import {
   Zap,
   Sparkles,
   Hand,
+  Gem,
 } from "lucide-react";
 import { STATIONS } from "../game/stations";
 import { getPrefs, onPrefs, setMusic, setSfx, sfx, startMusic, stopMusic } from "../game/audio";
+import { GEM, GEMS } from "../game/gems";
+import { hush, MIGHTY, speak, SPEAKERS, talkFor } from "../game/story";
 import { lockScroll } from "../lib/smoothScroll";
 import "../styles/game.css";
 
@@ -47,7 +50,7 @@ const writeNum = (k, v) => {
   }
 };
 // what the 3D world does in each phase of the UI
-const WORLD_MODE = { title: "intro", count: "intro", play: "play", pause: "pause", result: "show" };
+const WORLD_MODE = { title: "intro", count: "intro", play: "play", pause: "pause", result: "show", talk: "talk", travel: "talk", cine: "cine" };
 
 /** A number that counts up to `to` (the results). */
 function CountUp({ to, ms = 900, delay = 0 }) {
@@ -131,6 +134,9 @@ export default function GameMode({ onExit }) {
   const [best, setBest] = useState(() => readNum(KEY.best));
   const [stopsU, setStopsU] = useState(null);
   const [touch] = useState(isTouch);
+  const [talk, setTalk] = useState(null); // { id, script, at }: a conversation
+  const [typed, setTyped] = useState({ key: null, n: 0 }); // how much of its line is shown
+  const [dests, setDests] = useState([]); // where the Bifrost can go
   const phaseRef = useRef(phase);
   useEffect(() => {
     phaseRef.current = phase;
@@ -141,11 +147,20 @@ export default function GameMode({ onExit }) {
     setPops((p) => [...p.slice(-4), { id, text, kind, x: Math.round((Math.random() - 0.5) * 120) }]);
     setTimeout(() => setPops((p) => p.filter((x) => x.id !== id)), 1100);
   }, []);
-  const announce = useCallback((title, sub = "", kind = "") => setBanner({ id: Math.random(), title, sub, kind }), []);
+  const announce = useCallback((title, sub = "", kind = "", color = null) => setBanner({ id: Math.random(), title, sub, kind, color }), []);
+  // a moment the camera holds on, then back to play (a new moment replaces the last)
+  const cineTimer = useRef(0);
+  const holdCine = useCallback((ms) => {
+    clearTimeout(cineTimer.current);
+    setPhase("cine");
+    cineTimer.current = setTimeout(() => {
+      if (phaseRef.current === "cine") setPhase("play");
+    }, ms);
+  }, []);
 
   useEffect(() => {
     if (!banner) return undefined;
-    const id = setTimeout(() => setBanner(null), banner.kind === "door" ? 3200 : 1700);
+    const id = setTimeout(() => setBanner(null), banner.kind === "mighty" ? 3600 : banner.kind === "door" || banner.kind === "realm" ? 3000 : 1900);
     return () => clearTimeout(id);
   }, [banner]);
 
@@ -176,13 +191,46 @@ export default function GameMode({ onExit }) {
               if (e.phase === "flash") setFlash({ at: performance.now(), kind: "white" });
               if (e.phase === "arrive")
                 announce(
-                  e.to === "realm" ? "Another dimension" : "Back on the path",
-                  e.to === "realm" ? "Something waits on the pedestal" : "The Bifrost set you down",
-                  "realm"
+                  e.name,
+                  e.task ?? (e.to === "realm" ? "Another dimension" : "The Bifrost set you down"),
+                  "realm",
+                  e.to !== "main" && e.to !== "realm" ? GEM[e.to].color : null
                 );
             } else if (e.type === "gauntlet") {
-              if (e.worn) announce("The Gauntlet", "Six gems. Press F, or tap Snap.", "gold");
+              if (e.worn) announce("The Gauntlet", "Six empty settings. The Bifrost will take you to the gems.", "gold");
               else pop("Put back", "locked");
+            } else if (e.type === "talk") {
+              const script = talkFor(e.id, e.q);
+              if (script) {
+                setTalk({ id: e.id, script, at: script.start });
+                setPhase("talk");
+              }
+            } else if (e.type === "rune") pop(`${e.what} ${e.n}/${e.of}`, "realm");
+            else if (e.type === "free") announce(`The ${GEM[e.id].name} gem is free`, "Go and take it", "gold", GEM[e.id].color);
+            else if (e.type === "illusion") {
+              setFlash({ at: performance.now(), kind: "hurt" });
+              pop("An illusion", "hurt");
+            } else if (e.type === "gem") {
+              setFlash({ at: performance.now(), kind: "white" });
+              announce(`The ${GEM[e.id].name} gem`, `${e.n} of 6 set in the Gauntlet`, "gem", GEM[e.id].color);
+            } else if (e.type === "five") announce("Five gems", "One is left. It waits on the Peak of Mist.", "realm", GEM.soul.color);
+            else if (e.type === "mighty") {
+              // the first snap: Riff says it once, then the snap comes
+              sfx.mighty();
+              speak(MIGHTY, "mighty");
+              announce(MIGHTY, "", "mighty");
+              holdCine(4200);
+            } else if (e.type === "hint" || e.type === "carry") pop(e.text ?? "You carry the fire", "realm");
+            else if (e.type === "wrong" || e.type === "out") {
+              if (e.type === "wrong") setFlash({ at: performance.now(), kind: "hurt" });
+              pop(e.text, "hurt");
+            } else if (e.type === "sacrifice") {
+              setFlash({ at: performance.now(), kind: "hurt" });
+              announce("An eye, for the Soul gem", "", "dust");
+            } else if (e.type === "complete") {
+              // the Soul gem is set: the moment on the peak ends a little after
+              holdCine(1300);
+              setTimeout(() => announce("The Gauntlet is complete", "Six gems. Press F, or tap Snap.", "gold"), 1300);
             } else if (e.type === "snap") {
               if (e.phase === "snap") {
                 setFlash({ at: performance.now(), kind: "white" });
@@ -214,12 +262,14 @@ export default function GameMode({ onExit }) {
       disposed = true;
       off();
       stopMusic();
+      hush();
+      clearTimeout(cineTimer.current);
       if (import.meta.env.DEV && window.__riff?.api === worldRef.current) delete window.__riff;
       worldRef.current?.dispose();
       worldRef.current = null;
       lockScroll(false);
     };
-  }, [pop, announce]);
+  }, [pop, announce, holdCine]);
 
   // the world follows the UI
   useEffect(() => {
@@ -261,7 +311,12 @@ export default function GameMode({ onExit }) {
     if (!near) return;
     const { station, screen } = near;
     const w = worldRef.current;
-    if (station.action === "ride") return void w?.ride();
+    if (station.action === "travel") {
+      sfx.click();
+      setDests(w?.destinations() ?? []);
+      return void setPhase("travel");
+    }
+    if (station.action === "talk") return void w?.talk(station.talk);
     if (station.action === "wear") return void w?.wear();
     if (station.action === "unwear") return void w?.unwear();
     const href = screen?.href ?? station.href;
@@ -288,6 +343,59 @@ export default function GameMode({ onExit }) {
     else pop("Reach it first", "locked");
   };
 
+  /* ---------- the Bifrost: where to ---------- */
+  const go = useCallback((id) => {
+    const w = worldRef.current;
+    if (!w) return;
+    w.setMode("play");
+    if (w.travel(id)) {
+      sfx.click();
+      setPhase("play");
+    } else w.setMode("talk");
+  }, []);
+
+  /* ---------- a talk ---------- */
+  const line = talk ? talk.script.lines[talk.at] : null;
+  const lineKey = talk ? `${talk.id}:${talk.at}` : null;
+  const shown = typed.key === lineKey ? typed.n : 0;
+  const full = Boolean(line) && shown >= line.text.length;
+  useEffect(() => {
+    if (!line) return undefined;
+    speak(line.text, line.who);
+    let n = 0;
+    const id = setInterval(() => {
+      n = Math.min(line.text.length, n + 2);
+      setTyped({ key: lineKey, n });
+      if (n >= line.text.length) clearInterval(id);
+    }, 22);
+    return () => clearInterval(id);
+  }, [line, lineKey]);
+  const endTalk = useCallback(
+    (result) => {
+      hush();
+      setTalk(null);
+      const r = worldRef.current?.endTalk(result);
+      if (r === "cine") holdCine(8000);
+      else setPhase("play");
+    },
+    [holdCine]
+  );
+  const nextLine = useCallback(() => {
+    if (!line || line.choices) return;
+    if (!full) return void setTyped({ key: lineKey, n: line.text.length });
+    sfx.click();
+    if (line.next) setTalk((t) => ({ ...t, at: line.next }));
+    else endTalk(line.end ?? null);
+  }, [line, lineKey, full, endTalk]);
+  const choose = useCallback(
+    (c) => {
+      sfx.click();
+      if (c.to) setTalk((t) => ({ ...t, at: c.to }));
+      else endTalk(c.end ?? null);
+    },
+    [endTalk]
+  );
+
   /* ---------- keys ---------- */
   useEffect(() => {
     const onKey = (e) => {
@@ -302,10 +410,22 @@ export default function GameMode({ onExit }) {
         else if (e.key === "m" || e.key === "M") setMusic(!getPrefs().music);
         else if (e.key === "f" || e.key === "F") worldRef.current?.snap();
       } else if (p === "pause" && (e.key === "Escape" || e.key === "p" || e.key === "P")) setPhase("play");
+      else if (p === "talk") {
+        if ((e.key === "e" || e.key === "E" || e.key === "Enter" || e.key === " ") && !onButton) {
+          e.preventDefault();
+          nextLine();
+        } else if (/^[1-9]$/.test(e.key) && line?.choices?.[Number(e.key) - 1] && full) choose(line.choices[Number(e.key) - 1]);
+      } else if (p === "travel") {
+        if (e.key === "Escape") setPhase("play");
+        else if (/^[1-9]$/.test(e.key)) {
+          const d = dests[Number(e.key) - 1];
+          if (d?.open && !d.here) go(d.id);
+        }
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [act, begin]);
+  }, [act, begin, nextLine, choose, line, full, dests, go]);
 
   // a mouse click should not leave a button focused (Space would press it again instead of jumping)
   const dropFocus = (e) => {
@@ -401,7 +521,15 @@ export default function GameMode({ onExit }) {
               )}
               {stats.realm && (
                 <span className="ghud-chip is-realm">
-                  <Sparkles size={14} aria-hidden="true" /> Another dimension
+                  <Sparkles size={14} aria-hidden="true" /> {stats.placeName}
+                </span>
+              )}
+              {(stats.worn || stats.gems.length > 0) && (
+                <span className="ghud-chip ghud-gems" title="Gems set in the Gauntlet" aria-label={`${stats.gems.length} of 6 gems`}>
+                  {GEMS.map((g) => (
+                    <i key={g.id} className={stats.gems.includes(g.id) ? "is-on" : ""} style={{ "--gem": g.color }} />
+                  ))}
+                  <b>{stats.gems.length}</b>/6
                 </span>
               )}
               {ended && (
@@ -431,7 +559,7 @@ export default function GameMode({ onExit }) {
                 </span>
               </button>
             ))}
-            <span className="ghud-route__me" style={{ left: `${routeAt}%` }} aria-hidden="true" />
+            {!stats.realm && <span className="ghud-route__me" style={{ left: `${routeAt}%` }} aria-hidden="true" />}
           </nav>
 
           <div className="ghud__right">
@@ -479,12 +607,13 @@ export default function GameMode({ onExit }) {
         </AnimatePresence>
       </div>
 
-      {/* banners: checkpoints, hourglasses, time doors, the finish */}
+      {/* banners: checkpoints, hourglasses, time doors, gems, the finish */}
       <AnimatePresence>
         {banner && (
           <motion.div
             key={banner.id}
             className={`game-banner is-${banner.kind || "plain"}`}
+            style={banner.color ? { "--gem": banner.color } : undefined}
             initial={{ opacity: 0, scale: 0.6, rotate: -4 }}
             animate={{ opacity: 1, scale: 1, rotate: -2 }}
             exit={{ opacity: 0, scale: 1.1, transition: { duration: 0.2 } }}
@@ -583,7 +712,7 @@ export default function GameMode({ onExit }) {
               <li>
                 <Sparkles size={18} className="ic-realm" aria-hidden="true" />
                 <span>
-                  <b>Take the Bifrost</b> by the start to another dimension. Something powerful waits there.
+                  <b>Take the Bifrost</b> by the start to another dimension, then find the six gems for the Gauntlet.
                 </span>
               </li>
             </ul>
@@ -760,9 +889,93 @@ export default function GameMode({ onExit }) {
       </AnimatePresence>
 
 
-      {/* ---------- the Gauntlet's button ---------- */}
+      {/* ---------- a talk ---------- */}
       <AnimatePresence>
-        {playing && stats?.worn && (
+        {phase === "talk" && line && (
+          <motion.div
+            key={talk.id}
+            className={`g-talk is-${line.who}`}
+            style={{ "--who": SPEAKERS[line.who].color }}
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20, transition: { duration: 0.2 } }}
+            transition={{ duration: 0.45, ease: EASE }}
+            role="dialog"
+            aria-label={`Talking with ${SPEAKERS[talk.id].name}`}
+          >
+            <span className="g-talk__who">
+              <i aria-hidden="true" /> {SPEAKERS[line.who].name}
+            </span>
+            <p className="g-talk__text" aria-live="polite">
+              {line.text.slice(0, shown)}
+              <span className="g-talk__rest" aria-hidden="true">
+                {line.text.slice(shown)}
+              </span>
+            </p>
+            {line.choices ? (
+              <div className="g-talk__choices">
+                {line.choices.map((c, i) => (
+                  <button key={c.label} type="button" className="g-talk__choice" onClick={() => choose(c)} autoFocus={i === 0}>
+                    {!touch && <kbd>{i + 1}</kbd>} {c.label}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <button type="button" className="g-talk__next" onClick={nextLine}>
+                {full ? (line.next ? "Next" : "Close") : "Skip"} {!touch && <kbd>E</kbd>}
+              </button>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {phase === "travel" && (
+          <motion.div className="g-dim is-soft" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.div
+              className="g-panel g-travel"
+              initial={{ scale: 0.9, y: 20 }}
+              animate={{ scale: 1, y: 0 }}
+              transition={POP}
+              role="dialog"
+              aria-label="Where should the Bifrost take you?"
+            >
+              <h2 className="g-head">Where to?</h2>
+              <p className="g-travel__lede">The Bifrost goes wherever you choose. A gem waits in each world.</p>
+              <ul className="g-travel__list">
+                {dests.map((d, i) => (
+                  <li key={d.id}>
+                    <button
+                      type="button"
+                      className={`g-dest ${d.here ? "is-here" : ""} ${d.done ? "is-done" : ""} ${d.color ? "is-gem" : ""}`}
+                      style={d.color ? { "--gem": d.color } : undefined}
+                      disabled={!d.open || d.here}
+                      onClick={() => go(d.id)}
+                    >
+                      {!touch && <kbd>{i + 1}</kbd>}
+                      <i className="g-dest__mark" aria-hidden="true">
+                        {d.color ? <Gem size={15} /> : <Sparkles size={15} />}
+                      </i>
+                      <span className="g-dest__name">
+                        <b>{d.name}</b>
+                        <small>{d.here ? "You are here" : d.open ? d.sub : d.why}</small>
+                      </span>
+                      {d.done ? <Check size={15} aria-hidden="true" /> : !d.open ? <Lock size={14} aria-hidden="true" /> : null}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <button type="button" className="g-link" onClick={() => setPhase("play")}>
+                Stay here <X size={14} aria-hidden="true" />
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ---------- the Gauntlet's button: once all six gems are set ---------- */}
+      <AnimatePresence>
+        {playing && stats?.worn && stats.gems.length === 6 && (
           <motion.button
             type="button"
             className={`g-snap ${stats.dust !== "whole" ? "is-undo" : ""}`}
@@ -783,6 +996,12 @@ export default function GameMode({ onExit }) {
       {!touch && playing && (
         <p className="game__keys">
           <kbd>WASD</kbd> walk · <kbd>Shift</kbd> run · <kbd>Space</kbd> jump · <kbd>E</kbd> open · <kbd>P</kbd> pause
+          {stats?.gems.length === 6 && (
+            <>
+              {" "}
+              · <kbd>F</kbd> snap
+            </>
+          )}
         </p>
       )}
       {touch && playing && (

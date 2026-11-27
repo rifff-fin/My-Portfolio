@@ -46,6 +46,9 @@ import { buildScenery, SKY_FOG } from "./scenery";
 import { createBifrost } from "./bifrost";
 import { buildRealm, nebulaTexture, REALM } from "./realm";
 import { createSnap } from "./snap";
+import { ANCHOR, buildPlace, PAD_Z } from "./places";
+import { GEM, GEMS, SETTINGS } from "./gems";
+import { eyePatch } from "./figures";
 import { sfx } from "./audio";
 
 /**
@@ -54,7 +57,10 @@ import { sfx } from "./audio";
  * Collect the time shards (quick ones in a row build a combo, up to ×5), find the hourglasses,
  * ride the boost pads, dodge what is in the way (three hearts; a hit knocks you back), and
  * every stop is a checkpoint with a card. Reaching "Fin." ends the run with bonuses and stars.
- * The UI drives the modes: intro (title screen), play, pause, and show (the results).
+ * By the start, the Bifrost goes to another dimension, where the Keeper and the Gauntlet wait;
+ * from there it goes on to the worlds of the six gems (places.js). Set all six, and you can snap.
+ * The UI drives the modes: intro (title screen), play, pause, show (the results), talk (a
+ * conversation, or choosing where the Bifrost goes) and cine (a moment the camera holds on).
  */
 
 const BOUNDS = { x: 19, zMin: -133, zMax: 9 };
@@ -377,13 +383,14 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
   padSign.position.set(PAD.x + 3.3, 1.7, PAD.z + 1.8);
   padSign.rotation.y = 0.45;
   scene.add(padSign);
-  const realm = buildRealm({ scene, mats, block, bifrost, small });
+  const realm = buildRealm({ scene, mats, block, bifrost, small, glow });
   const nebula = nebulaTexture();
-  const snaps = { main: createSnap({ scene, small }), realm: createSnap({ scene, small }) };
+  const snaps = { main: createSnap({ scene, small }), realm: createSnap({ scene, small }), away: createSnap({ scene, small }) };
   onProgress?.(0.7);
 
   /* ---------- Riff ---------- */
   const riff = await makeRiff();
+  const patch = eyePatch(riff);
   const scale = 1.7 / (riff.height || 1);
   riff.scene.scale.setScalar(scale);
   const player = new Group();
@@ -510,8 +517,12 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
     checkpoint: run.checkpoint,
     started: run.started,
     ended: run.ended,
-    realm: inRealm,
+    realm: where !== "main",
+    where,
+    placeName: placeName(where),
     worn,
+    gems: [...gems],
+    eye: Boolean(patch?.on),
     dust: snapHere().state,
   });
   let statsAt = 0;
@@ -536,13 +547,18 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
   ro.observe(canvas);
 
   const findNear = () => {
-    if (warp) return null;
-    if (inRealm) {
-      if (Math.hypot(pos.x - realm.pad.x, pos.z - realm.pad.z) < 3) return { station: SPECIAL.home };
-      if (Math.hypot(pos.x - realm.pedestal.x, pos.z - realm.pedestal.z) < 3.4) return { station: worn ? SPECIAL.rest : SPECIAL.gauntlet };
+    if (warp || flights.length) return null;
+    const padAt = where === "main" ? PAD : where === "realm" ? realm.pad : place?.pad;
+    if (padAt && Math.hypot(pos.x - padAt.x, pos.z - padAt.z) < 3.2) return { station: SPECIAL.pad };
+    if (where === "realm") {
+      if (Math.hypot(pos.x - realm.keeper.x, pos.z - realm.keeper.z) < 3.2) return { station: SPECIAL.keeper };
+      if (Math.hypot(pos.x - realm.pedestal.x, pos.z - realm.pedestal.z) < 3.4) return { station: worn ? restCard() : gauntletCard() };
       return null;
     }
-    if (Math.hypot(pos.x - PAD.x, pos.z - PAD.z) < 3.2) return { station: SPECIAL.pad };
+    if (place) {
+      const c = dusted() ? null : place.near(pos);
+      return c ? { station: { n: "✦", ...c, id: `${place.id}:${c.title}:${c.text}` } } : null;
+    }
     if (dusted()) return null; // the stops are dust
     let best = null;
     let bd = Infinity;
@@ -604,27 +620,79 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
 
   const say = (e) => onEvent?.(e);
 
-  /* ---------- the other dimension, the Bifrost, the Gauntlet, the snap ---------- */
-  let inRealm = false;
-  let warp = null; // { t, to, realm, jumped, landed }
+  /* ---------- the other dimension, the gem worlds, the Bifrost, the Gauntlet, the snap ---------- */
+  let where = "main"; // "main" (the path) | "realm" | the id of the gem whose world we are in
+  let place = null; // that world, built while we are there
+  let warp = null; // { t, to, where, jumped, landed }
   let worn = false;
   let wearing = 0; // the Gauntlet flying onto the hand, 1 → 0
   let snapCue = 0; // the hand is up; the snap comes when this runs out
+  const gems = new Set(); // the gems set in the glove
+  let metKeeper = false;
+  let flights = []; // gems on their way to the glove
+  let talkFocus = null; // who Riff is talking to: the camera frames the two of them
+  let keeperCue = -1; // the first time in the realm, the Keeper speaks first
+  let firstSnap = true; // the first snap with all six gems: Riff says it, once
   const WORN_SCALE = 0.85;
-  // the light of each place: warm on the path, violet in the realm
-  const lightFor = (realmSide) => {
-    hemi.color.set(realmSide ? "#c9b8ff" : "#ffcfa0");
-    sun.color.set(realmSide ? "#b9a6ff" : "#ffb070");
-    fill.color.set(realmSide ? "#9ad8ff" : "#ffe2c4");
+  const onPath = () => where === "main";
+  const placeName = (w) => (w === "main" ? "The path" : w === "realm" ? "The Other Realm" : GEM[w].place);
+  // the light of each place: warm on the path, violet in the realm, each gem world its own
+  const LIGHT = {
+    main: { sky: "#ffcfa0", ground: "#120804", sun: "#ffb070", fill: "#ffe2c4", hemi: 0.95, sunI: 2.1 },
+    realm: { sky: "#c9b8ff", ground: "#120804", sun: "#b9a6ff", fill: "#9ad8ff", hemi: 0.95, sunI: 2.1 },
+  };
+  const REALM_SKY = { tex: nebula, fog: { color: "#120a20", near: 26, far: 110 }, stars: true };
+  let hemiBase = 0.95;
+  const lightFor = (l) => {
+    hemi.color.set(l.sky);
+    hemi.groundColor.set(l.ground);
+    sun.color.set(l.sun);
+    fill.color.set(l.fill);
+    hemiBase = hemi.intensity = l.hemi;
+    sun.intensity = l.sunI;
+  };
+  // the middle of where we are, for the camera (the path and the realm are centred on x = 0)
+  const midX = () => (place ? ANCHOR.x : 0);
+  // leave where we are, and be somewhere else (a gem world is built on the way in)
+  const arriveIn = (to) => {
+    if (to === where) return;
+    if (place) {
+      snaps.away.reset();
+      place.dispose();
+      place = null;
+    }
+    where = to;
+    if (to === "main") {
+      scenery.setSky(null);
+      lightFor(LIGHT.main);
+    } else if (to === "realm") {
+      scenery.setSky(REALM_SKY);
+      lightFor(LIGHT.realm);
+    } else {
+      place = buildPlace(to, { scene, mats, bifrost, glow, small }, gems.has(to));
+      scenery.setSky({ tex: place.sky, fog: place.fog, stars: place.stars });
+      lightFor(place.light);
+    }
   };
   const gPos = new Vector3();
   const gQuat = new Quaternion();
-  const snapHere = () => (inRealm ? snaps.realm : snaps.main);
+  const snapHere = () => (where === "main" ? snaps.main : where === "realm" ? snaps.realm : snaps.away);
   const dusted = () => snapHere().state !== "whole";
   // what a snap on the path turns to dust: everything but the land, the sky, the bridge,
   // Riff, the Gauntlet and the other realm
   const mainTargets = () => {
-    const keep = new Set([...scenery.keep, ...bifrost.keep, realm.group, realm.gauntlet.group, player, shadowBlob, snaps.main.points, snaps.realm.points]);
+    const keep = new Set([
+      ...scenery.keep,
+      ...bifrost.keep,
+      realm.group,
+      realm.gauntlet.group,
+      player,
+      shadowBlob,
+      snaps.main.points,
+      snaps.realm.points,
+      snaps.away.points,
+      ...flights.map((f) => f.mesh),
+    ]);
     return scene.children.filter((o) => !keep.has(o) && !o.isLight);
   };
   const SPECIAL = {
@@ -632,45 +700,66 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
       id: "bifrost",
       n: "✦",
       title: "The Bifrost",
-      text: "A bridge of rainbow light. Step on, and it carries you to another dimension.",
-      actionLabel: "Ride the Bifrost",
-      action: "ride",
+      text: "A bridge of rainbow light. Step on, and choose where it takes you.",
+      actionLabel: "Choose where",
+      action: "travel",
     },
-    home: {
-      id: "bifrost-home",
+    keeper: {
+      id: "keeper",
       n: "✦",
-      title: "The Bifrost",
-      text: "The bridge home: back to the path, where you left it.",
-      actionLabel: "Ride home",
-      action: "ride",
-    },
-    gauntlet: {
-      id: "gauntlet",
-      n: "✦",
-      title: "The Gauntlet",
-      text: "A gold glove set with six gems. Put it on, and one snap turns everything around you to dust.",
-      actionLabel: "Wear it",
-      action: "wear",
-    },
-    rest: {
-      id: "gauntlet-rest",
-      n: "✦",
-      title: "The Gauntlet",
-      text: "Its pedestal. Leave the glove here, or keep it and snap.",
-      actionLabel: "Put it back",
-      action: "unwear",
+      title: "The Keeper",
+      text: "As old as the realm. He knows where the gems went.",
+      actionLabel: "Talk to him",
+      action: "talk",
+      talk: "keeper",
     },
   };
-  // a beam comes down, lifts Riff away and sets him down at `to` (in the realm or on the path)
-  const startWarp = (to, toRealm) => {
-    if (warp || mode !== "play" || snapCue > 0) return false;
-    warp = { t: 0, to: to.clone(), realm: toRealm, jumped: false, landed: false };
+  const gauntletCard = () => ({
+    id: `gauntlet:${gems.size}`,
+    n: "✦",
+    title: "The Gauntlet",
+    text: gems.size
+      ? `${gems.size} of its six gems are set. Put it on, and bring the rest home.`
+      : "A gold glove with six empty settings. Put it on, then bring the gems home.",
+    actionLabel: "Wear it",
+    action: "wear",
+  });
+  const restCard = () => ({
+    id: `gauntlet-rest:${gems.size}`,
+    n: "✦",
+    title: "The Gauntlet",
+    text: gems.size === 6 ? "All six gems are set. Snap with F, or leave the glove here." : "Its pedestal. Leave the glove here, or keep it on and find the gems.",
+    actionLabel: "Put it back",
+    action: "unwear",
+  });
+  // a beam comes down, lifts Riff away and sets him down at `to`, in `toWhere`
+  const startWarp = (to, toWhere) => {
+    if (warp || mode !== "play" || snapCue > 0 || flights.length) return false;
+    warp = { t: 0, to: to.clone(), where: toWhere, jumped: false, landed: false };
     bifrost.strike(pos);
     sfx.bifrost();
     fade("Jump", { once: true });
-    say({ type: "warp", phase: "start", to: toRealm ? "realm" : "main" });
+    say({ type: "warp", phase: "start", to: toWhere });
     return true;
   };
+  // a talk: the world holds still, and the camera frames Riff and whoever he talks to
+  const startTalk = (id) => {
+    if (mode !== "play" || warp) return false;
+    if (id === "keeper") talkFocus = new Vector3(realm.keeper.x, 2.2, realm.keeper.z);
+    else if (id === "ferryman" && place?.speaker) talkFocus = place.speaker().clone();
+    else return false;
+    say({ type: "talk", id, q: { worn, gems: [...gems], metKeeper } });
+    return true;
+  };
+  // a gem leaves its place and flies to the glove
+  const collect = ({ id, mesh, gem }) => {
+    if (gems.has(id) || flights.some((f) => f.id === id)) return;
+    mesh.updateWorldMatrix(true, false);
+    scene.attach(mesh);
+    flights.push({ id, mesh, gem, from: mesh.position.clone(), t: 0 });
+    sfx.gem();
+  };
+  const nowhere = new Vector3(1e6, 0, 1e6);
 
   let raf = 0;
   let tickAt = 0;
@@ -693,17 +782,13 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
         facing += dt * 14 * k;
         if (warp.t >= 0.65) {
           warp.jumped = true;
-          if (warp.realm !== inRealm) {
-            inRealm = warp.realm;
-            scenery.setRealm(inRealm, nebula);
-            lightFor(inRealm);
-          }
+          arriveIn(warp.where);
           pos.set(warp.to.x, 4.5, warp.to.z);
           vel.set(0, 0, 0);
-          camPos.set(pos.x * 0.85, 7.6, pos.z + 11.5);
-          camLook.set(pos.x * 0.92, 1.1, pos.z - 2.5);
+          camPos.set(midX() + (pos.x - midX()) * 0.85, 7.6, pos.z + 11.5);
+          camLook.set(midX() + (pos.x - midX()) * 0.92, 1.1, pos.z - 2.5);
           bifrost.strike(pos);
-          say({ type: "warp", phase: "flash", to: inRealm ? "realm" : "main" });
+          say({ type: "warp", phase: "flash", to: where });
         }
       } else {
         const k = Math.min(1, (warp.t - 0.65) / 0.5);
@@ -717,7 +802,8 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
           bifrost.glyph(pos);
           bifrost.release();
           run.safeUntil = gt + 1.2;
-          say({ type: "warp", phase: "arrive", to: inRealm ? "realm" : "main" });
+          say({ type: "warp", phase: "arrive", to: where, name: placeName(where), task: place?.taskText ?? null });
+          if (where === "realm" && !metKeeper) keeperCue = gt + 0.9;
         }
         if (warp.t > 1.25) warp = null;
       }
@@ -741,10 +827,23 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
     const running = keys.has("run") || Math.hypot(stick.x, stick.y) > 0.92;
     const speed = (running ? 7.2 : 3.6) * (boosting ? 1.65 : 1);
     const hurt = gt < run.hurtUntil;
-    const accel = 1 - Math.exp(-dt * (grounded ? (hurt ? 3 : 12) : 3));
+    const accel = 1 - Math.exp(-dt * (grounded ? (hurt ? 3 : place?.slippery ? 1.4 : 12) : 3)); // ice: Riff slides
     vel.x += (ix * speed - vel.x) * accel;
     vel.z += (iz * speed - vel.z) * accel;
     if (!playing) vel.multiplyScalar(Math.exp(-dt * 10));
+    // in a talk, Riff walks up to whoever he is talking to
+    let approaching = false;
+    if (mode === "talk" && talkFocus && !warping) {
+      const dx = talkFocus.x - pos.x;
+      const dz = talkFocus.z - pos.z;
+      const d = Math.hypot(dx, dz);
+      if (d > 3.3) {
+        approaching = true;
+        const sp = Math.min(3.6, (d - 3.3) * 4);
+        vel.x = (dx / d) * sp;
+        vel.z = (dz / d) * sp;
+      }
+    }
     if (warping) vel.set(0, 0, 0);
     pos.x += vel.x * dt;
     pos.z += vel.z * dt;
@@ -771,7 +870,7 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
 
     // the world's solid things, then the crates (which you push); dust is not solid
     const solid = !dusted() && !warping;
-    for (const c of solid ? colliders : []) {
+    for (const c of solid ? (place ? place.solids : colliders) : []) {
       const dx = pos.x - c.x;
       const dz = pos.z - c.z;
       const d = Math.hypot(dx, dz);
@@ -781,7 +880,7 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
         pos.z += (dz / d) * (min - d);
       }
     }
-    for (const c of solid && !inRealm ? crates : []) {
+    for (const c of solid && onPath() ? crates : []) {
       const dx = c.x - pos.x;
       const dz = c.z - pos.z;
       const d = Math.hypot(dx, dz);
@@ -858,7 +957,9 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
     }
     if (warping) {
       // the beam holds you
-    } else if (inRealm) {
+    } else if (place) {
+      place.clamp(pos); // the gem world's ground
+    } else if (where === "realm") {
       // the island's edge
       const dx = pos.x - REALM.x;
       const dz = pos.z - REALM.z;
@@ -873,7 +974,7 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
     }
 
     // shards, hourglasses, pads and obstacles (frozen while paused or on stage)
-    if ((mode === "play" || mode === "intro") && !inRealm && snaps.main.state === "whole" && !warping) {
+    if ((mode === "play" || mode === "intro") && onPath() && snaps.main.state === "whole" && !warping) {
       const events = challenge.update(gt, camera, pos);
       const scoring = playing && run.started && !run.ended;
       for (const e of events) {
@@ -926,18 +1027,42 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
     // the time realm: its doors, and the clock ticking when you're near
     if (timeZone) {
       for (const e of timeZone.update(rt, camera, pos)) {
-        if (!playing || inRealm || dusted()) continue;
+        if (!playing || !onPath() || dusted()) continue;
         sfx.door();
         say(e);
       }
-      if (playing && !inRealm && timeZone.near(pos) && rt - tickAt > 1) {
+      if (playing && onPath() && timeZone.near(pos) && rt - tickAt > 1) {
         tickAt = rt;
         sfx.tick();
       }
     }
     props.update(rt, camera);
-    realm.update(rt, camera, worn || wearing > 0);
+    realm.update(rt, camera, worn || wearing > 0, where === "realm" ? pos : null);
     bifrost.update(dt, rt);
+    if (place) {
+      for (const e of place.update(dt, rt, camera, playing && !warping ? pos : nowhere)) {
+        if (e.type === "gem") collect(e);
+        else if (e.type === "talk") startTalk(e.id);
+        else if (e.type === "thunder") sfx.thunder();
+        else if (e.type === "tone") sfx.combo(e.n + 2);
+        else {
+          if (e.type === "rune") sfx.rune(e.n === e.of);
+          else if (e.type === "carry") sfx.rune(false);
+          else if (e.type === "free") sfx.free();
+          else if (e.type === "illusion" || e.type === "wrong" || e.type === "out") {
+            sfx.illusion();
+            shake = e.type === "out" ? 0.1 : 0.25;
+          }
+          say(e);
+        }
+      }
+      hemi.intensity = hemiBase + place.flash * 2.4;
+    }
+    // the Keeper speaks first, the first time
+    if (keeperCue > 0 && playing && gt > keeperCue) {
+      keeperCue = -1;
+      startTalk("keeper");
+    }
     for (const [where, sn] of Object.entries(snaps)) {
       const r = sn.update(dt);
       if (r) say({ type: "snap", phase: r, where });
@@ -946,10 +1071,10 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
       snapCue -= dt;
       if (snapCue <= 0) {
         const sn = snapHere();
-        if (sn.snap(inRealm ? realm.dust : mainTargets(), pos.clone())) {
+        if (sn.snap(where === "realm" ? realm.dust : place ? place.dust : mainTargets(), pos.clone())) {
           sfx.snap();
           shake = 0.5;
-          say({ type: "snap", phase: "snap", where: inRealm ? "realm" : "main" });
+          say({ type: "snap", phase: "snap", where });
         }
       }
     }
@@ -957,7 +1082,9 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
     // face where you go; on stage, face the camera; wave when left alone, dance after a while
     const v = Math.hypot(vel.x, vel.z);
     let target = null;
-    if (!playing) target = 0;
+    if ((mode === "talk" || mode === "cine") && talkFocus) target = Math.atan2(talkFocus.x - pos.x, talkFocus.z - pos.z);
+    else if (mode === "talk") target = null;
+    else if (!playing) target = 0;
     else if (v > 0.3 && !hurt && !warping) target = Math.atan2(vel.x, vel.z);
     if (target !== null) {
       let d = target - facing;
@@ -969,13 +1096,14 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
     shadowBlob.position.set(pos.x, 0.03, pos.z);
     shadowBlob.material.opacity = 0.5 / (1 + pos.y);
     if (grounded && oneShot !== "Jump" && !warping) {
-      if (v > 0.3 && playing) {
+      if (v > 0.3 && (playing || approaching)) {
         idleFor = 0;
         if (oneShot) oneShot = null;
         fade(v > 5 ? "Running" : "Walking");
         current.timeScale = v > 5 ? v / 7 : Math.max(0.6, v / 3.6);
       } else if (!oneShot) {
         idleFor += dt;
+        if (mode === "talk" || mode === "cine") idleFor = 0;
         if (run.ended && mode === "show") fade("Dance");
         else if (idleFor > 16) fade("Dance");
         else fade("Idle");
@@ -1007,13 +1135,57 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
       }
       g.visible = player.visible;
     }
+    if (flights.length) {
+      const landed = [];
+      for (const f of flights) {
+        f.t = Math.min(1, f.t + dt / 0.95);
+        const e = f.t * f.t * (3 - 2 * f.t);
+        const to = worn && palm ? gPos : new Vector3(pos.x, pos.y + 1.2, pos.z);
+        f.mesh.position.lerpVectors(f.from, to, e);
+        f.mesh.position.y += Math.sin(e * Math.PI) * 1.6;
+        f.mesh.scale.setScalar(1 - e * 0.8);
+        f.gem.spin(rt * 2);
+        if (f.t >= 1) landed.push(f);
+      }
+      for (const f of landed) {
+        scene.remove(f.mesh);
+        f.gem.dispose();
+        gems.add(f.id);
+        realm.gauntlet.set(f.id);
+        sfx.set(gems.size);
+        shake = 0.2;
+        say({ type: "gem", id: f.id, n: gems.size });
+        if (gems.size === 5 && !gems.has("soul")) say({ type: "five" });
+        else if (gems.size === 6) say({ type: "complete" });
+      }
+      flights = flights.filter((f) => f.t < 1);
+    }
 
     // the camera: behind and above while you play; in front of Riff on his stage
-    if (playing) {
+    if (playing || (mode === "talk" && !talkFocus)) {
       const back = portrait ? 14.5 : 11.5;
       const up = portrait ? 10 : 7.6;
-      camGoal.set(pos.x * (portrait ? 0.95 : 0.85), up + pos.y * 0.3, pos.z + back);
-      lookGoal.set(pos.x * 0.92, 1.1, pos.z - (portrait ? 4 : 2.5));
+      const mx = midX();
+      camGoal.set(mx + (pos.x - mx) * (portrait ? 0.95 : 0.85), up + pos.y * 0.3, pos.z + back);
+      lookGoal.set(mx + (pos.x - mx) * 0.92, 1.1, pos.z - (portrait ? 4 : 2.5));
+    } else if ((mode === "talk" || mode === "cine") && talkFocus) {
+      // from the side of the two of them, on the camera's side
+      const dx = talkFocus.x - pos.x;
+      const dz = talkFocus.z - pos.z;
+      const L = Math.hypot(dx, dz) || 1;
+      let sx = -dz / L;
+      let sz = dx / L;
+      if (sz < 0) {
+        sx = -sx;
+        sz = -sz;
+      }
+      const back = Math.max(portrait ? 10.5 : 5.6, L * (portrait ? 3 : 1.3)); // a tall screen is narrow: stand further off
+      camGoal.set((pos.x + talkFocus.x) / 2 + sx * back, 2.5, (pos.z + talkFocus.z) / 2 + sz * back);
+      lookGoal.set((pos.x + talkFocus.x) / 2, 1.5, (pos.z + talkFocus.z) / 2);
+    } else if (mode === "cine") {
+      // the big moment: low, in front of Riff
+      camGoal.set(pos.x + 0.5, 1.5, pos.z + (portrait ? 6.2 : 4.4));
+      lookGoal.set(pos.x, 1.45, pos.z);
     } else if (mode !== "pause") {
       // landscape: Riff on the left, the panel on the right; portrait: Riff up top
       if (portrait) {
@@ -1050,7 +1222,7 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
       const here = d < 4.2;
       r.material.opacity = here ? 0.95 : run.visited.has(i) ? 0.3 : 0.45 + 0.15 * Math.sin(rt * 2 + i);
       r.scale.setScalar(here ? 1.08 + 0.04 * Math.sin(rt * 5) : 1);
-      if (!playing || d >= 2 || inRealm || warping || snaps.main.state !== "whole") return;
+      if (!playing || d >= 2 || !onPath() || warping || snaps.main.state !== "whole") return;
       if (!run.visited.has(i)) {
         run.visited.add(i);
         run.checkpoint = Math.max(run.checkpoint, i);
@@ -1121,6 +1293,7 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
     setMode(m) {
       if (m === mode) return;
       mode = m;
+      if (m === "play") talkFocus = null;
       keys.clear();
       stick.set(0, 0);
       if (m !== "play") {
@@ -1138,15 +1311,54 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
     teleport(i) {
       if (mode !== "play" || !run.visited.has(i)) return false;
       const s = STATIONS[i];
-      return startWarp(new Vector3(s.at[0], 0, s.at[1] + 2.2), false);
+      return startWarp(new Vector3(s.at[0], 0, s.at[1] + 2.2), "main");
     },
-    /** the Bifrost from a pad: to the other realm, or home again */
-    ride() {
-      return inRealm ? startWarp(new Vector3(PAD.x, 0, PAD.z), false) : startWarp(new Vector3(realm.pad.x, 0, realm.pad.z), true);
+    /** where the Bifrost can go from here: the path, the realm, and the worlds of the gems */
+    destinations() {
+      const list = [
+        { id: "main", name: "The path", sub: "Back where the walk began", open: true },
+        { id: "realm", name: "The Other Realm", sub: metKeeper ? "The Keeper and the Gauntlet" : "Start here", open: true },
+        ...GEMS.map((g) => ({
+          id: g.id,
+          name: g.place,
+          sub: gems.has(g.id) ? `${g.name} gem · on the glove` : `${g.name} gem`,
+          color: g.color,
+          done: gems.has(g.id),
+          open: worn && (g.id !== "soul" || gems.size >= 5),
+          why: !worn ? "Wear the Gauntlet first" : "Set the other five first",
+        })),
+      ];
+      return list.map((d) => ({ ...d, here: d.id === where }));
+    },
+    /** ride the Bifrost to one of the destinations */
+    travel(id) {
+      const d = api.destinations().find((x) => x.id === id);
+      if (!d || !d.open || d.here) return false;
+      const to = id === "main" ? new Vector3(PAD.x, 0, PAD.z) : id === "realm" ? new Vector3(realm.pad.x, 0, realm.pad.z) : new Vector3(ANCHOR.x, 0, ANCHOR.z + PAD_Z);
+      return startWarp(to, id);
+    },
+    /** talk to the Keeper, or the Ferryman */
+    talk(id) {
+      return startTalk(id);
+    },
+    /** a talk is over; `result` is what it came to */
+    endTalk(result) {
+      if (result === "keeper-done") metKeeper = true;
+      if (result === "sacrifice" && place?.sacrifice && patch) {
+        patch.on = true;
+        place.sacrifice();
+        sfx.sacrifice();
+        shake = 0.45;
+        fade("Yes", { once: true });
+        say({ type: "sacrifice" });
+        return "cine";
+      }
+      talkFocus = null;
+      return null;
     },
     /** put the Gauntlet on (at its pedestal) */
     wear() {
-      if (!inRealm || worn || wearing > 0 || mode !== "play") return false;
+      if (where !== "realm" || worn || wearing > 0 || mode !== "play") return false;
       wearing = 1;
       sfx.wear();
       fade("ThumbsUp", { once: true });
@@ -1162,9 +1374,18 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
     },
     /** with the Gauntlet on: snap (everything here turns to dust), or snap again to undo it */
     snap() {
-      if (!worn || warp || mode !== "play" || snapCue > 0) return false;
+      if (!worn || gems.size < 6 || warp || mode !== "play" || snapCue > 0) return false;
       const sn = snapHere();
       if (sn.state === "whole") {
+        if (firstSnap) {
+          // the first time: the fist goes up, he says it, and then he snaps
+          firstSnap = false;
+          snapCue = 2.5;
+          fade("Punch", { once: true });
+          shake = 0.3;
+          say({ type: "mighty" });
+          return true;
+        }
         snapCue = 0.6;
         fade("Wave", { once: true });
         say({ type: "snap", phase: "raise" });
@@ -1172,24 +1393,30 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
       }
       if (sn.undo()) {
         sfx.unsnap();
-        say({ type: "snap", phase: "undo", where: inRealm ? "realm" : "main" });
+        say({ type: "snap", phase: "undo", where });
         return true;
       }
       return false;
     },
     restart() {
+      // a new run on the path; the gems found stay on the glove
       snaps.main.reset();
       snaps.realm.reset();
       warp = null;
       snapCue = 0;
-      worn = false;
-      wearing = 0;
-      bifrost.release();
-      if (inRealm) {
-        inRealm = false;
-        scenery.setRealm(false, nebula);
-        lightFor(false);
+      if (wearing > 0) {
+        wearing = 0;
+        worn = true;
       }
+      flights.forEach((f) => {
+        scene.remove(f.mesh);
+        f.gem.dispose();
+      });
+      flights = [];
+      talkFocus = null;
+      keeperCue = -1;
+      bifrost.release();
+      arriveIn("main");
       challenge.reset();
       crates.forEach((c) => {
         [c.x, c.z] = c.home;
@@ -1223,10 +1450,14 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
       mixer.stopAllAction();
       timeZone?.dispose();
       scenery.dispose();
+      place?.dispose();
+      flights.forEach((f) => f.gem.dispose());
+      patch?.dispose();
       bifrost.dispose();
       realm.dispose();
       snaps.main.dispose();
       snaps.realm.dispose();
+      snaps.away.dispose();
       nebula.dispose();
       scene.traverse((o) => {
         if (o.geometry) o.geometry.dispose();
@@ -1240,6 +1471,29 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
     },
   };
   // in development only: what an automated play-through needs (GameMode exposes it)
-  if (import.meta.env.DEV) api.debug = { pos, path: pathPoints };
+  if (import.meta.env.DEV) {
+    api.debug = {
+      pos,
+      path: pathPoints,
+      /** set gems without the walk (testing) */
+      give(ids) {
+        ids.forEach((id) => {
+          gems.add(id);
+          realm.gauntlet.set(id);
+        });
+      },
+      wear() {
+        worn = true;
+        metKeeper = true;
+      },
+      /** what the place lets a test see (the Mind plates' order) */
+      placeInfo: () => place?.debug ?? null,
+      /** where the gem of this place is, in the world (or null) */
+      gemAt() {
+        const g = place?.gemObj?.group;
+        return g && g.parent === place.group ? g.getWorldPosition(new Vector3()) : null;
+      },
+    };
+  }
   return api;
 }

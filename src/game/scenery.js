@@ -3,7 +3,6 @@ import {
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
-  Color,
   ConeGeometry,
   Group,
   Mesh,
@@ -137,26 +136,31 @@ export function buildScenery({ scene, small }) {
   disposables.push(starGeo, starMat);
   scene.add(sky);
 
-  const fogMain = { color: new Color(SKY_FOG), near: 34, far: 125 };
-  const fogRealm = { color: new Color("#120a20"), near: 26, far: 110 };
+  const fogMain = { color: SKY_FOG, near: 34, far: 125 };
   let realm = false;
+  let starLevel = 0.65;
 
   return {
     /** the land and the far mountains: never turned to dust */
     keep: [ground, sky, ...peaks],
-    /** in the other dimension: its own sky (`tex`) and a violet haze; back on the path: ours */
-    setRealm(on, tex) {
-      realm = on;
-      dome.material.map = on ? tex : skyTex;
+    /**
+     * Somewhere else: its own sky texture, haze ({ color, near, far }) and stars, and none of our
+     * land. `null`: back on the path, under our sky.
+     */
+    setSky(o) {
+      realm = Boolean(o);
+      dome.material.map = o ? o.tex : skyTex;
       dome.material.needsUpdate = true;
-      const f = on ? fogRealm : fogMain;
+      const f = o ? o.fog : fogMain;
       if (scene.fog) {
-        scene.fog.color.copy(f.color);
+        scene.fog.color.set(f.color);
         scene.fog.near = f.near;
         scene.fog.far = f.far;
       }
-      ground.visible = !on;
-      peaks.forEach((m) => (m.visible = !on));
+      stars.visible = !o || o.stars !== false;
+      starLevel = o ? 0.9 : 0.65;
+      ground.visible = !o;
+      peaks.forEach((m) => (m.visible = !o));
     },
     get realm() {
       return realm;
@@ -164,7 +168,7 @@ export function buildScenery({ scene, small }) {
     /** the sky stays round the camera, as if infinitely far */
     update(camera, t) {
       sky.position.copy(camera.position);
-      starMat.opacity = (realm ? 0.9 : 0.65) + Math.sin(t * 0.7) * 0.1;
+      starMat.opacity = starLevel + Math.sin(t * 0.7) * 0.1;
     },
     dispose() {
       disposables.forEach((d) => d.dispose());

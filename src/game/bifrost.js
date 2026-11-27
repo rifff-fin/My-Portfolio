@@ -161,6 +161,9 @@ export function createBifrost({ scene }) {
   let burnLeft = 0;
 
   const pads = [];
+  // the pillars' rainbow caps, shared by every pad
+  const caps = Array.from({ length: 6 }, (_, i) => new MeshBasicMaterial({ color: `hsl(${i * 60}, 95%, 62%)`, toneMapped: false }));
+  disposables.push(...caps);
   return {
     /** bring the beam down here (it stays until `release`) */
     strike(at) {
@@ -191,21 +194,29 @@ export function createBifrost({ scene }) {
       face.position.y = 0.26;
       g.add(disc, rim, face);
       for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+        const a = (i / 6) * Math.PI * 2; // none straight ahead or behind: the ways on and off stay open
         const px = Math.cos(a) * 3.3;
         const pz = Math.sin(a) * 3.3;
         const post = new Mesh(new CylinderGeometry(0.12, 0.16, 1.5, 8), mats.pole);
         post.position.set(px, 0.75, pz);
         post.castShadow = true;
-        const cap = new Mesh(new CylinderGeometry(0.17, 0.17, 0.14, 8), new MeshBasicMaterial({ color: `hsl(${i * 60}, 95%, 62%)`, toneMapped: false }));
+        const cap = new Mesh(new CylinderGeometry(0.17, 0.17, 0.14, 8), caps[i]);
         cap.position.set(px, 1.55, pz);
         g.add(post, cap);
-        disposables.push(cap.material);
         block(x + px, z + pz, 0.2);
       }
       parent.add(g);
       pads.push({ g, face });
       return g;
+    },
+    /** take a pad down again (with the place it stood in) */
+    unpad(g) {
+      const i = pads.findIndex((p) => p.g === g);
+      if (i < 0) return;
+      const [{ face }] = pads.splice(i, 1);
+      g.removeFromParent();
+      g.traverse((o) => o.geometry?.dispose());
+      face.material.dispose();
     },
     get busy() {
       return level > 0.01 || target > 0;

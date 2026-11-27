@@ -1255,10 +1255,293 @@ html[data-reduced] .ghud-hearts {
   transition: transform 0.3s ease;
 }
 
+/* ---------- the gem quest: banners, a talk, the Bifrost's choice, the gems ---------- */
+.game-banner.is-gem {
+  border-color: var(--gem, var(--g-gold));
+  background: radial-gradient(130% 150% at 50% 0%, color-mix(in srgb, var(--gem, var(--g-gold)) 40%, #140d09), #110b08 72%);
+  color: var(--g-cream);
+  box-shadow: 0 7px 0 #000, 0 0 70px color-mix(in srgb, var(--gem, var(--g-gold)) 55%, transparent);
+}
+
+.game-banner.is-gem b {
+  color: color-mix(in srgb, var(--gem, var(--g-gold)) 60%, #fff);
+}
+
+.game-banner.is-gold[style] {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gem) 45%, #ffe08a), color-mix(in srgb, var(--gem) 60%, var(--g-gold)));
+}
+
+.game-banner.is-realm[style] {
+  border-color: color-mix(in srgb, var(--gem) 55%, #fff);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--gem) 78%, #000), color-mix(in srgb, var(--gem) 45%, #120c22));
+  box-shadow: 0 7px 0 #000, 0 24px 50px rgba(0, 0, 0, 0.5), 0 0 60px color-mix(in srgb, var(--gem) 35%, transparent);
+}
+
+.game-banner.is-realm span {
+  max-width: 34ch;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* "I am invincible." — no box, just the words */
+.game-banner.is-mighty {
+  top: 36%;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #ffe6b0;
+}
+
+.game-banner.is-mighty b {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.8rem, 1.6rem + 5vw, 6.2rem);
+  letter-spacing: -0.02em;
+  text-transform: none;
+  text-shadow: 0 0 34px rgba(255, 186, 90, 0.85), 0 0 90px rgba(255, 120, 40, 0.5), 0 4px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* a talk: a box along the bottom, in the speaker's colour */
+.g-talk {
+  --who: var(--g-orange);
+  position: absolute;
+  z-index: 30;
+  left: 0;
+  right: 0;
+  bottom: max(1rem, 4vh, env(safe-area-inset-bottom));
+  display: grid;
+  gap: 0.75rem;
+  width: min(720px, calc(100% - 1.5rem));
+  margin: 0 auto;
+  padding: 1.05rem 1.35rem 1.15rem;
+  border: 2px solid color-mix(in srgb, var(--who) 50%, transparent);
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(30, 22, 17, 0.95), rgba(13, 10, 8, 0.96));
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.45), 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 60px color-mix(in srgb, var(--who) 16%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.g-talk__who {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-code);
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--who);
+}
+
+.g-talk__who i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--who);
+  box-shadow: 0 0 12px var(--who);
+}
+
+.g-talk__text {
+  margin: 0;
+  font-size: clamp(1rem, 0.92rem + 0.35vw, 1.15rem);
+  line-height: 1.55;
+  color: var(--g-cream);
+}
+
+/* the old ones speak in the serif */
+.g-talk.is-keeper .g-talk__text,
+.g-talk.is-ferryman .g-talk__text {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.3rem, 1.1rem + 0.7vw, 1.65rem);
+  line-height: 1.3;
+}
+
+/* what is still to come keeps its room, so the box does not grow as the words appear */
+.g-talk__rest {
+  visibility: hidden;
+}
+
+.g-talk__next {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid rgba(255, 244, 228, 0.2);
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 244, 228, 0.8);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.g-talk__next:hover,
+.g-talk__next:focus-visible {
+  border-color: var(--who);
+  color: var(--g-cream);
+  outline: none;
+}
+
+.g-talk__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.g-talk__choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem 1.05rem;
+  border: 2px solid color-mix(in srgb, var(--who) 60%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--who) 10%, transparent);
+  color: var(--g-cream);
+  font-family: var(--g-display);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.g-talk__choice:hover,
+.g-talk__choice:focus-visible {
+  background: var(--who);
+  color: var(--g-ink);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+/* the Bifrost's choice */
+.g-dim.is-soft {
+  background: rgba(8, 6, 5, 0.35);
+}
+
+.g-panel.g-travel {
+  position: relative;
+  inset: auto;
+  margin: 0;
+  width: min(480px, 100%);
+}
+
+.g-travel__lede {
+  margin: -0.4rem 0 0;
+  font-size: 0.85rem;
+  color: rgba(255, 244, 228, 0.65);
+}
+
+.g-travel__list {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.g-dest {
+  --gem: var(--g-orange);
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  padding: 0.55rem 0.8rem;
+  border: 2px solid rgba(255, 244, 228, 0.1);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--g-cream);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.g-dest:not(.is-gem) {
+  --gem: #a98bff;
+}
+
+.g-dest:hover:not(:disabled),
+.g-dest:focus-visible {
+  border-color: var(--gem);
+  background: color-mix(in srgb, var(--gem) 14%, transparent);
+  transform: translateX(3px);
+  outline: none;
+}
+
+.g-dest:disabled {
+  cursor: default;
+  opacity: 0.42;
+}
+
+.g-dest.is-here {
+  opacity: 0.7;
+  border-style: dashed;
+}
+
+.g-dest kbd {
+  min-width: 1.5em;
+  text-align: center;
+}
+
+.g-dest__mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--gem) 22%, transparent);
+  color: var(--gem);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--gem) 40%, transparent);
+}
+
+.g-dest__name {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.g-dest__name b {
+  font-family: var(--g-display);
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.g-dest__name small {
+  font-size: 0.72rem;
+  color: rgba(255, 244, 228, 0.6);
+}
+
+.g-dest.is-done > svg {
+  color: var(--g-teal);
+}
+
+/* the gems set in the glove: six small diamonds */
+.ghud-gems {
+  gap: 0.32rem;
+}
+
+.ghud-gems i {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid color-mix(in srgb, var(--gem) 75%, transparent);
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+
+.ghud-gems i.is-on {
+  background: var(--gem);
+  box-shadow: 0 0 8px var(--gem);
+}
+
+.ghud-gems b {
+  margin-left: 0.2rem;
+}
+
 /* ---------- phones and narrow windows ---------- */
 @media (max-width: 760px), (max-aspect-ratio: 9/10) {
   /* panels become a sheet at the bottom; Riff stands above it */
-  .g-panel:not(.g-pause) {
+  .g-panel:not(.g-pause):not(.g-travel) {
     top: auto;
     left: 0.6rem;
     right: 0.6rem;
@@ -1324,6 +1607,19 @@ html[data-reduced] .ghud-hearts {
 
   .game-banner {
     top: 24%;
+  }
+
+  .g-talk {
+    padding: 0.9rem 1rem 1rem;
+  }
+
+  .g-talk__choice {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .g-dest {
+    padding: 0.45rem 0.6rem;
   }
 }
 

@@ -1,26 +1,19 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, CodeXml, LayoutTemplate, Mail, Nfc, PenTool, ShoppingBag, Sparkles, Workflow } from "lucide-react";
+import { ArrowUpRight, Mail } from "lucide-react";
 import { FaFacebook, FaInstagram, FaLinkedin } from "react-icons/fa";
 import FinMark from "./FinMark";
-import { Magnetic, Reveal, Stagger, StaggerItem } from "./motion";
+import { Magnetic } from "./motion";
 import { canWebGL } from "../utils/webgl";
 import { useReduced } from "../lib/motionPref";
-import { gsap, ScrollTrigger } from "../lib/gsap";
 import "../styles/finprojukti.css";
 
 /*
- * Fin Projukti — Rifat's studio. The process and services follow finprojukti.tech
- * (D:\finprojukti, src/content/copy.ts); the numbers and the work come from his CV.
+ * Fin Projukti — Rifat's studio, on one screen: the 3D logo, its two lines, the links, and
+ * what the studio builds as one line of words (point at one, or tap it, to read it). The
+ * services follow finprojukti.tech; the numbers come from his CV.
  */
 const SITE = "https://finprojukti.tech";
 const EMAIL = "finprojukti.tech@gmail.com";
-
-const STEPS = [
-  { title: "Discovery & Strategy", body: "Researching your manual limits. We map every friction point in your current workflow." },
-  { title: "Architecture", body: "Designing your digital foundation. Scalable, modular, and built to outlast trends." },
-  { title: "Engineering", body: "Building high-end, scalable code. Every function is intentional, every API battle-tested." },
-  { title: "Launch & Scale", body: "Starting your automated journey. Deployed, monitored, and ready to grow with you." },
-];
 
 // [value, label, corner of the logo's square]
 const STATS = [
@@ -29,13 +22,13 @@ const STATS = [
 ];
 
 const SERVICES = [
-  { icon: PenTool, title: "UI/UX Design", body: "Interfaces that turn visitors into customers." },
-  { icon: CodeXml, title: "Web & App Development", body: "Full-stack products, from DMs to dashboards." },
-  { icon: ShoppingBag, title: "E-commerce", body: "Stores with bKash, Nagad and COD checkout, the Pathao courier API and automated inventory." },
-  { icon: Workflow, title: "Automation", body: "n8n and WhatsApp workflows that do the repetitive work for you." },
-  { icon: LayoutTemplate, title: "Webflow", body: "Responsive sites with a CMS your team can run." },
-  { icon: Sparkles, title: "Framer", body: "Interactive sites with motion that stays with people." },
-  { icon: Nfc, title: "Fin NFC Card", body: "The studio’s own smart business card: tap it on a phone and a profile opens. No app." },
+  { title: "UI/UX Design", body: "Interfaces that turn visitors into customers." },
+  { title: "Web & Apps", body: "Full-stack products, from DMs to dashboards." },
+  { title: "E-commerce", body: "Stores with bKash, Nagad and COD checkout, the Pathao courier API and automated inventory." },
+  { title: "Automation", body: "n8n and WhatsApp workflows that do the repetitive work for you." },
+  { title: "Webflow", body: "Responsive sites with a CMS your team can run." },
+  { title: "Framer", body: "Interactive sites with motion that stays with people." },
+  { title: "Fin NFC Card", body: "The studio’s own smart business card: tap it on a phone and a profile opens. No app." },
 ];
 
 const SOCIALS = [
@@ -103,151 +96,96 @@ function Logo3D({ step }) {
 }
 
 export default function FinProjukti() {
-  const reduced = useReduced();
-  const stageRef = useRef(null);
-  const [step, setStep] = useState(-1);
-  const [pinned, setPinned] = useState(false);
-
-  // wide screens, motion on: the stage holds while you scroll, and the four steps play in turn
-  useEffect(() => {
-    if (reduced) return undefined;
-    const mm = gsap.matchMedia();
-    mm.add("(min-width: 900px)", () => {
-      const stage = stageRef.current;
-      stage.classList.add("is-pinned");
-      setPinned(true);
-      const apply = (p) => {
-        stage.style.setProperty("--p", p.toFixed(4));
-        const s = p < 0.06 ? -1 : Math.min(3, Math.floor(((p - 0.06) / 0.9) * 4));
-        setStep(s);
-        stage.style.setProperty("--sp", Math.max(0, Math.min(1, (((p - 0.06) / 0.9) * 4) % 1)).toFixed(3));
-      };
-      requestAnimationFrame(() => apply(0));
-      ScrollTrigger.create({
-        trigger: stage,
-        start: "top top",
-        end: () => `+=${window.innerHeight * 2.4}`,
-        pin: true,
-        invalidateOnRefresh: true,
-        onUpdate: (self) => apply(self.progress),
-        onRefresh: (self) => apply(self.progress),
-      });
-      return () => {
-        stage.classList.remove("is-pinned");
-        stage.style.removeProperty("--p");
-        stage.style.removeProperty("--sp");
-        setPinned(false);
-        setStep(-1);
-      };
-    });
-    return () => mm.revert();
-  }, [reduced]);
-
-  // without the pin, a step lights up when you point at it (or focus it)
-  const point = (i) => () => !pinned && setStep(i);
+  const [on, setOn] = useState(0); // the service being read
+  const [lit, setLit] = useState(false); // pointing at the services lights the logo
 
   return (
-    <div className="fp">
-      {/* ---------- the stage ---------- */}
-      <section className="fp-stage" ref={stageRef} aria-labelledby="fp-title">
-        <span className="fp-stage__word" aria-hidden="true">
-          Fin Projukti
+    <div className="fp-stage">
+      <span className="fp-stage__word" aria-hidden="true">
+        Fin Projukti
+      </span>
+
+      <div className="fp-stage__top">
+        <span className="fp-pill">
+          <FinMark className="fp-pill__mark" />
+          Founder · Fin Projukti
         </span>
+        <span className="fp-stage__meta">Web · Apps · Automation · AI</span>
+      </div>
 
-        <div className="fp-stage__top">
-          <span className="fp-pill">
-            <FinMark className="fp-pill__mark" />
-            Founder · Fin Projukti
-          </span>
-          <span className="fp-stage__meta">Web · Apps · Automation · AI</span>
+      <div className="fp-stage__mid">
+        <div className="fp-side fp-side--left">
+          <h2 className="fp-title" id="fp-title">
+            The end of manual limits<span className="fp-dot">.</span>
+          </h2>
+          <p className="fp-lede">
+            I founded and run <strong>Fin Projukti</strong>, a one-person web &amp; AI studio in Dhaka. I find the clients,
+            scope and price their ideas, then design, build, deploy and support them.
+          </p>
         </div>
 
-        <div className="fp-stage__mid">
-          <div className="fp-side fp-side--left">
-            <h2 className="fp-title" id="fp-title">
-              The end of manual limits<span className="fp-dot">.</span>
-            </h2>
-            <p className="fp-lede">
-              I founded and run <strong>Fin Projukti</strong>, a one-person web &amp; AI studio in Dhaka. I find the clients,
-              scope and price their ideas, then design, build, deploy and support them.
-            </p>
-          </div>
-
-          <div className="fp-stage__logo">
-            <Logo3D step={step} />
-            <ul className="fp-stats">
-              {STATS.map(([v, l, corner]) => (
-                <li key={l} className={`fp-stat ${corner}`}>
-                  <b>{v}</b>
-                  <span>{l}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="fp-side fp-side--right">
-            <p className="fp-title fp-title--em">The beginning of AI growth.</p>
-            <div className="fp-ctas">
-              <Magnetic>
-                <a className="btn" href={SITE} target="_blank" rel="noopener noreferrer">
-                  finprojukti.tech <ArrowUpRight size={16} />
-                </a>
-              </Magnetic>
-              <Magnetic>
-                <a className="btn ghost" href={`mailto:${EMAIL}`}>
-                  <Mail size={16} /> Start a project
-                </a>
-              </Magnetic>
-            </div>
-            <div className="fp-socials">
-              {SOCIALS.map(({ icon: Icon, label, href }) => (
-                <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={`Fin Projukti on ${label}`}>
-                  <Icon />
-                </a>
-              ))}
-            </div>
-          </div>
+        <div className="fp-stage__logo">
+          <Logo3D step={lit ? 3 : -1} />
+          <ul className="fp-stats">
+            {STATS.map(([v, l, corner]) => (
+              <li key={l} className={`fp-stat ${corner}`}>
+                <b>{v}</b>
+                <span>{l}</span>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <ol className="fp-steps" onPointerLeave={() => !pinned && setStep(-1)}>
-          {STEPS.map((s, i) => (
-            <li
-              key={s.title}
-              className={`fp-step ${step === i ? "is-active" : ""} ${step > i ? "is-done" : ""}`}
-              onPointerEnter={point(i)}
-              onFocus={point(i)}
-              tabIndex={pinned ? -1 : 0}
-            >
-              <span className="fp-step__bar" aria-hidden="true">
-                <i />
-              </span>
-              <span className="fp-step__n">
-                0{i + 1} <em>/ 04</em>
-              </span>
-              <h3>{s.title}</h3>
-              <p>{s.body}</p>
+        <div className="fp-side fp-side--right">
+          <p className="fp-title fp-title--em">The beginning of AI growth.</p>
+          <div className="fp-ctas">
+            <Magnetic>
+              <a className="btn" href={SITE} target="_blank" rel="noopener noreferrer">
+                finprojukti.tech <ArrowUpRight size={16} />
+              </a>
+            </Magnetic>
+            <Magnetic>
+              <a className="btn ghost" href={`mailto:${EMAIL}`}>
+                <Mail size={16} /> Start a project
+              </a>
+            </Magnetic>
+          </div>
+          <div className="fp-socials">
+            {SOCIALS.map(({ icon: Icon, label, href }) => (
+              <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={`Fin Projukti on ${label}`}>
+                <Icon />
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* ---------- what the studio builds: one line of words, one note ---------- */}
+      <div className="fp-build" onPointerEnter={() => setLit(true)} onPointerLeave={() => setLit(false)}>
+        <h3 className="fp-build__k">What the studio builds</h3>
+        <ul className="fp-build__list">
+          {SERVICES.map((sv, i) => (
+            <li key={sv.title}>
+              <button
+                type="button"
+                className={`fp-build__word ${on === i ? "is-on" : ""}`}
+                aria-pressed={on === i}
+                aria-describedby="fp-build-note"
+                onPointerEnter={() => setOn(i)}
+                onFocus={() => setOn(i)}
+                onClick={() => setOn(i)}
+              >
+                {sv.title}
+              </button>
             </li>
           ))}
-        </ol>
-      </section>
-
-      {/* ---------- what the studio builds ---------- */}
-      <Reveal as="h3" className="fp-head">
-        What the studio builds
-      </Reveal>
-      <Stagger as="ul" className="fp-services" gap={0.06}>
-        {SERVICES.map(({ icon: Icon, title, body }, i) => (
-          <StaggerItem as="li" key={title} className="fp-service" tabIndex={0}>
-            <span className="fp-service__n">0{i + 1}</span>
-            <h4>{title}</h4>
-            <p>{body}</p>
-            <span className="fp-service__icon" aria-hidden="true">
-              <Icon size={22} />
-            </span>
-          </StaggerItem>
-        ))}
-      </Stagger>
-
+        </ul>
+        <p className="fp-build__note" id="fp-build-note" aria-live="polite">
+          <span key={on}>
+            <b>0{on + 1}</b> {SERVICES[on].body}
+          </span>
+        </p>
+      </div>
     </div>
   );
 }

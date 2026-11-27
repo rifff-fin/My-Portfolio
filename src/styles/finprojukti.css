@@ -1,30 +1,16 @@
 /* ---------------------------------------------------------
-   FIN PROJUKTI — 02. A stage: the 3D glass logo in the middle, "Fin Projukti" in outline
-   behind it, the two voices of the studio either side, the numbers floating round it, and the
-   four steps along the bottom (played by scrolling on wide screens). Then the services as big
-   rows.
+   FIN PROJUKTI — 02. One screen: the 3D glass logo in the middle, "Fin Projukti" in outline
+   behind it, the studio's two lines either side, and what it builds as one line of words
+   along the bottom, with a note for the one you point at.
 --------------------------------------------------------- */
-.fp {
-  display: grid;
-  gap: clamp(1.5rem, 4vh, 2.5rem);
-}
-
-/* ---------- the stage ---------- */
 .fp-stage {
-  --p: 0.5;
   position: relative;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: clamp(1rem, 2.5vh, 1.75rem);
-  min-height: 100svh;
-  padding: clamp(5rem, 10vh, 5.75rem) 0 clamp(2.5rem, 6vh, 3.5rem); /* clears the dock and the page's readouts */
+  gap: clamp(1.25rem, 3vh, 2rem);
+  padding: clamp(1.5rem, 4vh, 2.5rem) 0 clamp(1rem, 3vh, 2rem);
   container-type: inline-size;
   overflow: clip;
-}
-
-.fp-stage.is-pinned {
-  height: 100svh;
-  min-height: 0;
 }
 
 .fp-stage__word {
@@ -43,7 +29,7 @@
   white-space: nowrap;
   color: transparent;
   -webkit-text-stroke: 1px rgba(255, 150, 70, 0.2);
-  transform: translate3d(calc((var(--p) - 0.5) * -6%), -50%, 0);
+  transform: translateY(-50%);
   pointer-events: none;
   user-select: none;
 }
@@ -285,221 +271,111 @@ html[data-reduced] .fp-stat {
   animation: none;
 }
 
-/* the four steps: lit in turn (by scrolling on wide screens, by pointing elsewhere) */
-.fp-steps {
+/* ---------- what the studio builds: one line of words, a note for the one in hand ---------- */
+.fp-build {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(0.75rem, 2vw, 1.75rem);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.fp-step {
-  display: grid;
-  align-content: start;
-  gap: 0.4rem;
-  opacity: 0.38;
-  outline: none;
-  transition: opacity 0.4s ease;
-}
-
-.fp-step.is-active,
-.fp-step.is-done,
-.fp-step:focus-visible {
-  opacity: 1;
-}
-
-.fp-step.is-done:not(.is-active) {
-  opacity: 0.62;
-}
-
-.fp-step__bar {
-  display: block;
-  height: 2px;
-  margin-bottom: 0.4rem;
-  background: rgba(244, 223, 200, 0.14);
-}
-
-.fp-step__bar i {
-  display: block;
-  height: 100%;
-  background: var(--color-accent);
-  box-shadow: 0 0 10px rgba(255, 122, 27, 0.6);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.5s var(--ease-out);
-}
-
-.fp-step.is-done .fp-step__bar i {
-  transform: scaleX(1);
-}
-
-.fp-step.is-active .fp-step__bar i {
-  transform: scaleX(var(--sp, 1));
-}
-
-.fp-stage.is-pinned .fp-step__bar i {
-  transition: none;
-}
-
-.fp-step__n {
-  font-family: var(--font-code);
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
-  color: var(--color-accent);
-}
-
-.fp-step__n em {
-  font-style: normal;
-  color: rgba(244, 223, 200, 0.35);
-}
-
-.fp-step h3 {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-weight: 500;
-  font-size: clamp(1.05rem, 0.9rem + 0.5vw, 1.3rem);
-  letter-spacing: -0.03em;
-  color: var(--color-text-primary);
-}
-
-.fp-step p {
-  margin: 0;
-  font-size: 0.8rem;
-  line-height: 1.45;
-  color: rgba(244, 223, 200, 0.62);
-}
-
-/* ---------- section heads ---------- */
-.fp-head {
-  display: flex;
-  align-items: baseline;
-  gap: 0.8rem;
-  margin: clamp(1.5rem, 5vh, 3rem) 0 0;
-  font-family: var(--font-heading);
-  font-weight: 500;
-  font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.2rem);
-  letter-spacing: -0.04em;
-  color: var(--color-text-primary);
-}
-
-.fp-head span {
-  font-family: var(--font-code);
-  font-size: 0.7rem;
-  letter-spacing: 0.1em;
-  color: var(--color-accent);
-}
-
-.fp-head::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--hairline);
-}
-
-/* ---------- services: big rows, an orange sweep on hover ---------- */
-.fp-services {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  gap: 0.9rem;
+  padding-top: clamp(1rem, 2.5vh, 1.5rem);
   border-top: 1px solid var(--hairline);
 }
 
-.fp-service {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1.15fr) minmax(0, 1fr) 2.5rem;
-  align-items: center;
-  gap: 1.25rem;
-  padding: clamp(1.1rem, 2.4vh, 1.6rem) 1rem;
-  overflow: hidden;
-  border-bottom: 1px solid var(--hairline);
-  outline: none;
-}
-
-.fp-service::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: var(--color-accent);
-  transform: scaleY(0);
-  transform-origin: bottom;
-  transition: transform 0.5s var(--ease-out);
-}
-
-.fp-service__n {
-  font-family: var(--font-code);
-  font-size: 0.72rem;
-  color: var(--color-accent);
-  transition: color 0.3s ease;
-}
-
-.fp-service h4 {
+.fp-build__k {
   margin: 0;
+  font-family: var(--font-code);
+  font-weight: 400;
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.fp-build__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fp-build__list li {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+/* a thin slash after each word but the last (so a wrapped line never starts with one) */
+.fp-build__list li:not(:last-child)::after {
+  content: "/";
+  margin: 0 0.45em;
+  font-family: var(--font-heading);
+  font-weight: 300;
+  font-size: clamp(1.25rem, 0.9rem + 1.4vw, 2.2rem);
+  color: rgba(255, 150, 70, 0.28);
+}
+
+.fp-build__word {
+  padding: 0;
+  border: 0;
+  background: none;
   font-family: var(--font-heading);
   font-weight: 500;
-  font-size: clamp(1.4rem, 1rem + 1.6vw, 2.4rem);
-  line-height: 1.05;
-  letter-spacing: -0.045em;
+  font-size: clamp(1.25rem, 0.9rem + 1.4vw, 2.2rem);
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  color: rgba(244, 223, 200, 0.32);
+  cursor: pointer;
+  transition: color 0.35s ease;
+}
+
+.fp-build__word.is-on {
   color: var(--color-text-primary);
-  transition: color 0.3s ease, transform 0.5s var(--ease-out);
 }
 
-.fp-service p {
+.fp-build__word:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.fp-build__note {
+  min-height: 3em;
+  max-width: 62ch;
   margin: 0;
-  font-size: 0.92rem;
-  line-height: 1.5;
-  color: rgba(244, 223, 200, 0.6);
-  transition: color 0.3s ease;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: rgba(244, 223, 200, 0.66);
 }
 
-.fp-service__icon {
-  justify-self: end;
+.fp-build__note span {
+  display: block;
+  animation: fpNote 0.45s var(--ease-out);
+}
+
+.fp-build__note b {
+  margin-right: 0.6rem;
+  font-family: var(--font-code);
+  font-weight: 400;
+  font-size: 0.72rem;
   color: var(--color-accent);
-  transition: color 0.3s ease, transform 0.5s var(--ease-out);
 }
 
-@media (hover: hover) {
-  .fp-service:hover::before {
-    transform: scaleY(1);
-  }
-
-  .fp-service:hover .fp-service__n,
-  .fp-service:hover h4,
-  .fp-service:hover p,
-  .fp-service:hover .fp-service__icon {
-    color: #1a0b02;
-  }
-
-  .fp-service:hover h4 {
-    transform: translateX(10px);
-  }
-
-  .fp-service:hover .fp-service__icon {
-    transform: rotate(-12deg) scale(1.15);
+@keyframes fpNote {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
   }
 }
 
-.fp-service:focus-visible::before {
-  transform: scaleY(1);
+html[data-reduced] .fp-build__note span {
+  animation: none;
 }
 
-.fp-service:focus-visible .fp-service__n,
-.fp-service:focus-visible h4,
-.fp-service:focus-visible p,
-.fp-service:focus-visible .fp-service__icon {
-  color: #1a0b02;
-}
-
-/* ---------- narrower screens: no pin, everything stacks ---------- */
+/* ---------- narrower screens: everything stacks ---------- */
 @media (max-width: 899px) {
   .fp-stage {
-    min-height: 0;
     padding-top: 1rem;
   }
 
@@ -523,32 +399,9 @@ html[data-reduced] .fp-stat {
     max-width: min(78vw, 420px);
   }
 
-  .fp-steps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 1.5rem;
-  }
-
-  .fp-service {
-    grid-template-columns: 2.5rem minmax(0, 1fr) 2rem;
-    gap: 0.4rem 1rem;
-  }
-
-  .fp-service p {
-    grid-column: 2 / 3;
-  }
-
-  .fp-service__icon {
-    grid-row: 1;
-    grid-column: 3;
-  }
-
 }
 
 @media (max-width: 520px) {
-  .fp-steps {
-    grid-template-columns: 1fr;
-  }
-
   .fp-stat {
     padding: 0.4rem 0.6rem;
   }

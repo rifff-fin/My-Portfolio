@@ -18,15 +18,17 @@ import {
   SRGBColorSpace,
 } from "three";
 import { labelTexture, textPlane } from "./kit";
+import { GEM, SETTINGS } from "./gems";
+import { hoodedFigure } from "./figures";
 
 /**
  * The other dimension, reached by the Bifrost: a floating island in a nebula, far from the
  * path (its own sky and fog come from scenery.js). Crystals on its rim, rocks orbiting it, a
- * ringed planet overhead, the Bifrost pad home — and on a pedestal, the Gauntlet: a gold glove
- * set with six gems. Wear it, and you can snap.
+ * ringed planet overhead, the Bifrost pad — and on a pedestal, the Gauntlet: a gold glove with
+ * six empty settings, and the Keeper beside it, who knows where the gems went.
  */
 export const REALM = { x: 0, z: 400, r: 12.5 };
-const GEMS = ["#9b5cff", "#2f7bff", "#ff2f45", "#ff8a1a", "#26d76f", "#ffd43b"];
+const SOCKET = "#2a2116";
 
 const paint = (w, h, draw) => {
   const c = document.createElement("canvas");
@@ -94,21 +96,31 @@ export function gauntletModel() {
     part(new BoxGeometry(0.058, 0.07, 0.08), dark, x, 0.46, -0.06, -1.6);
   });
   part(new BoxGeometry(0.07, 0.15, 0.08), gold, 0.16, 0.3, -0.04, 0, -0.6);
-  // the gems: one on each knuckle, the big one on the back of the hand
+  // the settings: one on each knuckle, the thumb, the big one on the back of the hand (empty
+  // until a gem is brought home)
   const gems = [];
-  const gem = (color, x, y, z, r) => {
-    const m = new Mesh(new SphereGeometry(r, 12, 10), new MeshBasicMaterial({ color, toneMapped: false }));
+  const gem = (x, y, z, r) => {
+    const m = new Mesh(new SphereGeometry(r, 12, 10), new MeshBasicMaterial({ color: SOCKET, toneMapped: false }));
     m.position.set(x, y, z);
     g.add(m);
     gems.push(m);
   };
-  [-0.1, -0.034, 0.034, 0.1].forEach((x, i) => gem(GEMS[i], x, 0.44, 0.07, 0.032));
-  gem(GEMS[4], 0.17, 0.33, 0.03, 0.032);
-  gem(GEMS[5], 0, 0.27, 0.08, 0.062);
-  return { group: g, gems, mats: [gold, dark] };
+  [-0.1, -0.034, 0.034, 0.1].forEach((x, i) => gem(x, 0.44, 0.07, i === 3 ? 0.034 : 0.032));
+  gem(0.17, 0.33, 0.03, 0.032);
+  gem(0, 0.27, 0.08, 0.062);
+  return {
+    group: g,
+    gems,
+    mats: [gold, dark, ...gems.map((m) => m.material)],
+    /** set gem `id` in its place (or take it out) */
+    set(id, on = true) {
+      const i = SETTINGS.indexOf(id);
+      if (i >= 0) gems[i].material.color.set(on ? GEM[id].color : SOCKET);
+    },
+  };
 }
 
-export function buildRealm({ scene, mats, block, bifrost, small }) {
+export function buildRealm({ scene, mats, block, bifrost, small, glow }) {
   const { x: RX, z: RZ } = REALM;
   const group = new Group();
   scene.add(group);
@@ -237,14 +249,23 @@ export function buildRealm({ scene, mats, block, bifrost, small }) {
   gauntlet.group.position.set(PED.x, 2.0, PED.z);
   scene.add(gauntlet.group);
 
-  /* ---------- the sign, and the Bifrost home ---------- */
+  /* ---------- the Keeper, beside the pedestal ---------- */
+  const KEEP = { x: RX + 4.6, z: RZ - 3.2 };
+  const keeper = hoodedFigure({ glow, hold: "staff" });
+  keeper.group.position.set(KEEP.x, 0, KEEP.z);
+  keeper.group.rotation.y = -0.95;
+  group.add(keeper.group);
+  dust.push(keeper.group);
+  block(KEEP.x, KEEP.z, 0.9);
+
+  /* ---------- the sign, and the Bifrost ---------- */
   const sign = textPlane(labelTexture("ANOTHER DIMENSION", "The Other Realm", 1024, 300), 5.2, 1.52);
   sign.position.set(RX, 4.6, RZ - 10.5);
   group.add(sign);
   dust.push(sign);
   const PAD = { x: RX, z: RZ + 6 };
   bifrost.pad(PAD.x, PAD.z, { mats, block, parent: group });
-  const padSign = textPlane(labelTexture("BIFROST", "Back to the path", 768, 220), 2.6, 0.74);
+  const padSign = textPlane(labelTexture("BIFROST", "To the gems, or home", 768, 220), 2.6, 0.74);
   padSign.position.set(PAD.x + 3.6, 1.6, PAD.z + 0.6);
   padSign.rotation.y = -0.5;
   group.add(padSign);
@@ -256,13 +277,22 @@ export function buildRealm({ scene, mats, block, bifrost, small }) {
     r: REALM.r,
     pad: PAD,
     pedestal: PED,
+    keeper: KEEP,
     gauntlet,
     /** what a snap in this realm turns to dust */
     dust,
     inside(p) {
       return Math.hypot(p.x - RX, p.z - RZ) < 60;
     },
-    update(t, camera, worn) {
+    update(t, camera, worn, riffAt) {
+      keeper.update(t);
+      if (riffAt) {
+        // the Keeper turns toward Riff when he is near
+        const want = Math.hypot(riffAt.x - KEEP.x, riffAt.z - KEEP.z) < 7 ? Math.atan2(riffAt.x - KEEP.x, riffAt.z - KEEP.z) : -0.95;
+        let d = want - keeper.group.rotation.y;
+        d = Math.atan2(Math.sin(d), Math.cos(d));
+        keeper.group.rotation.y += d * 0.06;
+      }
       for (const o of orbiters) {
         const a = o.a + t * o.s;
         o.m.position.set(RX + Math.cos(a) * o.r, o.y + Math.sin(t * 0.6 + o.a) * 0.6, RZ + Math.sin(a) * o.r);
@@ -283,6 +313,7 @@ export function buildRealm({ scene, mats, block, bifrost, small }) {
     dispose() {
       disposables.forEach((d) => d.dispose());
       gauntlet.mats.forEach((m) => m.dispose());
+      keeper.dispose();
     },
   };
 }

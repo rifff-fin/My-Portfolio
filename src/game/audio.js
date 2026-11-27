@@ -302,4 +302,64 @@ export const sfx = {
     if (!ctx) return;
     tone(sfxBus, { f: 880, type: "sine", t, dur: 0.05, gain: 0.08 });
   },
+  /* ---------- the gem quest ---------- */
+  /** a brazier, a pylon, a light: a chime, higher for the last */
+  rune(last = false) {
+    const t = now();
+    if (!ctx) return;
+    (last ? [69, 76, 81, 88] : [69, 76]).forEach((n, i) => tone(sfxBus, { f: midi(n), type: "sine", t: t + i * 0.08, dur: 0.9, gain: 0.08 }));
+    noise(sfxBus, { t, dur: 0.4, gain: 0.06, type: "bandpass", f: 2400, to: 6000, q: 2 });
+  },
+  /** the gem is free: a swell */
+  free() {
+    const t = now();
+    if (!ctx) return;
+    noise(sfxBus, { t, dur: 1.2, gain: 0.12, type: "bandpass", f: 400, to: 3000, q: 1.2 });
+    [57, 64, 69, 73, 76].forEach((n, i) => tone(sfxBus, { f: midi(n), type: "triangle", t: t + 0.2 + i * 0.07, dur: 1.4, gain: 0.05 }));
+  },
+  /** an illusion bursts */
+  illusion() {
+    const t = now();
+    if (!ctx) return;
+    tone(sfxBus, { f: 640, to: 120, type: "sawtooth", t, dur: 0.5, gain: 0.08, cutoff: 1800 });
+    noise(sfxBus, { t, dur: 0.6, gain: 0.16, type: "lowpass", f: 3000, to: 300 });
+  },
+  /** far thunder over the drowned temple */
+  thunder() {
+    const t = now();
+    if (!ctx) return;
+    noise(sfxBus, { t: t + 0.3, dur: 2.6, gain: 0.2, type: "lowpass", f: 420, to: 60 });
+    tone(sfxBus, { f: 48, to: 30, type: "sine", t: t + 0.3, dur: 2, gain: 0.16 });
+  },
+  /** the gem leaves its place */
+  gem() {
+    const t = now();
+    if (!ctx) return;
+    noise(sfxBus, { t, dur: 0.9, gain: 0.14, type: "bandpass", f: 600, to: 5000, q: 1.4 });
+    tone(sfxBus, { f: 440, to: 1760, type: "sine", t, dur: 0.9, gain: 0.07 });
+  },
+  /** it is set in the glove: a bright chord, fuller with every gem */
+  set(n = 1) {
+    const t = now();
+    if (!ctx) return;
+    const chord = [60, 64, 67, 72, 76, 79].slice(0, Math.min(6, 2 + n));
+    chord.forEach((m, i) => tone(sfxBus, { f: midi(m + 12), type: "triangle", t: t + i * 0.05, dur: 1.1, gain: 0.07 }));
+    tone(sfxBus, { f: 110, to: 55, type: "sine", t, dur: 0.6, gain: 0.2 });
+  },
+  /** five gems: the glove wakes (a deep hit, and a chord that rises) */
+  mighty() {
+    const t = now();
+    if (!ctx) return;
+    tone(sfxBus, { f: 70, to: 28, type: "sine", t, dur: 2.4, gain: 0.4 });
+    noise(sfxBus, { t, dur: 0.06, gain: 0.4, type: "highpass", f: 2000 });
+    [45, 52, 57, 64, 69].forEach((n, i) => tone(sfxBus, { f: midi(n), type: "sawtooth", t: t + 0.1, dur: 3, gain: 0.03 + i * 0.004, attack: 0.6, cutoff: 1400 }));
+  },
+  /** the price of the Soul gem: a crack, and a low, long note */
+  sacrifice() {
+    const t = now();
+    if (!ctx) return;
+    noise(sfxBus, { t, dur: 0.05, gain: 0.45, type: "highpass", f: 3000 });
+    tone(sfxBus, { f: 98, to: 49, type: "sawtooth", t, dur: 3, gain: 0.08, cutoff: 500 });
+    [62, 65, 69].forEach((n, i) => tone(sfxBus, { f: midi(n), type: "sine", t: t + 0.6 + i * 0.3, dur: 2.4, gain: 0.05 }));
+  },
 };
