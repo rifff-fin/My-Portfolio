@@ -1,76 +1,84 @@
-import React, { useEffect, useState } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
-import me from "../assets/me.jpg";
-import FinMark from "./FinMark";
+import React, { useEffect, useRef } from "react";
+import { motion } from "framer-motion";
+import { ArrowUpRight, Gamepad2 } from "lucide-react";
+import me2x from "../assets/rifat-cutout@2x.webp"; // sharpened 2x: crisp on every screen
 import { Magnetic } from "./motion";
-import { scrollToSection } from "../utils/scrollHelper";
 import { useReduced } from "../lib/motionPref";
+import { useDhakaTime } from "../lib/useDhakaTime";
+import { scrollToSection } from "../utils/scrollHelper";
 import "../styles/hero.css";
 
 const EASE = [0.22, 1, 0.36, 1];
 
-const roles = [
-  "Full-stack developer",
-  "Automation engineer",
-  "AI researcher",
-  "Robotics engineer",
-  "Problem solver",
-];
-
-/** Types a word, holds it, deletes it, moves to the next. */
-function Typewriter({ words, typeSpeed = 55, deleteSpeed = 30, hold = 1900 }) {
-  const [text, setText] = useState("");
-  const [index, setIndex] = useState(0);
-  const [deleting, setDeleting] = useState(false);
-
-  useEffect(() => {
-    const word = words[index % words.length];
-    let timer;
-    if (!deleting) {
-      if (text === word) timer = setTimeout(() => setDeleting(true), hold);
-      else timer = setTimeout(() => setText(word.slice(0, text.length + 1)), typeSpeed);
-    } else if (!text) {
-      timer = setTimeout(() => {
-        setDeleting(false);
-        setIndex((i) => (i + 1) % words.length);
-      }, 250);
-    } else {
-      timer = setTimeout(() => setText(word.slice(0, text.length - 1)), deleteSpeed);
-    }
-    return () => clearTimeout(timer);
-  }, [text, deleting, index, words, typeSpeed, deleteSpeed, hold]);
-
+/** A word whose letters come out from behind him: each starts tucked toward the middle. */
+function Letters({ text, ready, delay = 0, className }) {
+  const chars = [...text];
+  const mid = (chars.length - 1) / 2;
   return (
-    <span className="typewriter">
-      {text}
-      <span className="typewriter-cursor" aria-hidden="true" />
+    <span className={className} aria-hidden="true">
+      {chars.map((c, i) => (
+        <motion.span
+          key={i}
+          className="landing__char"
+          initial={{ x: `${(mid - i) * 55}%`, opacity: 0 }}
+          animate={ready ? { x: "0%", opacity: 1 } : undefined}
+          transition={{ duration: 1.3, ease: EASE, delay: delay + Math.abs(i - mid) * 0.05 }}
+        >
+          {c === " " ? " " : c}
+        </motion.span>
+      ))}
     </span>
   );
 }
 
-const group = { hidden: {}, show: { transition: { staggerChildren: 0.09, delayChildren: 0.15 } } };
-const rise = { hidden: { y: "105%" }, show: { y: "0%", transition: { duration: 1.15, ease: EASE } } };
-const fade = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE } } };
+/**
+ * The landing (00, the start). Rifat stands between the two halves of his name: "Abdullah"
+ * behind him, "Al Rifat." in outline in front. The layers move at their own depths with the
+ * pointer and a warm light follows it. Below: what he does, what he is building now, where he
+ * is and what time it is there.
+ */
+export default function Hero({ ready = true, onPlay }) {
+  const reduced = useReduced();
+  const stageRef = useRef(null);
+  const time = useDhakaTime();
 
-export default function Hero() {
-  const reduce = useReduced();
-  const px = useMotionValue(0);
-  const py = useMotionValue(0);
-  const rotX = useSpring(useTransform(py, [-0.5, 0.5], [5, -5]), { stiffness: 120, damping: 20 });
-  const rotY = useSpring(useTransform(px, [-0.5, 0.5], [-6, 6]), { stiffness: 120, damping: 20 });
-  const bgX = useSpring(useTransform(px, [-0.5, 0.5], [24, -24]), { stiffness: 50, damping: 20 });
-  const bgY = useSpring(useTransform(py, [-0.5, 0.5], [16, -16]), { stiffness: 50, damping: 20 });
-
+  // the pointer, eased: --px/--py (−1..1) for the depths, --lx/--ly (px) for the light
   useEffect(() => {
-    if (reduce) return undefined;
+    const el = stageRef.current;
+    if (!el || reduced) return undefined;
+    const t = { px: 0, py: 0, lx: 0.5, ly: 0.35 };
+    const c = { ...t };
+    let raf = 0;
     const onMove = (e) => {
-      px.set(e.clientX / window.innerWidth - 0.5);
-      py.set(e.clientY / window.innerHeight - 0.5);
+      const r = el.getBoundingClientRect();
+      t.px = ((e.clientX - r.left) / r.width) * 2 - 1;
+      t.py = ((e.clientY - r.top) / r.height) * 2 - 1;
+      t.lx = (e.clientX - r.left) / r.width;
+      t.ly = (e.clientY - r.top) / r.height;
+    };
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      let moved = false;
+      for (const k of ["px", "py", "lx", "ly"]) {
+        const d = t[k] - c[k];
+        if (Math.abs(d) > 1e-4) {
+          c[k] += d * 0.08;
+          moved = true;
+        }
+      }
+      if (!moved) return;
+      el.style.setProperty("--px", c.px.toFixed(4));
+      el.style.setProperty("--py", c.py.toFixed(4));
+      el.style.setProperty("--lx", `${(c.lx * 100).toFixed(2)}%`);
+      el.style.setProperty("--ly", `${(c.ly * 100).toFixed(2)}%`);
     };
     window.addEventListener("pointermove", onMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onMove);
-  }, [px, py, reduce]);
+    tick();
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", onMove);
+    };
+  }, [reduced]);
 
   const go = (id) => (e) => {
     e.preventDefault();
@@ -78,89 +86,95 @@ export default function Hero() {
   };
 
   return (
-    <div className="hero-wrap">
-      <div className="bg-layer" aria-hidden="true">
-        <div className="hero-glow" />
-        <motion.div className="bg-text" style={{ x: bgX, y: bgY }}>
-          FIN.
-        </motion.div>
+    <div className="landing">
+      <div className="landing__meta" aria-hidden="true">
+        <span>Full-stack developer · AI / ML</span>
+        <span>00 — The start</span>
+        <span>Founder, Fin Projukti</span>
       </div>
 
-      <motion.div className="hero-grid" variants={group} initial="hidden" animate="show">
-        <div className="hero-copy">
-          <motion.a variants={fade} href="#fin-projukti" onClick={go("fin-projukti")} className="hero-eyebrow">
-            <FinMark className="hero-eyebrow__mark" />
-            Founder, Fin Projukti
-            <span className="hero-eyebrow__sep" aria-hidden="true">/</span>
-            Dhaka, Bangladesh
-          </motion.a>
+      <div className="landing__stage" ref={stageRef}>
+        <span className="landing__light" aria-hidden="true" />
+        <h1 className="landing__name">
+          <span className="sr-only">Abdullah Al Rifat</span>
+          <Letters text="Abdullah" ready={ready} delay={0.15} className="landing__row landing__row--back" />
+          <Letters text="Al Rifat" ready={ready} delay={0.45} className="landing__row landing__row--front" />
+        </h1>
 
-          <h1 className="hero-headline">
-            <span className="hero-mask">
-              <motion.span className="hero-line" variants={rise}>
-                Abdullah Al Rifat
-              </motion.span>
-            </span>
-            <span className="hero-mask">
-              <motion.em className="hero-line hero-line--serif" variants={rise}>
-                Full-stack developer &amp; founder.
-              </motion.em>
-            </span>
-          </h1>
+        <motion.div
+          className="landing__me"
+          initial={{ y: 60, opacity: 0 }}
+          animate={ready ? { y: 0, opacity: 1 } : undefined}
+          transition={{ duration: 1.2, ease: EASE, delay: 0.35 }}
+        >
+          <span className="landing__pic">
+            <img src={me2x} alt="Abdullah Al Rifat" width="420" height="558" draggable="false" />
+          </span>
+        </motion.div>
 
-          <motion.p variants={fade} className="hero-lede">
-            A final-semester CSE student at BRAC University and founder of Fin Projukti. I build and
-            deploy MERN applications end to end, and apply AI and machine learning with Python.
-          </motion.p>
+      </div>
 
-          <motion.p variants={fade} className="hero-role">
-            <span className="hero-role__label">Now</span>
-            <Typewriter words={roles} />
-          </motion.p>
-
-          <motion.div variants={fade} className="hero-ctas">
+      <motion.div
+        className="landing__foot"
+        initial={{ opacity: 0, y: 20 }}
+        animate={ready ? { opacity: 1, y: 0 } : undefined}
+        transition={{ duration: 1, ease: EASE, delay: 0.9 }}
+      >
+        <div className="landing__intro">
+          <p>
+            Full-stack developer in Dhaka. I design and build web products end to end, and run
+            Fin&nbsp;Projukti, a small web &amp; AI studio.
+          </p>
+          <div className="landing__ctas">
             <Magnetic>
               <a className="btn" href="#projects" onClick={go("projects")}>
                 View projects <ArrowUpRight size={16} />
               </a>
             </Magnetic>
-            <Magnetic>
-              <a className="btn ghost" href="#contact" onClick={go("contact")}>
-                Get in touch
-              </a>
-            </Magnetic>
-          </motion.div>
+            {onPlay && (
+              <Magnetic>
+                <button type="button" className="btn ghost" onClick={onPlay}>
+                  <Gamepad2 size={16} /> Play as Riff
+                </button>
+              </Magnetic>
+            )}
+          </div>
         </div>
 
-        <motion.figure variants={fade} className="hero-portrait">
-          <motion.div
-            className="photo-stage"
-            style={reduce ? undefined : { rotateX: rotX, rotateY: rotY, transformPerspective: 900 }}
-          >
-            <span className="photo-orbit photo-orbit--a" aria-hidden="true"><i /></span>
-            <span className="photo-orbit photo-orbit--b" aria-hidden="true"><i /></span>
-            <div className="photo-wrapper">
-              <img src={me} alt="Abdullah Al Rifat" />
-            </div>
-            <span className="photo-corners" aria-hidden="true" />
-          </motion.div>
-          <figcaption className="hero-caption">
-            <span>Fin</span> — not because it’s over, but because every ending begins a new chapter.
-          </figcaption>
-        </motion.figure>
+        <dl className="landing__facts">
+          <div>
+            <dt>Now</dt>
+            <dd>
+              <a href="#projects" onClick={go("projects")}>
+                Building Sprénia’s website at Fin&nbsp;Projukti&nbsp;→
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt>Status</dt>
+            <dd>
+              <i className="landing__live" aria-hidden="true" /> Available full-time from January 2027
+            </dd>
+          </div>
+          <div>
+            <dt>Based</dt>
+            <dd>
+              Dhaka, Bangladesh · <span className="landing__time">{time}</span> GMT+6
+            </dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd>
+              <a href="mailto:rifat.lions.002@gmail.com">rifat.lions.002@gmail.com</a>
+            </dd>
+          </div>
+        </dl>
       </motion.div>
 
-      <motion.button
-        className="scroll-cue"
-        onClick={() => scrollToSection("about")}
-        aria-label="Scroll to About"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.4, duration: 0.8 }}
-      >
-        <span className="scroll-cue__line" />
+      <button className="scroll-cue" onClick={() => scrollToSection("showreel")} aria-label="Scroll on: the showreel">
         <span className="scroll-cue__label">Scroll</span>
-      </motion.button>
+        <span className="scroll-cue__line" />
+      </button>
     </div>
   );
 }

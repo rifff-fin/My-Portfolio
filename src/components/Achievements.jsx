@@ -17,7 +17,7 @@ import autoDrivingCarImg from "../assets/auto driving car.jpg";
 import nationalScienceFairImg from "../assets/37th national science fair 2016 15.jpg";
 import creativeTalentHunt2017Img from "../assets/creative talent hunt 1st 2017.jpg";
 
-/* Aligned with the CV's Awards & Leadership (cv_gg.pdf, Oct 2026); certificates where we have them. */
+/* Aligned with the CV's Achievements & Leadership (Abdullah-Al-Rifat-CV.pdf, Nov 2026); certificates where we have them. */
 const achievements = [
   {
     id: 15,
@@ -179,11 +179,14 @@ export default function Achievements() {
 
   return (
     <div className="achievements-container">
-      <div className="achievements-header">
-        <SplitText text="Achievements & *certificates*" className="achievements-title" />
-        <p className="achievements-subtitle">
-          Milestones and recognitions throughout my journey
-        </p>
+      <div className="achievements-header has-emblem">
+        <div>
+          <SplitText text="Achievements & *certificates*" className="achievements-title" />
+          <p className="achievements-subtitle">
+            Milestones and recognitions throughout my journey
+          </p>
+        </div>
+        <div className="emblem dust-only" data-dust="burst" aria-hidden="true" />
       </div>
 
       {/* Category Filter */}

@@ -1,383 +1,279 @@
 /* ---------------------------------------------------------
-   HERO — editorial: a mono label, a light headline with a serif italic second voice,
-   one lede, the portrait in a fine frame with viewfinder corners.
+   LANDING — 00, the start. Rifat between the halves of his name, a light that follows the
+   pointer, and the facts (as huyml.co / sandrabamboo.com lay them out).
 --------------------------------------------------------- */
-.hero-wrap {
+main section#hero {
+  padding: 0;
+}
+
+.landing {
+  --me-h: min(80svh, 720px); /* his height on wide screens */
   position: relative;
-  width: 100%;
   min-height: 100svh;
-  padding: 120px 0 110px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  color: var(--color-text-primary);
-}
-
-/* background: a faint glow and the outlined FIN, drifting against the cursor */
-.bg-layer {
-  position: absolute;
-  inset: 0 -8vw;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
-}
-
-.hero-glow {
-  position: absolute;
-  left: 62%;
-  top: 46%;
-  width: min(900px, 120vw);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(closest-side, rgba(255, 122, 27, 0.08), transparent 70%);
-}
-
-.bg-text {
-  position: absolute;
-  right: 4vw;
-  bottom: 4vh;
-  font-family: var(--font-body);
-  font-weight: 200;
-  white-space: nowrap;
-  font-size: clamp(7rem, 26vw, 22rem);
-  line-height: 0.8;
-  letter-spacing: -0.06em;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(244, 223, 200, 0.05);
-  user-select: none;
-}
-
-.hero-grid {
-  position: relative;
-  z-index: 3;
-  width: 100%;
-  max-width: var(--content-w, 1120px);
-  margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
-  gap: clamp(2.5rem, 6vw, 6rem);
-  align-items: center;
-}
-
-/* mono label */
-.hero-eyebrow {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.65rem;
-  margin-bottom: 1.75rem;
-  font-family: var(--font-code);
-  font-size: 0.72rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  text-decoration: none;
-  color: var(--color-text-muted);
-}
-
-.hero-eyebrow:hover {
-  color: #ffd2a8;
-}
-
-.hero-eyebrow__mark {
-  width: auto;
-  height: 14px;
-}
-
-.hero-eyebrow__sep {
-  color: rgba(244, 223, 200, 0.25);
-}
-
-/* headline: two voices */
-.hero-headline {
-  margin-bottom: 1.75rem;
-  font-family: var(--font-body);
-  font-weight: 300;
-  font-size: clamp(2.7rem, 1.5rem + 4.4vw, 5.4rem);
-  line-height: 1.02;
-  letter-spacing: -0.045em;
-}
-
-.hero-mask {
-  display: block;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: 84px clamp(1rem, 3vw, 2.25rem) clamp(1rem, 3vh, 1.75rem);
   overflow: hidden;
-  padding-bottom: 0.1em;
-  margin-bottom: -0.06em;
 }
 
-.hero-line {
-  display: block;
-}
-
-.hero-line--serif {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.015em;
-  color: #ffd2a8;
-}
-
-.hero-lede {
-  max-width: 52ch;
-  margin-bottom: 1.4rem;
-  font-size: var(--fs-md);
-  line-height: 1.7;
-  color: rgba(244, 223, 200, 0.72);
-}
-
-.hero-role {
+/* ---------- the hairline row at the top ---------- */
+.landing__meta {
+  position: relative;
+  z-index: 4;
   display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  min-height: 1.6em;
-  margin-bottom: 2.25rem;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--hairline);
   font-family: var(--font-code);
-  font-size: 0.82rem;
-  letter-spacing: 0.04em;
-  color: var(--color-text-secondary);
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(244, 223, 200, 0.6);
 }
 
-.hero-role__label {
-  padding: 0.18rem 0.5rem;
-  border: 1px solid rgba(255, 122, 27, 0.45);
-  font-size: 0.62rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+.landing__meta span:nth-child(2) {
   color: var(--color-accent);
 }
 
-.typewriter-cursor {
-  display: inline-block;
-  width: 7px;
-  height: 1.05em;
-  margin-left: 3px;
-  vertical-align: -0.15em;
-  background: var(--color-accent);
-  animation: caretBlinkHero 1s step-end infinite;
-}
-
-@keyframes caretBlinkHero {
-  50% {
-    opacity: 0;
-  }
-}
-
-.hero-ctas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.8rem;
-}
-
-/* ---------------------------------------------------------
-   BUTTONS (site-wide): solid signal orange, or a hairline ghost
---------------------------------------------------------- */
-.btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.85rem 1.4rem;
-  border: 1px solid var(--color-accent);
-  border-radius: 4px;
-  background: var(--color-accent);
-  color: #160a02;
-  font-weight: 600;
-  font-size: 0.95rem;
-  letter-spacing: 0.005em;
-  text-decoration: none;
-  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
-}
-
-.btn:hover {
-  background: #ff9a4d;
-  border-color: #ff9a4d;
-  color: #160a02;
-}
-
-.btn svg {
-  transition: transform 0.25s ease;
-}
-
-.btn:hover svg {
-  transform: translate(2px, -2px);
-}
-
-.btn.ghost {
-  background: transparent;
-  border-color: rgba(244, 223, 200, 0.22);
-  color: var(--color-text-primary);
-}
-
-.btn.ghost:hover {
-  background: rgba(244, 223, 200, 0.04);
-  border-color: rgba(244, 223, 200, 0.6);
-  color: #fff;
-}
-
-/* ---------------------------------------------------------
-   PORTRAIT
---------------------------------------------------------- */
-.hero-portrait {
-  justify-self: end;
-  width: min(100%, 380px);
-  margin: 0;
-}
-
-.photo-stage {
-  position: relative;
-  transform-style: preserve-3d;
-}
-
-.photo-wrapper {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border-radius: 3px;
-  border: 1px solid rgba(244, 223, 200, 0.12);
-  background: #100e0c;
-  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.55);
-  transform: translateZ(30px);
-}
-
-.photo-wrapper img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: grayscale(0.12) contrast(1.04);
-  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
-  transition: transform 1.1s var(--ease-out);
-}
-
-.photo-stage:hover .photo-wrapper img {
-  transform: scale(1.03);
-}
-
-/* viewfinder corner marks */
-.photo-corners {
+/* ---------- the stage: light, name, him ---------- */
+.landing__stage {
   position: absolute;
-  inset: -12px;
-  pointer-events: none;
-  transform: translateZ(40px);
-  --c: rgba(255, 122, 27, 0.8);
+  inset: 0;
+}
+
+.landing__light {
+  position: absolute;
+  inset: 0;
   background:
-    linear-gradient(var(--c), var(--c)) top left / 18px 1px no-repeat,
-    linear-gradient(var(--c), var(--c)) top left / 1px 18px no-repeat,
-    linear-gradient(var(--c), var(--c)) top right / 18px 1px no-repeat,
-    linear-gradient(var(--c), var(--c)) top right / 1px 18px no-repeat,
-    linear-gradient(var(--c), var(--c)) bottom left / 18px 1px no-repeat,
-    linear-gradient(var(--c), var(--c)) bottom left / 1px 18px no-repeat,
-    linear-gradient(var(--c), var(--c)) bottom right / 18px 1px no-repeat,
-    linear-gradient(var(--c), var(--c)) bottom right / 1px 18px no-repeat;
+    radial-gradient(34vmax circle at var(--lx, 50%) var(--ly, 38%), rgba(255, 122, 27, 0.2), transparent 62%),
+    radial-gradient(60vmax 45vmax at 50% 105%, rgba(255, 122, 27, 0.07), transparent 70%);
 }
 
-.hero-caption {
-  margin-top: 1.5rem;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 1.02rem;
-  line-height: 1.5;
-  color: rgba(244, 223, 200, 0.55);
-}
-
-.hero-caption span {
-  margin-right: 0.2rem;
-  font-family: var(--font-code);
-  font-style: normal;
-  font-size: 0.68rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--color-accent);
-}
-
-/* orbits: faint tilted rings with a satellite each, passing in front of and behind the photo */
-.photo-orbit {
+.landing__name {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 210, 168, 0.1);
+  left: 0;
+  right: 0;
+  top: clamp(96px, 17svh, 190px);
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  font-family: var(--font-heading);
+  font-stretch: 100%;
+  font-weight: 600;
+  font-size: min(19vw, 27svh);
+  line-height: 0.8;
+  letter-spacing: -0.065em;
   pointer-events: none;
-  transform-style: preserve-3d;
 }
 
-.photo-orbit i {
-  position: absolute;
-  top: -3px;
-  left: 50%;
-  width: 6px;
-  height: 6px;
-  margin-left: -3px;
-  border-radius: 50%;
+.landing__row {
+  display: block;
+  white-space: nowrap;
 }
 
-.photo-orbit--a {
-  width: 150%;
-  margin: -75% 0 0 -75%;
-  animation: orbitA 18s linear infinite;
+.landing__char {
+  display: inline-block;
 }
 
-.photo-orbit--a i {
-  background: var(--color-accent);
-  box-shadow: 0 0 10px 2px rgba(255, 122, 27, 0.6);
+/* "Abdullah" stands behind him */
+.landing__row--back {
+  position: relative;
+  z-index: 1;
+  color: var(--color-text-primary);
+  transform: translate3d(calc(var(--px, 0) * -22px - var(--split, 0) * 28vw), calc(var(--py, 0) * -10px), 0);
 }
 
-.photo-orbit--b {
-  width: 124%;
-  margin: -62% 0 0 -62%;
-  border-color: rgba(190, 210, 255, 0.08);
-  animation: orbitB 26s linear infinite;
-}
-
-.photo-orbit--b i {
-  background: #d6e4ff;
-  box-shadow: 0 0 8px 2px rgba(190, 210, 255, 0.5);
-}
-
-@keyframes orbitA {
-  from {
-    transform: rotateX(74deg) rotateY(-8deg) rotateZ(0deg);
-  }
-  to {
-    transform: rotateX(74deg) rotateY(-8deg) rotateZ(360deg);
-  }
-}
-
-@keyframes orbitB {
-  from {
-    transform: rotateX(66deg) rotateY(22deg) rotateZ(360deg);
-  }
-  to {
-    transform: rotateX(66deg) rotateY(22deg) rotateZ(0deg);
-  }
-}
-
-/* ---------------------------------------------------------
-   SCROLL CUE: a thin line with light running down it
---------------------------------------------------------- */
-.scroll-cue {
-  position: absolute;
-  left: 50%;
-  bottom: 22px;
+/* "Al Rifat" runs in front of him, in outline, so he shows through */
+.landing__row--front {
+  position: relative;
   z-index: 3;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  transform: translateX(-50%);
+  margin-top: 0.06em;
+  color: transparent;
+  -webkit-text-stroke: max(1.5px, 0.006em) rgba(244, 230, 210, 0.9);
+  transform: translate3d(calc(var(--px, 0) * 30px + var(--split, 0) * 28vw), calc(var(--py, 0) * 8px), 0);
+}
+
+.landing__row--front::after {
+  content: "";
+  display: inline-block;
+  width: 0.13em;
+  height: 0.13em;
+  margin-left: 0.05em;
+  background: var(--color-accent);
+}
+
+.landing__me {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: max-content;
+  margin: 0 auto;
+  padding: 0;
   border: 0;
   background: none;
+  cursor: default;
+  line-height: 0;
+}
+
+/* the photo, in its own colours */
+.landing__pic {
+  position: relative;
+  display: block;
+  transform: translate3d(calc(var(--px, 0) * 12px), calc(var(--py, 0) * 4px + var(--split, 0) * 12svh), 0)
+    scale(calc(1 - var(--split, 0) * 0.12));
+  transform-origin: 50% 100%;
+  opacity: calc(1 - var(--split, 0) * 0.7);
+  /* the photo ends at his waist: melt that edge into the page */
+  -webkit-mask-image: linear-gradient(180deg, #000 86%, transparent);
+  mask-image: linear-gradient(180deg, #000 86%, transparent);
+}
+
+.landing__pic img {
+  display: block;
+  height: var(--me-h);
+  width: auto;
+  user-select: none;
+  transition: filter 0.5s ease;
+}
+
+.landing__me:hover .landing__pic img,
+.landing__me:focus-visible .landing__pic img {
+  filter: drop-shadow(0 0 22px rgba(255, 122, 27, 0.35));
+}
+
+.landing__me:focus-visible {
+  outline: none;
+}
+
+/* ---------- what he says ---------- */
+/* ---------- the foot: intro and actions left, the facts right ---------- */
+.landing__foot {
+  position: relative;
+  z-index: 4;
+  grid-row: 3;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.landing__intro p {
+  max-width: 34ch;
+  margin: 0 0 1.1rem;
+  font-size: var(--fs-md);
+  line-height: 1.6;
+  color: rgba(244, 223, 200, 0.75);
+}
+
+.landing__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.landing__ctas .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.landing__facts {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.landing__facts > div {
+  display: grid;
+  grid-template-columns: 4.8rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.landing__facts dt {
+  padding-top: 0.15rem;
+  font-family: var(--font-code);
+  font-size: 0.64rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(244, 223, 200, 0.45);
+}
+
+.landing__facts dd {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-text-primary);
+}
+
+.landing__facts a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(244, 223, 200, 0.25);
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.landing__facts a:hover {
+  color: #ffd2a8;
+  border-color: var(--color-accent);
+}
+
+.landing__time {
+  font-family: var(--font-code);
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+}
+
+.landing__live {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 0.3rem;
+  border-radius: 50%;
+  background: #5ddb7a;
+  box-shadow: 0 0 0 0 rgba(93, 219, 122, 0.6);
+  animation: live 2.2s ease-out infinite;
+}
+
+@keyframes live {
+  to {
+    box-shadow: 0 0 0 7px rgba(93, 219, 122, 0);
+  }
+}
+
+html[data-reduced] .landing__live {
+  animation: none;
+}
+
+/* ---------- scroll cue ---------- */
+.scroll-cue {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: clamp(0.75rem, 2vh, 1.25rem);
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem;
+  background: none;
+  border: 0;
+  color: rgba(244, 223, 200, 0.55);
   cursor: pointer;
-  color: var(--color-text-muted);
+}
+
+.scroll-cue__label {
+  font-family: var(--font-code);
+  font-size: 0.6rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
 }
 
 .scroll-cue__line {
   position: relative;
   width: 1px;
-  height: 42px;
+  height: 30px;
   overflow: hidden;
   background: rgba(244, 223, 200, 0.15);
 }
@@ -390,52 +286,50 @@
   width: 1px;
   height: 40%;
   background: var(--color-accent);
-  animation: cueRun 2s var(--ease-in-out) infinite;
+  animation: cueDrop 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
-@keyframes cueRun {
+@keyframes cueDrop {
   to {
     top: 100%;
   }
 }
 
-.scroll-cue__label {
-  font-family: var(--font-code);
-  font-size: 0.6rem;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
+/* ---------- wide: him in the middle, the foot on both sides of him ---------- */
+@media (min-width: 900px) {
+  .landing__foot {
+    grid-template-columns: minmax(0, 24rem) minmax(0, 23rem);
+    justify-content: space-between;
+    align-items: end;
+  }
 }
 
-/* ---------------------------------------------------------
-   RESPONSIVE
---------------------------------------------------------- */
-@media (max-width: 900px) {
-  .hero-wrap {
-    padding: 104px 0 80px;
+/* ---------- narrow: the stage takes a screen, the foot follows below ---------- */
+@media (max-width: 899px) {
+  .landing {
+    --me-h: min(56svh, 520px);
+    display: block;
+    padding-top: 78px;
   }
-
-  .hero-grid {
-    grid-template-columns: 1fr;
-    gap: 3rem;
+  .landing__stage {
+    position: relative;
+    inset: auto;
+    height: calc(var(--me-h) + 21svh);
+    margin: 0 calc(-1 * clamp(1rem, 3vw, 2.25rem));
   }
-
-  .hero-portrait {
-    justify-self: start;
-    width: min(100%, 300px);
+  /* on a phone the name sits above him; "Al Rifat" just touches his hair */
+  .landing__name {
+    top: 2.5svh;
+    font-size: 23vw;
   }
-
-  .scroll-cue {
+    .landing__meta span:nth-child(1),
+  .landing__meta span:nth-child(3) {
     display: none;
   }
-}
-
-@media (max-width: 480px) {
-  .hero-eyebrow {
-    font-size: 0.64rem;
-    letter-spacing: 0.16em;
+  .landing__foot {
+    padding-top: 1.25rem;
   }
-
-  .hero-portrait {
-    width: min(78%, 260px);
+  .scroll-cue {
+    display: none;
   }
 }

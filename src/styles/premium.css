@@ -72,8 +72,7 @@
 .app .fin-card h4,
 .app .timeline-card-title,
 .app .category-title,
-.app .achievement-name,
-.app .project-card__title {
+.app .achievement-name {
   font-family: var(--font-body);
   font-weight: 600;
   letter-spacing: -0.015em;
@@ -86,7 +85,6 @@
 .app .fin-card,
 .app .timeline-card-new,
 .app .category-block,
-.app .project-card,
 .app .achievement-card,
 .app .contact-left,
 .app .contact-right {
@@ -101,7 +99,6 @@
 .app a.fin-card:hover,
 .app .timeline-card-new:hover,
 .app .category-block:hover,
-.app .project-card:hover,
 .app .achievement-card:hover {
   border-color: var(--hair-hi);
   background: rgba(18, 16, 14, 0.85);
@@ -131,24 +128,16 @@
   height: 38px;
 }
 
-.app .project-card__media,
 .app .fin-card__media {
   border-bottom: 1px solid var(--hair);
-}
-
-.app .project-cover__icon {
-  border-radius: 6px;
-  box-shadow: none;
 }
 
 /* ---------- labels, chips and badges: square-ish, mono ---------- */
 .app .fin-eyebrow__pill,
 .app .fin-badge,
-.app .project-badge,
 .app .filter-chip,
 .app .filter-btn,
 .app .projects-more,
-.app .project-card__tags li,
 .app .fin-card__tags span,
 .app .timeline-year-badge,
 .app .timeline-card-type {
@@ -193,10 +182,6 @@
 .app .projects-filters,
 .app .achievements-filters {
   justify-content: flex-start;
-}
-
-.app .project-card__links a {
-  border-radius: 4px;
 }
 
 .app .projects-more {
@@ -575,34 +560,10 @@
   margin: 0;
 }
 
-/* featured projects: full width, image beside the text, nothing left empty */
-@media (min-width: 641px) {
-  .app .project-card.is-featured {
-    grid-column: 1 / -1;
-  }
-
-  .app .project-card.is-featured .project-card__media {
-    flex: 1.35;
-    min-height: 0; /* the image takes the text's height: no gap under the tags */
-  }
-
-  /* the picture fills whatever height the text needs, instead of setting the height itself */
-  .app .project-card.is-featured .project-card__media > img,
-  .app .project-card.is-featured .project-card__media > .project-cover {
-    position: absolute;
-    inset: 0;
-  }
-
-  .app .project-card.is-featured .project-card__body {
-    flex: 1;
-  }
-}
-
 /* =========================================================
    FINPROJUKTI.TECH HOVER MODE — a signal line draws across the top of a card,
    the surface lifts a shade, covers zoom a touch
    ========================================================= */
-.app .project-card,
 .app .achievement-card,
 .app .fin-service,
 .app .timeline-card-new,
@@ -611,7 +572,6 @@
   position: relative;
 }
 
-.app .project-card::after,
 .app .achievement-card::after,
 .app .fin-service::after,
 .app .timeline-card-new::after,
@@ -631,7 +591,6 @@
   pointer-events: none;
 }
 
-.app .project-card:hover::after,
 .app .achievement-card:hover::after,
 .app .fin-service:hover::after,
 .app .timeline-card-new:hover::after,

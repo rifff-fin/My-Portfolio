@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------
-   DEEP SPACE (fixed, behind everything)
+   BACKGROUND (fixed, behind everything): charcoal with a film grain, and the dust canvas
 --------------------------------------------------------- */
 .space {
   position: fixed;
@@ -7,69 +7,27 @@
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background:
-    radial-gradient(120% 80% at 50% -10%, #120d0a 0%, transparent 60%),
-    linear-gradient(180deg, #07070a 0%, #08080c 50%, #0a0807 100%);
+  background: var(--color-bg);
 }
 
 .space > * {
   position: absolute;
-  will-change: transform;
-}
-
-.space__stars {
   inset: 0;
   width: 100%;
   height: 100%;
-  will-change: auto;
 }
 
-/* nebula clouds: soft gradients, no blur filters */
-.space__nebula {
-  border-radius: 50%;
-}
-
-.space__nebula--warm {
-  left: -25vmax;
-  top: -20vmax;
-  width: 85vmax;
-  height: 70vmax;
-  background:
-    radial-gradient(closest-side at 45% 50%, rgba(255, 122, 27, 0.16), transparent 70%),
-    radial-gradient(closest-side at 65% 60%, rgba(255, 190, 120, 0.08), transparent 75%);
-}
-
-.space__nebula--cool {
-  right: -30vmax;
-  top: 40vh;
-  width: 80vmax;
-  height: 65vmax;
-  background:
-    radial-gradient(closest-side at 50% 50%, rgba(56, 92, 168, 0.13), transparent 72%),
-    radial-gradient(closest-side at 35% 40%, rgba(120, 70, 160, 0.07), transparent 75%);
-}
-
-/* the three.js space simulation fades in over the 2D stars */
+/* the dust (space/dust.js) fades in once it is ready */
 .space__gl {
-  inset: 0;
-  width: 100%;
-  height: 100%;
   opacity: 0;
   transition: opacity 1.2s ease;
-  will-change: auto;
 }
 
-.space.is-3d .space__gl {
+.space.is-dust .space__gl {
   opacity: 1;
 }
 
-.space.is-3d .space__stars {
-  opacity: 0;
-  transition: opacity 1.2s ease;
-}
-
-.space__vignette {
-  inset: 0;
-  background: radial-gradient(130% 100% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
-  will-change: auto;
+.space__grain {
+  background-image: var(--grain);
+  opacity: var(--grain-opacity);
 }

@@ -65,11 +65,12 @@ export function StaggerItem({ children, className, as = "div", ...rest }) {
  */
 export function SplitText({ text, as = "h2", className }) {
   const Tag = as;
-  // "About *me*": the starred part is the second voice (serif italic), as on finprojukti.tech
+  // "About *me*": the starred part is the second, quieter voice; an orange square ends it
   const parts = text.split(/\*([^*]+)\*/);
   return (
     <Tag className={`split-text ${className ?? ""}`} data-reveal="lines">
       {parts.map((part, i) => (i % 2 ? <em key={i}>{part}</em> : part))}
+      <span className="sq" aria-hidden="true" />
     </Tag>
   );
 }

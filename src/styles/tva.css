@@ -1,0 +1,421 @@
+/* ---------------------------------------------------------
+   CAREER JOURNEY — a time path after the TVA's "sacred timeline": one amber line through the
+   middle of the window, milestones branching off it.
+--------------------------------------------------------- */
+main section#timeline {
+  padding-left: 0;
+  padding-right: 0;
+  overflow-x: clip;
+}
+
+.app .timeline-wrap-new.tva {
+  max-width: none;
+  width: 100%;
+  padding: 0;
+}
+
+.tva {
+  --amber: #ffa53d;
+  --amber-hot: #ffd08a;
+  --nexus: #ff4f2e;
+}
+
+.tva__pin {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 100svh;
+  padding: clamp(5rem, 11vh, 6.5rem) 0 clamp(1rem, 3vh, 2rem);
+}
+
+.tva__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  width: min(var(--content-w, 1120px), calc(100% - 2rem));
+  margin: 0 auto;
+}
+
+.tva__readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-family: var(--font-code);
+  font-size: 0.64rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.tva__readout span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid rgba(255, 165, 61, 0.35);
+  border-radius: 3px;
+  background: rgba(255, 165, 61, 0.06);
+}
+
+.tva__readout i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 8px var(--amber);
+  animation: tvaBlink 1.6s steps(2) infinite;
+}
+
+@keyframes tvaBlink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* ---------- the rail: the line runs edge to edge, through the middle ---------- */
+.tva__rail {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  min-height: 560px;
+}
+
+.tva__track {
+  position: relative;
+  flex-shrink: 0;
+  height: 560px;
+  will-change: transform;
+}
+
+.tva__line {
+  position: absolute;
+  left: 0;
+  top: calc(50% - 60px);
+  overflow: visible;
+}
+
+.tva__tick {
+  stroke: rgba(255, 190, 110, 0.22);
+  stroke-width: 1;
+}
+
+.tva__glow {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 22;
+  stroke-opacity: 0.07;
+  stroke-linecap: round;
+}
+
+.tva__base {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 2;
+  stroke-opacity: 0.28;
+}
+
+.tva__lit {
+  fill: none;
+  stroke: var(--amber-hot);
+  stroke-width: 3;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px var(--amber)) drop-shadow(0 0 14px rgba(255, 140, 40, 0.6));
+}
+
+/* the strands of the bundle */
+.tva__strand {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 0.8;
+  stroke-opacity: 0.35;
+}
+
+/* the branches grow out as "now" passes the point they split from */
+.tva-br path {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: var(--w);
+  stroke-opacity: var(--o);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.4s var(--ease-out) var(--delay);
+}
+
+.tva-br.is-on path {
+  stroke-dashoffset: 0;
+}
+
+.tva-br .tva-br__sub {
+  stroke-opacity: calc(var(--o) * 0.7);
+  transition-delay: calc(var(--delay) + 0.6s);
+}
+
+.tva-br.is-red path {
+  stroke: var(--nexus);
+}
+
+.tva-br circle {
+  fill: var(--nexus);
+  opacity: 0;
+  transition: opacity 0.4s ease 1.2s;
+}
+
+/* a pruned branch: it ends in a flicker */
+.tva-br.is-pruned.is-on circle {
+  opacity: 1;
+  animation: tvaPrune 1.6s steps(2) infinite;
+}
+
+@keyframes tvaPrune {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+html[data-reduced] .tva-br path {
+  transition: none;
+}
+
+html[data-reduced] .tva-br circle {
+  animation: none;
+}
+
+/* light moving along the line, always */
+.tva__flow {
+  fill: none;
+  stroke: #fff3d6;
+  stroke-width: 2;
+  stroke-opacity: 0.75;
+  stroke-dasharray: 3 34;
+  animation: tvaFlow 2.4s linear infinite;
+}
+
+@keyframes tvaFlow {
+  to {
+    stroke-dashoffset: -37;
+  }
+}
+
+.tva__branch {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 1.5;
+  stroke-opacity: 0.75;
+}
+
+.tva__branch.is-nexus {
+  stroke: var(--nexus);
+  stroke-width: 2.5;
+  stroke-opacity: 1;
+  filter: drop-shadow(0 0 6px var(--nexus));
+}
+
+.tva__now-halo {
+  fill: rgba(255, 190, 110, 0.22);
+  animation: tvaNow 1.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.tva__now-core {
+  fill: #fff3d6;
+  filter: drop-shadow(0 0 8px var(--amber));
+}
+
+@keyframes tvaNow {
+  50% {
+    transform: scale(1.5);
+    opacity: 0.4;
+  }
+}
+
+html[data-reduced] .tva__flow,
+html[data-reduced] .tva__now-halo,
+html[data-reduced] .tva__readout i {
+  animation: none;
+}
+
+/* ---------- the milestones ---------- */
+.tva__events {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tva-ev {
+  position: absolute;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+
+.tva-ev__node {
+  position: absolute;
+  left: -17px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--amber);
+  background: #1a130c;
+  color: var(--amber);
+  box-shadow: 0 0 14px rgba(255, 165, 61, 0.35);
+}
+
+.tva-ev__node svg {
+  width: 15px;
+  height: 15px;
+}
+
+.tva-ev.is-up .tva-ev__node {
+  top: -77px;
+}
+
+.tva-ev.is-down .tva-ev__node {
+  top: 43px;
+}
+
+.tva-ev.is-nexus .tva-ev__node {
+  border-color: var(--nexus);
+  color: #ffd0c4;
+  background: #2a0f08;
+  box-shadow: 0 0 18px rgba(255, 79, 46, 0.6);
+}
+
+.tva-ev__year {
+  position: absolute;
+  left: -46px;
+  translate: -50% 0;
+  font-family: var(--font-code);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  color: var(--amber-hot);
+}
+
+.tva-ev.is-up .tva-ev__year {
+  top: 16px;
+}
+
+.tva-ev.is-down .tva-ev__year {
+  top: -30px;
+}
+
+.tva-ev__card {
+  position: absolute;
+  left: -132px;
+  width: 264px;
+  padding: 0.85rem 1rem 0.95rem;
+  border: 1px solid rgba(255, 165, 61, 0.22);
+  border-top: 2px solid var(--amber);
+  border-radius: 4px;
+  background: rgba(20, 16, 12, 0.88);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+}
+
+.tva-ev.is-up .tva-ev__card {
+  bottom: 86px;
+}
+
+.tva-ev.is-down .tva-ev__card {
+  top: 86px;
+}
+
+.tva-ev.is-nexus .tva-ev__card {
+  border-color: rgba(255, 79, 46, 0.35);
+  border-top-color: var(--nexus);
+}
+
+.tva-ev__type {
+  font-family: var(--font-code);
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.tva-ev.is-nexus .tva-ev__type {
+  color: #ff8a6e;
+}
+
+.tva-ev__card h3 {
+  margin: 0.3rem 0 0.35rem;
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: 1.08rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+}
+
+.tva-ev__card p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: rgba(244, 223, 200, 0.68);
+}
+
+.tva-ev__card a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.5rem;
+  font-family: var(--font-code);
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--amber-hot);
+  text-decoration: none;
+}
+
+.tva__hint {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-code);
+  font-size: 0.64rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(244, 223, 200, 0.45);
+}
+
+.tva__hint--swipe {
+  display: none;
+}
+
+/* ---------- phones and motion off: a line you swipe ---------- */
+.tva__rail.is-swipe {
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.tva__rail.is-swipe::-webkit-scrollbar {
+  display: none;
+}
+
+.tva__rail.is-swipe ~ .tva__hint .tva__hint--scroll,
+html[data-reduced] .tva__hint--scroll {
+  display: none;
+}
+
+.tva__rail.is-swipe ~ .tva__hint .tva__hint--swipe,
+html[data-reduced] .tva__hint--swipe {
+  display: inline;
+}
+
+@media (max-width: 899px) {
+  .tva__pin {
+    min-height: 0;
+  }
+  .tva__rail,
+  .tva__track {
+    min-height: 600px;
+    height: 600px;
+  }
+}

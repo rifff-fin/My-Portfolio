@@ -1,53 +1,36 @@
 import React, { useEffect, useState } from "react";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
-import { FaBars, FaTimes } from "react-icons/fa";
+import { motion } from "framer-motion";
+import { FolderOpen, Gamepad2, House, Layers, Mail, Route, Sparkles, Trophy, Tv, UserRound } from "lucide-react";
 import FinMark from "./FinMark";
-import { scrollToSection } from "../utils/scrollHelper";
+import { CHAPTERS, chapterNo } from "../data/chapters";
+import { scrollToSection } from "../lib/smoothScroll";
 import { setMotion, useReduced } from "../lib/motionPref";
 import "../styles/header.css";
 
-const menuItems = [
-  { label: "About", section: "about" },
-  { label: "Fin Projukti", section: "fin-projukti", accent: true },
-  { label: "Timeline", section: "timeline" },
-  { label: "Skills", section: "skills" },
-  { label: "Projects", section: "projects" },
-  { label: "Achievements", section: "achievements" },
-  { label: "Contact", section: "contact" },
+const FinIcon = (props) => <FinMark {...props} className="dock__fin" />;
+const ICONS = {
+  about: UserRound,
+  "fin-projukti": FinIcon,
+  timeline: Route,
+  skills: Layers,
+  projects: FolderOpen,
+  achievements: Trophy,
+  contact: Mail,
+};
+const ITEMS = [
+  { id: "hero", n: "00", label: "Start", Icon: House, home: true },
+  { id: "showreel", n: "On air", label: "Showreel", Icon: Tv },
+  ...CHAPTERS.map((c, i) => ({ ...c, n: chapterNo(i), Icon: ICONS[c.id] })),
 ];
 
-/** Turns animations on or off for this site (overrides the OS "reduce motion" setting). */
-function MotionSwitch() {
+/**
+ * The navigation, as a dock (after refined.framer.website): one round button per stop, a
+ * light under the one you are at, its name on hover. At the end: play the site as a game
+ * with Riff, and the switch for motion.
+ */
+export default function Header({ onPlay }) {
   const reduced = useReduced();
-  return (
-    <button
-      type="button"
-      className={`motion-switch ${reduced ? "" : "is-on"}`}
-      onClick={() => setMotion(reduced)}
-      aria-pressed={!reduced}
-      title={reduced ? "Animations are off. Click to turn them on." : "Animations are on. Click to turn them off."}
-    >
-      <span className="motion-switch__track" aria-hidden="true">
-        <span className="motion-switch__thumb" />
-      </span>
-      <span className="motion-switch__label">Motion</span>
-    </button>
-  );
-}
-
-export default function Header() {
-  const [open, setOpen] = useState(false);
   const [active, setActive] = useState("hero");
-  const [hidden, setHidden] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const { scrollY } = useScroll();
-
-  useMotionValueEvent(scrollY, "change", (y) => {
-    const prev = scrollY.getPrevious() ?? 0;
-    setScrolled(y > 24);
-    if (y > 240 && y > prev + 2 && !open) setHidden(true);
-    else if (y < prev - 2 || y <= 240) setHidden(false);
-  });
 
   useEffect(() => {
     const io = new IntersectionObserver(
@@ -58,89 +41,55 @@ export default function Header() {
     return () => io.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const onKey = (e) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
-
-  const go = (id) => {
-    scrollToSection(id);
-    setOpen(false);
-  };
-
   return (
-    <motion.header
-      className={`header ${scrolled ? "is-scrolled" : ""}`}
-      initial={{ y: -80, opacity: 0 }}
-      animate={{ y: hidden ? -80 : 0, opacity: 1 }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+    <motion.nav
+      className="dock"
+      aria-label="Sections"
+      initial={{ y: -70, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
     >
-      <button className="logo" onClick={() => go("hero")} aria-label="Back to top">
-        <FinMark className="logo-mark" />
-        <span className="logo-text">
-          Fin<span className="logo-dot">.</span>
+      {ITEMS.map(({ id, n, label, Icon, home }) => (
+        <button
+          key={id}
+          type="button"
+          className={`dock__btn ${active === id ? "is-active" : ""} ${home ? "is-home" : ""}`}
+          onClick={() => scrollToSection(id)}
+          aria-label={`${n} ${label}`}
+          aria-current={active === id ? "location" : undefined}
+        >
+          {active === id && (
+            <motion.span className="dock__light" layoutId="dock-light" transition={{ type: "spring", stiffness: 420, damping: 34 }} />
+          )}
+          <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+          <span className="dock__tip" aria-hidden="true">
+            <b>{n}</b> {label}
+          </span>
+        </button>
+      ))}
+
+      <span className="dock__sep" aria-hidden="true" />
+
+      {onPlay && (
+        <button type="button" className="dock__btn dock__btn--play" onClick={onPlay} aria-label="Explore as a game, with Riff">
+          <Gamepad2 size={18} strokeWidth={1.8} aria-hidden="true" />
+          <span className="dock__tip" aria-hidden="true">
+            Play as Riff
+          </span>
+        </button>
+      )}
+      <button
+        type="button"
+        className={`dock__btn dock__btn--motion ${reduced ? "" : "is-on"}`}
+        onClick={() => setMotion(reduced)}
+        aria-pressed={!reduced}
+        aria-label={reduced ? "Animations are off. Turn them on." : "Animations are on. Turn them off."}
+      >
+        <Sparkles size={18} strokeWidth={1.8} aria-hidden="true" />
+        <span className="dock__tip" aria-hidden="true">
+          Motion {reduced ? "off" : "on"}
         </span>
       </button>
-
-      <nav className="nav-desktop" aria-label="Sections">
-        {menuItems.map((item) => (
-          <button
-            key={item.section}
-            className={`nav-link ${active === item.section ? "is-active" : ""} ${item.accent ? "is-accent" : ""}`}
-            onClick={() => go(item.section)}
-          >
-            {item.label}
-            {active === item.section && (
-              <motion.span
-                className="nav-link__line"
-                layoutId="nav-line"
-                transition={{ type: "spring", stiffness: 380, damping: 32 }}
-              />
-            )}
-          </button>
-        ))}
-      </nav>
-
-      <div className="header-tools">
-        <MotionSwitch />
-        <button
-          className="hamburger"
-          onClick={() => setOpen((o) => !o)}
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-        >
-          {open ? <FaTimes size={22} /> : <FaBars size={22} />}
-        </button>
-      </div>
-
-      <AnimatePresence>
-        {open && (
-          <motion.nav
-            className="nav-mobile"
-            aria-label="Sections"
-            initial={{ opacity: 0, y: -12, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -12, scale: 0.96 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {menuItems.map((item, i) => (
-              <motion.button
-                key={item.section}
-                className={`${active === item.section ? "is-active" : ""} ${item.accent ? "is-accent" : ""}`}
-                onClick={() => go(item.section)}
-                initial={{ opacity: 0, x: 16 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.03 * i, duration: 0.25 }}
-              >
-                {item.accent && <FinMark className="nav-link__mark" />}
-                {item.label}
-              </motion.button>
-            ))}
-          </motion.nav>
-        )}
-      </AnimatePresence>
-    </motion.header>
+    </motion.nav>
   );
 }

@@ -1,98 +1,110 @@
 import React, { useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Check, Copy } from "lucide-react";
 import { Reveal, SplitText } from "./motion";
+import { useDhakaTime } from "../lib/useDhakaTime";
 import "../styles/contact.css";
 
 const EMAIL = "rifat.lions.002@gmail.com";
-const PHONE = { display: "01701004480", href: "tel:+8801701004480" };
-const SOCIALS = [
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/abdullah-al-rifat-fin/" },
-  { label: "GitHub", href: "https://github.com/rifff-fin" },
-  { label: "Facebook", href: "https://www.facebook.com/riff.fin.fin" },
-  { label: "Instagram", href: "https://www.instagram.com/coca_cola_0_0_0_0/" },
+const LINKS = [
+  { label: "+880 1701-004480", href: "tel:+8801701004480" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/abdullah-al-rifat-fin/", out: true },
+  { label: "GitHub", href: "https://github.com/rifff-fin", out: true },
+  { label: "Facebook", href: "https://www.facebook.com/riff.fin.fin", out: true },
+  { label: "Instagram", href: "https://www.instagram.com/coca_cola_0_0_0_0/", out: true },
 ];
 
-/** Contact as the page's closing statement: a two-voice line, the email large, a quiet form. */
+/** The last stop: the e-mail address large, a line of other ways in, the CV, and a short form. */
 export default function Contact() {
+  const time = useDhakaTime();
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [status, setStatus] = useState("");
+  const [copied, setCopied] = useState(false);
+  const sending = status === "Sending...";
 
-  const onChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+  const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      window.location.href = `mailto:${EMAIL}`;
+    }
   };
 
   const onSubmit = async (event) => {
     event.preventDefault();
-    if (status === "Sending...") return;
+    if (sending) return;
     setStatus("Sending...");
-
     const formData = new FormData(event.target);
     formData.append("access_key", "e6102dce-b54a-4724-89d8-ce255e3a1de8");
-
+    formData.append("subject", "Portfolio: a new message");
     try {
-      const response = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        body: formData,
-      });
+      const response = await fetch("https://api.web3forms.com/submit", { method: "POST", body: formData });
       const result = await response.json();
       if (!result.success) throw new Error(result.message);
-      setStatus("Message sent!");
+      setStatus("Message sent. Thank you!");
       setForm({ name: "", email: "", message: "" });
     } catch {
-      setStatus("Something went wrong. Please email me directly.");
+      setStatus("Something went wrong. Please e-mail me directly.");
     }
   };
 
   return (
-    <div className="contact-section">
-      <div className="contact-intro">
+    <div className="ct">
+      <div className="ct__main">
         <SplitText text="Let's build something *together.*" className="contact-title" />
-        <Reveal as="p" className="contact-note" delay={0.1}>
-          Send me a little note, I will get back to you.
+
+        <Reveal className="ct__mail" delay={0.1}>
+          <a href={`mailto:${EMAIL}`}>
+            {EMAIL} <ArrowUpRight size={26} strokeWidth={1.5} aria-hidden="true" />
+          </a>
+          <button type="button" onClick={copy} aria-label="Copy the e-mail address">
+            {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+            {copied ? "Copied" : "Copy"}
+          </button>
         </Reveal>
 
-        <Reveal className="contact-direct" delay={0.16}>
-          <a className="contact-email" href={`mailto:${EMAIL}`}>
-            {EMAIL} <ArrowUpRight size={22} strokeWidth={1.5} />
-          </a>
-          <a className="contact-phone" href={PHONE.href}>
-            {PHONE.display}
-          </a>
-        </Reveal>
-
-        <Reveal as="ul" className="contact-socials" delay={0.22}>
-          {SOCIALS.map((s) => (
-            <li key={s.label}>
-              <a href={s.href} target="_blank" rel="noopener noreferrer">
-                {s.label} <ArrowUpRight size={13} />
+        <Reveal as="ul" className="ct__links" delay={0.16}>
+          {LINKS.map((l) => (
+            <li key={l.label}>
+              <a href={l.href} {...(l.out ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                {l.label}
               </a>
             </li>
           ))}
+          <li>
+            <a href="/Abdullah-Al-Rifat-CV.pdf" download className="is-cv">
+              Download CV <ArrowDown size={13} aria-hidden="true" />
+            </a>
+          </li>
+        </Reveal>
+
+        <Reveal as="p" className="ct__where" delay={0.2}>
+          <i aria-hidden="true" /> Available full-time from January 2027 · Dhaka, {time} GMT+6
         </Reveal>
       </div>
 
-      <Reveal className="contact-form-wrap" delay={0.12}>
-        <form onSubmit={onSubmit} className="contact-form">
-          <label className="field">
+      <Reveal className="ct__form" delay={0.12}>
+        <form onSubmit={onSubmit}>
+          <label>
             <span>Name</span>
             <input name="name" value={form.name} onChange={onChange} autoComplete="name" required />
           </label>
-          <label className="field">
-            <span>Email</span>
+          <label>
+            <span>E-mail</span>
             <input name="email" type="email" value={form.email} onChange={onChange} autoComplete="email" required />
           </label>
-          <label className="field">
+          <label>
             <span>Message</span>
             <textarea name="message" rows="4" value={form.message} onChange={onChange} required />
           </label>
-
-          <div className="contact-form__foot">
-            <button type="submit" className="btn send-btn" disabled={status === "Sending..."}>
-              Send message <ArrowUpRight size={16} />
+          <div className="ct__send">
+            <button type="submit" className="btn" disabled={sending}>
+              {sending ? "Sending..." : "Send message"} <ArrowUpRight size={16} aria-hidden="true" />
             </button>
-            <p className="status" role="status">
-              {status}
-            </p>
+            <p role="status">{sending ? "" : status}</p>
           </div>
         </form>
       </Reveal>

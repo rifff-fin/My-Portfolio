@@ -7,7 +7,7 @@ import { gsap, ScrollTrigger, SplitText } from "../lib/gsap";
  *   [data-reveal="lines"]  lines rise out of a mask when they scroll in (SplitText,
  *                          re-split on resize and font load)
  *   [data-chapter]         the hairline draws left → right, then the labels slide in
- *   #hero                  the hero content lifts off and fades as you scroll away
+ *   #hero                  the name parts to both sides and Rifat steps back as you set off
  * Off while motion is reduced: everything is simply there. Reverts cleanly on toggle.
  */
 export function useScrollMotion(active) {
@@ -40,11 +40,21 @@ export function useScrollMotion(active) {
 
       const hero = document.getElementById("hero");
       if (hero) {
-        gsap.to(hero.querySelector(".hero-grid"), {
-          yPercent: -14,
-          autoAlpha: 0.15,
+        // setting off: his name parts to both sides and he steps back (hero.css reads --split)
+        gsap.fromTo(
+          hero.querySelector(".landing"),
+          { "--split": 0 },
+          {
+            "--split": 1,
+            ease: "none",
+            scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true },
+          }
+        );
+        // the cue has done its job once you are moving
+        gsap.to(hero.querySelector(".scroll-cue"), {
+          autoAlpha: 0,
           ease: "none",
-          scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true },
+          scrollTrigger: { trigger: hero, start: "top top", end: "30% top", scrub: true },
         });
       }
     });

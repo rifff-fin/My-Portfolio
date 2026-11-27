@@ -1,19 +1,28 @@
-import langlokImg from "../assets/projects/langlok.jpg";
-import finImg from "../assets/projects/finprojukti.jpg";
 import ekotroImg from "../assets/projects/ekotro.jpg";
 import kaajkaamImg from "../assets/projects/kaajkaam.jpg";
 import bdquakeImg from "../assets/projects/bdquake.jpg";
-import artographicaImg from "../assets/projects/artographica.jpg";
+import spreniaVideo from "../assets/work/sprenia-v3.mp4";
+import spreniaPoster from "../assets/work/sprenia-v3.webp";
+import finVideo from "../assets/work/finprojukti.mp4";
+import finPoster from "../assets/work/finprojukti.webp";
+import stepupVideo from "../assets/work/stepupbd.mp4";
+import stepupPoster from "../assets/work/stepupbd.webp";
+import moonVideo from "../assets/work/moonswardrobe.mp4";
+import moonPoster from "../assets/work/moonswardrobe.webp";
+import artographicaVideo from "../assets/work/artographica.mp4";
+import artographicaPoster from "../assets/work/artographica.webp";
 import autoDrivingCarImg from "../assets/auto driving car.jpg";
 import scienceFairImg from "../assets/37th national science fair 2016 15.jpg";
 import physicsOlympiad3DImg from "../assets/physics olympiad 3d 2019.jpg";
 import creativeTalentImg from "../assets/creative talent hunt 1st 2017.jpg";
 
 /**
- * Every project on the portfolio, newest work first. Sources: github.com/rifff-fin and the
- * live deployments in each repository's README.
- *  - image:  a screenshot of the live site or a real photo; when absent, a drawn cover is
- *            generated from `motif` (components/ProjectCover.jsx)
+ * Every project on the portfolio, newest work first. Sources: github.com/rifff-fin, the
+ * live deployments in each repository's README, and finprojukti.tech (the studio's client
+ * work and demo stores, worded as on that site).
+ *  - image:  a screenshot of the live site or a real photo
+ *  - video:  a muted screen recording of the live site (with its first frame as `image`);
+ *            these play on the curved wall in components/Projects.jsx
  *  - status: "building" (in progress) | "live" | undefined
  *  - groups: which filters list the project
  */
@@ -21,17 +30,18 @@ const GH = "https://github.com/rifff-fin";
 
 export const PROJECTS = [
   {
-    id: "langlok",
-    title: "LANGLOK",
-    kicker: "Client work · Fin Projukti",
+    id: "sprenia",
+    title: "Sprénia",
+    kicker: "Client work · formerly LANGLOK",
     description:
-      "Brand website for LANGLOK natural drinking water in aluminium cans and bottles, custom-branded for hotels, franchises, events and venues. Built for Langlok Int. Company Ltd., Panchagarh.",
+      "Brand and B2B website for Sprénia, a premium canned-water company: a frontend-heavy React site with a real-time 3D configurator, lazy-loaded, where buyers upload a logo, turn the can or bottle, change colour, size and lettering and request a quote. Also an inventory system for can and bottle stock, and scroll storytelling with GSAP and Lenis.",
     year: "2026",
     status: "building",
     groups: ["web"],
-    techStack: ["React", "GSAP", "Lenis", "3D"],
-    image: langlokImg,
-    liveUrl: "https://langlok.netlify.app",
+    techStack: ["React", "GSAP", "Three.js", "Lenis"],
+    image: spreniaPoster,
+    video: spreniaVideo,
+    liveUrl: "https://sprenia.com",
     githubUrl: null,
     featured: true,
   },
@@ -45,17 +55,48 @@ export const PROJECTS = [
     status: "live",
     groups: ["web"],
     techStack: ["React", "TypeScript", "Three.js", "GSAP", "Tailwind"],
-    image: finImg,
+    image: finPoster,
+    video: finVideo,
     liveUrl: "https://finprojukti.tech",
     githubUrl: `${GH}/fin-projukti-web-portal`,
     featured: true,
   },
   {
+    id: "stepupbd",
+    title: "StepUp BD",
+    kicker: "Solo project · 3D store",
+    description:
+      "A 3D sneaker store: a real-time 3D hero sneaker, live search and filters over 37 products, cart, wishlist, coupons, demo checkout (bKash, Nagad, card, COD) and order tracking. Behind it, a JWT-protected admin panel (products with Cloudinary uploads, orders, coupons, CSV export) on an MVC Express API with server-side pricing and rate limiting.",
+    year: "2026",
+    status: "live",
+    groups: ["web"],
+    techStack: ["React 19", "TypeScript", "Three.js (R3F)", "Zustand", "Express 5", "MongoDB", "Cloudinary", "JWT"],
+    image: stepupPoster,
+    video: stepupVideo,
+    liveUrl: "https://stepupbd.netlify.app",
+    githubUrl: `${GH}/StepUp-BD`,
+  },
+  {
+    id: "moons-wardrobe",
+    title: "Moon’s Wardrobe",
+    kicker: "Demo store · Fin Projukti",
+    description:
+      "A saree store for Bangladesh, in English and Bangla: shop by weave or occasion, quick view, wishlist, cart, Cash on Delivery checkout and order tracking. A demo: payments are simulated.",
+    year: "2026",
+    status: "live",
+    groups: ["web"],
+    techStack: ["React", "TypeScript", "Node.js", "Express", "MongoDB"],
+    image: moonPoster,
+    video: moonVideo,
+    liveUrl: "https://moonswaredrobe.netlify.app",
+    githubUrl: `${GH}/e-commerce-website-saree-`,
+  },
+  {
     id: "ekotro",
     title: "Ekotro",
-    kicker: "Civic tech · CSE471",
+    kicker: "Civic tech · team of 4",
     description:
-      "একত্র, a civic governance platform: citizens report local issues on a map, officials assign field workers, and everyone follows progress in real time.",
+      "একত্র, a civic governance platform: complaint tracking, live comments, official announcements, an officer dashboard and admin analytics. I led the API integration, role-based routes for 6 user roles, the complaint lifecycle, real-time updates and deployment, and wrote 42 of the team’s 54 commits.",
     year: "2026",
     status: "live",
     groups: ["web", "fullstack"],
@@ -67,13 +108,13 @@ export const PROJECTS = [
   {
     id: "kaajkaam",
     title: "KAAJ KAAM",
-    kicker: "Remote job portal",
+    kicker: "Remote job portal · team of 4",
     description:
-      "A MERN remote-job platform for Bangladesh with real-time audio/video calls, screen sharing and notifications over Socket.IO, Cloudinary media storage, LinkedIn-style networking and meeting scheduling.",
+      "A MERN remote-job portal for Bangladesh. As lead contributor (37 of 74 commits) I built the real-time chat (Socket.IO server, chat API, message model, UI) and the job posting and browsing flows; the platform adds video calls, screen sharing and Jest API tests.",
     year: "2025",
     status: "live",
     groups: ["web", "fullstack"],
-    techStack: ["MongoDB", "Express", "React", "Node.js", "Socket.IO", "Cloudinary"],
+    techStack: ["MongoDB", "Express", "React", "Node.js", "Socket.IO", "Cloudinary", "Jest"],
     image: kaajkaamImg,
     liveUrl: "https://kaajkaam.netlify.app/",
     githubUrl: `${GH}/KAAJ_KAAM-A-Remote-job-portal-for-Bangladesh`,
@@ -95,14 +136,15 @@ export const PROJECTS = [
   {
     id: "artographica",
     title: "Artographica Studios",
-    kicker: "Video editing agency",
+    kicker: "Client work · Fin Projukti",
     description:
-      "Responsive React website for a video editing agency: portfolio, services and brand identity with smooth animations and infinite scroll.",
+      "The website of Artographica, a Dhaka studio for video, web and software: its services, showreels and client results, with motion throughout. Built and deployed in React; before that, in 2022–23, I ran its social media and video editing.",
     year: "2025",
     status: "live",
     groups: ["web"],
     techStack: ["React", "JavaScript", "CSS"],
-    image: artographicaImg,
+    image: artographicaPoster,
+    video: artographicaVideo,
     liveUrl: "https://artographica.com",
     githubUrl: `${GH}/VideoEditingAgencyWebsite`,
   },
@@ -115,7 +157,6 @@ export const PROJECTS = [
     year: "2025",
     groups: ["fullstack"],
     techStack: ["MongoDB", "Express", "React", "Node.js", "Socket.io", "RBAC"],
-    motif: "kanban",
     liveUrl: null,
     githubUrl: `${GH}/thesisflow-mern`,
   },
@@ -128,7 +169,6 @@ export const PROJECTS = [
     year: "2026",
     groups: ["fullstack"],
     techStack: ["React", "TypeScript", "Tailwind", "Express", "MongoDB"],
-    motif: "dream",
     liveUrl: null,
     githubUrl: `${GH}/Dreamweave`,
   },
@@ -142,33 +182,18 @@ export const PROJECTS = [
     status: "live",
     groups: ["web"],
     techStack: ["React", "Vite", "NFC"],
-    motif: "nfc",
     liveUrl: "https://msdiganto.netlify.app/",
     githubUrl: `${GH}/diganto-nfc-profile`,
   },
   {
-    id: "nfc-mannaf",
-    title: "Abdul Mannaf NFC Profile",
-    kicker: "Fin NFC Card · client",
-    description:
-      "A sleek NFC-triggered digital portfolio for a Fin NFC card holder: profile, work and one-tap contact links.",
-    year: "2026",
-    groups: ["web"],
-    techStack: ["React", "Vite", "NFC"],
-    motif: "nfc",
-    liveUrl: null,
-    githubUrl: `${GH}/Abdul-Mannaf-nfc-profile`,
-  },
-  {
     id: "gnn-bert",
     title: "GNN-BERT Music Context",
-    kicker: "Research · multimodal ML",
+    kicker: "Deep learning · team of 4",
     description:
-      "GraphSAGE audio-segment graphs fused with DistilBERT text through cross-attention for tag prediction and valence/arousal regression (FMA, DEAM), plus an InfoNCE audio–caption retriever on MusicCaps, tested against a CNN baseline and a listener study.",
+      "GraphSAGE/GAT graphs of 5-second audio segments (mel, chroma, MFCC) fused with DistilBERT text embeddings through cross-attention for multi-label music tagging, and an InfoNCE dual encoder for caption-to-audio retrieval on MusicCaps, with CNN-baseline ablations.",
     year: "2026",
     groups: ["ai"],
-    techStack: ["PyTorch", "PyTorch Geometric", "DistilBERT", "Python"],
-    motif: "neural",
+    techStack: ["PyTorch", "PyTorch Geometric", "Hugging Face", "Python"],
     liveUrl: null,
     githubUrl: `${GH}/GNN-BERT-Multimodal-Music-Context-Understanding`,
   },
@@ -177,11 +202,10 @@ export const PROJECTS = [
     title: "Adult Income Prediction",
     kicker: "Machine learning · CSE442",
     description:
-      "Classification models that predict adult income from census features, with EDA, feature engineering and model comparison.",
+      "Predicts adult income from census features: EDA, feature engineering, model comparison, and a PyTorch neural network at 86% accuracy (ROC-AUC 0.93).",
     year: "2025",
     groups: ["ai"],
-    techStack: ["Python", "Scikit-learn", "Pandas"],
-    motif: "chart",
+    techStack: ["Python", "PyTorch", "Scikit-learn", "Pandas"],
     liveUrl: null,
     githubUrl: `${GH}/Adult-Income-Prediction-Project-CSE442`,
   },
@@ -194,7 +218,6 @@ export const PROJECTS = [
     year: "2026",
     groups: ["network"],
     techStack: ["Cisco Packet Tracer", "VLSM", "RIPv2", "DNS / DHCP"],
-    motif: "network",
     liveUrl: null,
     githubUrl: `${GH}/cricket-world-cup-network-design`,
   },
@@ -207,7 +230,6 @@ export const PROJECTS = [
     year: "2026",
     groups: ["network"],
     techStack: ["Cisco Packet Tracer", "VLSM", "RIPv2", "Static routing"],
-    motif: "network",
     liveUrl: null,
     githubUrl: `${GH}/ecommerce-logistics-network-design`,
   },
@@ -220,7 +242,6 @@ export const PROJECTS = [
     year: "2025",
     groups: ["fullstack"],
     techStack: ["PHP", "MySQL", "JavaScript"],
-    motif: "browser",
     liveUrl: null,
     githubUrl: `${GH}/Top-Research-Mate-Finder-WebApp`,
   },
@@ -233,7 +254,6 @@ export const PROJECTS = [
     year: "2025",
     groups: ["creative"],
     techStack: ["Python", "OpenGL", "3D Graphics"],
-    motif: "waves",
     liveUrl: null,
     githubUrl: `${GH}/Underwater-Treasure-Game-3D-Computer-Graphics`,
   },
@@ -257,7 +277,6 @@ export const PROJECTS = [
     description: "Arduino-controlled soccer bot with ball tracking and kicking mechanism.",
     groups: ["robotics"],
     techStack: ["Arduino", "C++", "Sensors"],
-    motif: "circuit",
     liveUrl: null,
     githubUrl: null,
   },
@@ -268,7 +287,6 @@ export const PROJECTS = [
     description: "Autonomous line-following bot using IR sensors and a PID control algorithm.",
     groups: ["robotics"],
     techStack: ["Arduino", "C++", "IR Sensors"],
-    motif: "circuit",
     liveUrl: null,
     githubUrl: null,
   },
@@ -279,7 +297,6 @@ export const PROJECTS = [
     description: "Ultrasonic sonar sensor project for accurate distance measurement using Arduino.",
     groups: ["robotics"],
     techStack: ["Arduino", "C++", "Ultrasonic Sensor"],
-    motif: "sonar",
     liveUrl: null,
     githubUrl: null,
   },

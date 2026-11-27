@@ -1,218 +1,159 @@
+/* ---------------------------------------------------------
+   LOADER — a camera focusing on the name, then the iris opens.
+   --f (0..1) is set every frame by Loader.jsx; --iris is animated on exit.
+--------------------------------------------------------- */
 .loader {
+  --f: 0;
+  --iris: 0vmax;
   position: fixed;
   inset: 0;
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  background: #050506;
+  color: var(--color-text-primary);
+  /* the iris: a hole that opens from the centre onto the page */
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--iris), #000 calc(var(--iris) + 0.5px));
+  mask-image: radial-gradient(circle at 50% 50%, transparent var(--iris), #000 calc(var(--iris) + 0.5px));
 }
 
-/* the two curtain halves that slide away to reveal the site */
-.loader__half {
+/* the iris edge glows orange as it opens */
+.loader__iris {
   position: absolute;
-  left: 0;
-  right: 0;
-  height: 50.5%;
-  background:
-    radial-gradient(90% 120% at 50% 100%, #1a120b 0%, transparent 60%),
-    #0a0a0b;
-}
-
-.loader__half--top {
-  top: 0;
-}
-
-.loader__half--bottom {
-  bottom: 0;
-  background:
-    radial-gradient(90% 120% at 50% 0%, #1a120b 0%, transparent 60%),
-    #0a0a0b;
-}
-
-.loader__center {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.4rem;
-}
-
-.loader__logo {
-  position: relative;
-  width: clamp(92px, 14vw, 132px);
-  aspect-ratio: 248 / 375;
-}
-
-.loader__logo .fin-mark,
-.loader__node {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.loader__node {
-  mix-blend-mode: screen;
-}
-
-html[data-reduced] .loader__node {
-  display: none;
-}
-
-.loader__halo {
-  position: absolute;
-  inset: -45%;
-  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--iris) * 2);
+  aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 122, 27, 0.28), transparent 70%);
-  animation: haloBreath 2.6s ease-in-out 1.2s infinite both;
-}
-
-@keyframes haloBreath {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: scale(0.92);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.06);
-  }
-}
-
-.loader__name {
-  font-family: var(--font-code);
-  font-size: 0.78rem;
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-  animation: fadeUp 0.7s var(--ease-out) 0.6s both;
-}
-
-.loader__bar {
-  width: min(42vw, 220px);
-  height: 2px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: rgba(244, 223, 200, 0.1);
-}
-
-.loader__bar span {
-  display: block;
-  width: 100%;
-  height: 100%;
-  transform-origin: 0 50%;
-  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
-  animation: loadFill 2.3s cubic-bezier(0.3, 0.1, 0.3, 1) forwards;
-}
-
-@keyframes loadFill {
-  from {
-    transform: scaleX(0.04);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Hacking Style Text - Bottom Left */
-.loader-hacking-text {
-  position: absolute;
-  bottom: 3rem;
-  left: 2rem;
-  z-index: 2;
+  transform: translate(-50%, -50%);
+  box-shadow:
+    0 0 0 1.5px rgba(255, 122, 27, 0.9),
+    0 0 48px 6px rgba(255, 122, 27, 0.35);
   pointer-events: none;
 }
 
-.hacking-prompt {
-  font-family: var(--font-code);
-  font-size: clamp(1rem, 2.4vw, 1.5rem);
-  font-weight: var(--font-weight-normal);
-  color: var(--color-primary);
+/* ---------- corner readouts ---------- */
+.loader__hud {
+  position: absolute;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  text-shadow: 0 0 10px rgba(194, 178, 128, 0.4);
+  gap: 0.6rem;
+  font-family: var(--font-code);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(244, 223, 200, 0.45);
+  font-variant-numeric: tabular-nums;
 }
 
-.prompt-symbol {
-  color: var(--color-accent);
-  font-weight: var(--font-weight-bold);
-  animation: pulse 1.5s ease-in-out infinite;
+.loader__hud b {
+  font-weight: 600;
+  color: var(--color-text-primary);
 }
 
-.typing-text {
-  letter-spacing: 0.05em;
+.loader__hud--tl { top: clamp(18px, 4vh, 40px); left: clamp(18px, 4vw, 60px); }
+.loader__hud--tr { top: clamp(18px, 4vh, 40px); right: clamp(18px, 4vw, 60px); }
+.loader__hud--bl { bottom: clamp(18px, 4vh, 40px); left: clamp(18px, 4vw, 60px); }
+.loader__hud--br { bottom: clamp(18px, 4vh, 40px); right: clamp(18px, 4vw, 60px); }
+
+.loader__mark {
+  width: 14px;
+  height: 20px;
+}
+
+/* ---------- the framed subject ---------- */
+.loader__frame {
+  position: relative;
+  padding: clamp(2rem, 6vh, 4rem) clamp(1.5rem, 5vw, 4.5rem) clamp(1.5rem, 4vh, 2.5rem);
+  display: grid;
+  justify-items: center;
+  gap: clamp(1.5rem, 4vh, 2.5rem);
+}
+
+/* crosshairs at the frame's corners */
+.loader__frame > i {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  opacity: 0.35;
+}
+.loader__frame > i::before,
+.loader__frame > i::after {
+  content: "";
+  position: absolute;
+  background: var(--color-text-primary);
+}
+.loader__frame > i::before { left: 6px; top: 0; width: 1px; height: 13px; }
+.loader__frame > i::after { top: 6px; left: 0; height: 1px; width: 13px; }
+.loader__frame > i:nth-child(1) { left: -6px; top: -6px; }
+.loader__frame > i:nth-child(2) { right: -6px; top: -6px; }
+.loader__frame > i:nth-child(3) { left: -6px; bottom: -6px; }
+.loader__frame > i:nth-child(4) { right: -6px; bottom: -6px; }
+
+.loader__name {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-stretch: 62%;
+  font-weight: 800;
+  font-size: clamp(2.6rem, 9vw, 7.5rem);
+  line-height: 0.9;
+  text-transform: uppercase;
+  letter-spacing: calc((1 - var(--f)) * 0.22em);
   white-space: nowrap;
+  opacity: calc(0.25 + var(--f) * 0.75);
+  filter: blur(calc((1 - var(--f)) * 16px));
 }
 
-.cursor-blink {
-  color: var(--color-primary);
-  animation: blink 0.7s step-end infinite;
-  font-weight: var(--font-weight-bold);
+.loader__name span {
+  color: var(--color-accent);
 }
 
-@keyframes blink {
-  0%,
-  50% {
-    opacity: 1;
-  }
-  51%,
-  100% {
-    opacity: 0;
-  }
+/* the focus scale slides under a fixed needle, out to ∞ */
+.loader__ruler {
+  position: relative;
+  width: min(360px, 70vw);
+  height: 34px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent);
 }
 
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 1;
-    text-shadow: 0 0 5px rgba(255, 122, 27, 0.6);
-  }
-  50% {
-    opacity: 0.7;
-    text-shadow: 0 0 15px rgba(255, 122, 27, 0.9);
-  }
+.loader__scale {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  display: flex;
+  height: 100%;
+  transform: translateX(calc(var(--f) * -900px));
+  background:
+    repeating-linear-gradient(90deg, rgba(244, 223, 200, 0.55) 0 1px, transparent 1px 10px) 0 0 / 100% 7px no-repeat,
+    repeating-linear-gradient(90deg, rgba(244, 223, 200, 0.9) 0 1px, transparent 1px 100px) 0 0 / 100% 12px no-repeat;
 }
 
-@media (max-width: 768px) {
-  .loader-hacking-text {
-    bottom: 2.5rem;
-    left: 1.5rem;
-    right: 1rem;
-  }
-
-  .hacking-prompt {
-    font-size: clamp(0.85rem, 3.6vw, 1.15rem);
-  }
-
-  .typing-text {
-    white-space: normal;
-  }
+.loader__mark-label {
+  width: 100px;
+  padding-top: 16px;
+  font-family: var(--font-code);
+  font-size: 0.62rem;
+  color: rgba(244, 223, 200, 0.7);
+  transform: translateX(-0.3em);
 }
 
-@media (max-width: 480px) {
-  .loader-hacking-text {
-    bottom: 2rem;
-    left: 1rem;
-  }
+.loader__needle {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1px;
+  height: 16px;
+  background: var(--color-accent);
+  box-shadow: 0 0 8px rgba(255, 122, 27, 0.8);
+}
 
-  .hacking-prompt {
-    font-size: clamp(0.8rem, 4vw, 1rem);
-    gap: 0.4rem;
+@media (max-width: 600px) {
+  .loader__hud span {
+    display: none;
+  }
+  .loader__name {
+    font-size: clamp(2.2rem, 13vw, 4rem);
   }
 }

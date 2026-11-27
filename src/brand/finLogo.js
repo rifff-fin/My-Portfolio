@@ -1,10 +1,10 @@
 /**
  * The Fin Projukti logo, measured from finlogo.png (500 x 500 px, y down) — the same numbers
- * the fin-projukti-web-portal repo uses (src/brand/logoSpec.ts). The SVG mark, the loader and
- * the 3D character are all built from these, so they always match the real logo.
+ * the fin-projukti-web-portal repo uses (src/brand/logoSpec.ts). The SVG mark and the dust
+ * logo (space/shapes.js) are built from these, so they always match the real logo.
  *
  * Shape: a stroke with round joins that starts in a square foot, climbs three steps and ends
- * in a round node (the "head" of riff, the 3D assistant).
+ * in a round node.
  */
 export const LOGO_COLOR = "#FF7A1B";
 

@@ -37,6 +37,12 @@ export function scrollToSection(id) {
   else el.scrollIntoView(); // honours scroll-padding-top too
 }
 
+/** Travel to a scroll position (px), smoothly when Lenis is on. */
+export function scrollToY(y) {
+  if (lenis) lenis.scrollTo(y, { duration: 1 });
+  else window.scrollTo(0, y);
+}
+
 export function lockScroll(locked) {
   if (lenis) {
     if (locked) lenis.stop();

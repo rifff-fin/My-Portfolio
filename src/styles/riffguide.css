@@ -1,0 +1,159 @@
+/* ---------------------------------------------------------
+   RIFF, THE GUIDE — bottom right of the regular view, with a word about the section.
+--------------------------------------------------------- */
+.guide {
+  position: fixed;
+  z-index: 90;
+  right: clamp(0.5rem, 2vw, 1.5rem);
+  bottom: clamp(2.6rem, 6vh, 3.4rem);
+  display: flex;
+  align-items: flex-end;
+  gap: 0.4rem;
+  pointer-events: none;
+}
+
+.guide > * {
+  pointer-events: auto;
+}
+
+/* on the landing he stays out of the way (the landing has its own talking photo) */
+.guide {
+  transition: opacity 0.5s ease, translate 0.5s var(--ease-out);
+}
+
+.guide.is-away {
+  opacity: 0;
+  translate: 0 24px;
+}
+
+.guide.is-away > * {
+  pointer-events: none;
+}
+
+.guide__bot {
+  position: relative;
+  width: 112px;
+  height: 128px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.guide__bot::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 70%;
+  height: 14px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 122, 27, 0.35), transparent);
+}
+
+.guide__canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.guide__fallback {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: #160b03;
+  font-weight: 700;
+}
+
+.guide__bubble {
+  position: relative;
+  width: min(270px, calc(100vw - 150px));
+  margin-bottom: 70px;
+  padding: 0.8rem 0.95rem 0.85rem;
+  border-radius: 14px 14px 3px 14px;
+  background: var(--color-text-primary);
+  color: #17120d;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+  transform-origin: 100% 100%;
+}
+
+.guide__who {
+  font-family: var(--font-code);
+  font-size: 0.58rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #c0520d;
+}
+
+.guide__bubble p {
+  margin: 0.25rem 1rem 0 0;
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: 0.92rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.guide__play {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+  padding: 0.4rem 0.7rem;
+  border: 0;
+  border-radius: 999px;
+  background: #17120d;
+  color: var(--color-text-primary);
+  font-family: var(--font-code);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.guide__play:hover {
+  background: var(--color-accent);
+  color: #160b03;
+}
+
+.guide__close {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: rgba(23, 18, 13, 0.55);
+  cursor: pointer;
+}
+
+.guide__close:hover {
+  background: rgba(23, 18, 13, 0.08);
+  color: #17120d;
+}
+
+@media (max-width: 700px) {
+  .guide {
+    bottom: 0.6rem;
+    right: 0.3rem;
+  }
+  .guide__bot {
+    width: 84px;
+    height: 96px;
+  }
+  .guide__bubble {
+    margin-bottom: 52px;
+    font-size: 0.85rem;
+  }
+}

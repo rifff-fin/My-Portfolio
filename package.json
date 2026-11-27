@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "github": "node scripts/fetch-github.mjs",
+    "prebuild": "node scripts/fetch-github.mjs",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"

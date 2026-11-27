@@ -1,0 +1,398 @@
+/* ---------------------------------------------------------
+   SHOWREEL — a retro TV (CSS only) playing the live sites, after digitalpanda.com.
+--------------------------------------------------------- */
+main section#showreel {
+  padding-left: 0;
+  padding-right: 0;
+  overflow-x: clip;
+}
+
+.reel {
+  width: 100%;
+}
+
+.reel__head {
+  display: grid;
+  gap: 0.5rem 2rem;
+  width: min(1120px, calc(100% - 2rem));
+  margin: 0 auto clamp(1rem, 4vh, 2rem);
+}
+
+.reel__eyebrow {
+  font-family: var(--font-code);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.reel__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: clamp(2.7rem, 1.5rem + 4.6vw, 6rem);
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+}
+
+.reel__lede {
+  max-width: 30ch;
+  margin: 0;
+  color: rgba(244, 223, 200, 0.65);
+  font-size: var(--fs-md);
+}
+
+@media (min-width: 900px) {
+  .reel__head {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+  .reel__eyebrow {
+    grid-column: 1 / -1;
+  }
+}
+
+.reel__pin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  overflow: hidden;
+}
+
+/* ---------- the set ---------- */
+.tv {
+  --tv-w: min(1000px, 88vw, calc((100svh - 6rem) * 1.5));
+  position: relative;
+  width: var(--tv-w);
+  will-change: transform;
+}
+
+.tv__body {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21%;
+  gap: 3.2%;
+  padding: 3.2% 3% 3.2% 3.2%;
+  aspect-ratio: 1.5;
+  border-radius: calc(var(--tv-w) * 0.05);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.55), transparent 42%),
+    linear-gradient(180deg, #ece4d6, #d6ccbb);
+  box-shadow:
+    inset 0 -10px 22px rgba(80, 60, 40, 0.25),
+    inset 0 6px 10px rgba(255, 255, 255, 0.7),
+    0 50px 90px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.tv__bezel {
+  position: relative;
+  padding: 4.5%;
+  border-radius: calc(var(--tv-w) * 0.045);
+  background: linear-gradient(180deg, #2e2b28, #1a1816);
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.8), 0 2px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* the tube: rounded, curved-looking, a little vignetted */
+.tv__screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 9% / 12%;
+  background: #050505;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.9);
+}
+
+.tv__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  filter: saturate(1.15) contrast(1.05);
+  transform: scale(1.04);
+}
+
+.tv__static {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  image-rendering: pixelated;
+  transition: opacity 0.12s linear;
+}
+
+.tv__scan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 120% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.6) 100%);
+  mix-blend-mode: multiply;
+}
+
+.tv__glass {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(70% 55% at 28% 18%, rgba(255, 255, 255, 0.16), transparent 60%);
+}
+
+/* the green on-screen label after a channel change */
+.tv__osd {
+  position: absolute;
+  left: 6%;
+  top: 7%;
+  display: grid;
+  gap: 0.3em;
+  font-family: var(--font-code);
+  font-size: calc(var(--tv-w) * 0.028);
+  letter-spacing: 0.08em;
+  color: #8dfc8d;
+  text-shadow: 0 0 8px rgba(141, 252, 141, 0.8);
+  opacity: 0.35;
+  transition: opacity 0.4s ease;
+}
+
+.tv__osd b {
+  font-weight: 500;
+  font-size: 0.7em;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.tv__osd.is-on {
+  opacity: 1;
+}
+
+.tv__osd.is-on b {
+  opacity: 1;
+}
+
+/* ---------- the control panel ---------- */
+.tv__panel {
+  display: grid;
+  grid-template-rows: auto auto auto auto 1fr;
+  justify-items: center;
+  gap: calc(var(--tv-w) * 0.018);
+  padding: 6% 0 4%;
+}
+
+.tv__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font-family: var(--font-code);
+  font-size: calc(var(--tv-w) * 0.014);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: #6b5e4f;
+}
+
+.tv__mark {
+  width: auto;
+  height: 1.4em;
+}
+
+.tv__led {
+  display: grid;
+  place-items: center;
+  width: 70%;
+  padding: 0.3em 0;
+  border-radius: 6px;
+  background: #140c08;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.8);
+  font-family: var(--font-code);
+  font-size: calc(var(--tv-w) * 0.034);
+  letter-spacing: 0.08em;
+  color: var(--color-accent);
+  text-shadow: 0 0 10px rgba(255, 122, 27, 0.9);
+}
+
+.tv__dial {
+  position: relative;
+  width: 62%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background:
+    repeating-conic-gradient(from 0deg, #3a3530 0 6deg, #2c2824 6deg 12deg);
+  box-shadow:
+    0 0 0 calc(var(--tv-w) * 0.006) #bfb4a2,
+    0 8px 16px rgba(60, 40, 20, 0.4),
+    inset 0 0 0 calc(var(--tv-w) * 0.018) #26221f;
+  cursor: pointer;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.tv__dial i {
+  position: absolute;
+  left: 50%;
+  top: 9%;
+  width: 9%;
+  height: 22%;
+  margin-left: -4.5%;
+  border-radius: 3px;
+  background: var(--color-accent);
+}
+
+.tv__dial:hover {
+  box-shadow:
+    0 0 0 calc(var(--tv-w) * 0.006) var(--color-accent),
+    0 8px 16px rgba(60, 40, 20, 0.4),
+    inset 0 0 0 calc(var(--tv-w) * 0.018) #26221f;
+}
+
+.tv__knobs {
+  display: flex;
+  gap: 18%;
+  width: 70%;
+  justify-content: center;
+}
+
+.tv__knobs button {
+  display: grid;
+  place-items: center;
+  width: calc(var(--tv-w) * 0.04);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #4a443e, #211e1b);
+  color: #d9cfbf;
+  box-shadow: 0 4px 8px rgba(60, 40, 20, 0.4);
+  cursor: pointer;
+}
+
+.tv__knobs button:hover {
+  color: var(--color-accent);
+}
+
+.tv__grille {
+  align-self: stretch;
+  width: 78%;
+  min-height: 2rem;
+  border-radius: 6px;
+  background: repeating-linear-gradient(180deg, #2a2622 0 2px, transparent 2px 7px);
+  opacity: 0.85;
+}
+
+.tv__feet {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 12%;
+}
+
+.tv__feet i {
+  width: 9%;
+  height: calc(var(--tv-w) * 0.025);
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(180deg, #bfb4a2, #8e8474);
+}
+
+/* ---------- the caption ---------- */
+.reel__caption {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: clamp(1rem, 4vh, 2rem);
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.4rem 1rem;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: rgba(22, 22, 22, 0.85);
+  font-size: 0.9rem;
+}
+
+.reel__ch,
+.reel__caption a {
+  font-family: var(--font-code);
+  font-size: 0.64rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.reel__ch {
+  color: var(--color-accent);
+}
+
+.reel__caption span:not(.reel__ch) {
+  color: rgba(244, 223, 200, 0.6);
+}
+
+.reel__caption a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--color-text-primary);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(244, 223, 200, 0.3);
+}
+
+.reel__caption a:hover {
+  color: #ffd2a8;
+  border-color: var(--color-accent);
+}
+
+@media (max-width: 899px) {
+  .reel__pin {
+    min-height: 0;
+    padding: 1rem 0 5rem;
+  }
+  .tv {
+    --tv-w: 92vw;
+  }
+}
+
+/* on the ad channel the grille is the sound button */
+.tv__grille.is-sound {
+  position: relative;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.tv__sound {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: 999px;
+  background: #1b1714;
+  font-family: var(--font-code);
+  font-size: calc(var(--tv-w) * 0.013);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #e9dfcf;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
+  animation: tvSound 1.8s ease-in-out infinite;
+}
+
+.tv__grille.is-on .tv__sound {
+  background: var(--color-accent);
+  color: #160b03;
+  animation: none;
+}
+
+@keyframes tvSound {
+  50% {
+    box-shadow: 0 0 0 4px rgba(255, 122, 27, 0.45);
+  }
+}
