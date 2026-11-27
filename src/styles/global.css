@@ -223,11 +223,6 @@ html[data-reduced] .chapter__next-arrow {
     display: none;
   }
 }
-.chapter hr {
-  height: 1px;
-  border: 0;
-  background: linear-gradient(90deg, rgba(255, 122, 27, 0.6), rgba(244, 223, 200, 0.14) 40%, transparent);
-}
 
 /* Utility */
 .muted {

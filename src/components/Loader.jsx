@@ -2,7 +2,6 @@ import React, { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import FinMark from "./FinMark";
 import { isReduced } from "../lib/motionPref";
-import photo from "../assets/rifat-cutout@2x.webp";
 import "../styles/loader.css";
 
 const EASE = [0.76, 0, 0.24, 1];
@@ -40,9 +39,7 @@ export default function Loader({ onComplete }) {
   useEffect(() => {
     const reduced = isReduced();
     const duration = reduced ? 500 : 2100;
-    const portrait = new Image();
-    portrait.src = photo;
-    const tasks = [document.fonts?.ready ?? Promise.resolve(), portrait.decode?.() ?? Promise.resolve()];
+    const tasks = [document.fonts?.ready ?? Promise.resolve()];
     let ready = 0;
     tasks.forEach((p) => Promise.resolve(p).catch(() => {}).then(() => (ready += 1)));
 

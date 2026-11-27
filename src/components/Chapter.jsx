@@ -3,8 +3,8 @@ import { scrollToSection } from "../utils/scrollHelper";
 
 /**
  * A section's chapter head, read like a station sign on the journey: where you are (number,
- * name) and, at the end of the line, the next stop — click it to travel on. The hairline
- * draws in as it arrives (hooks/useScrollMotion.js).
+ * name) and, at the far end, the next stop — click it to travel on. The labels slide in as
+ * it arrives (hooks/useScrollMotion.js).
  */
 export default function Chapter({ n, label, next }) {
   return (
@@ -23,7 +23,6 @@ export default function Chapter({ n, label, next }) {
           </button>
         )}
       </div>
-      <hr />
     </div>
   );
 }

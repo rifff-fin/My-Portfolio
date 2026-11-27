@@ -1,42 +1,22 @@
 /* ---------------------------------------------------------
-   LANDING — 00, the start. Rifat between the halves of his name, a light that follows the
-   pointer, and the facts (as huyml.co / sandrabamboo.com lay them out).
+   LANDING — 00, the start. One sentence says who he is (as rauno.me does: the name, then
+   what he does), and a warm light follows the pointer. Scrolling on, the words rise away
+   (--split, from useScrollMotion).
 --------------------------------------------------------- */
 main section#hero {
   padding: 0;
 }
 
 .landing {
-  --me-h: min(80svh, 720px); /* his height on wide screens */
   position: relative;
   min-height: 100svh;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  padding: 84px clamp(1rem, 3vw, 2.25rem) clamp(1rem, 3vh, 1.75rem);
+  align-items: center;
+  padding: 96px clamp(1rem, 4vw, 3.5rem) clamp(2.5rem, 7vh, 4.5rem);
   overflow: hidden;
 }
 
-/* ---------- the hairline row at the top ---------- */
-.landing__meta {
-  position: relative;
-  z-index: 4;
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 0.8rem;
-  border-bottom: 1px solid var(--hairline);
-  font-family: var(--font-code);
-  font-size: 0.66rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(244, 223, 200, 0.6);
-}
-
-.landing__meta span:nth-child(2) {
-  color: var(--color-accent);
-}
-
-/* ---------- the stage: light, name, him ---------- */
+/* ---------- the light ---------- */
 .landing__stage {
   position: absolute;
   inset: 0;
@@ -46,124 +26,70 @@ main section#hero {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(34vmax circle at var(--lx, 50%) var(--ly, 38%), rgba(255, 122, 27, 0.2), transparent 62%),
-    radial-gradient(60vmax 45vmax at 50% 105%, rgba(255, 122, 27, 0.07), transparent 70%);
+    radial-gradient(34vmax circle at var(--lx, 70%) var(--ly, 40%), rgba(255, 122, 27, 0.16), transparent 62%),
+    radial-gradient(70vmax 45vmax at 60% 110%, rgba(255, 122, 27, 0.06), transparent 70%);
 }
 
-.landing__name {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: clamp(96px, 17svh, 190px);
-  margin: 0;
-  display: grid;
-  justify-items: center;
-  font-family: var(--font-heading);
-  font-stretch: 100%;
-  font-weight: 600;
-  font-size: min(19vw, 27svh);
-  line-height: 0.8;
-  letter-spacing: -0.065em;
-  pointer-events: none;
-}
-
-.landing__row {
-  display: block;
-  white-space: nowrap;
-}
-
-.landing__char {
-  display: inline-block;
-}
-
-/* "Abdullah" stands behind him */
-.landing__row--back {
-  position: relative;
-  z-index: 1;
-  color: var(--color-text-primary);
-  transform: translate3d(calc(var(--px, 0) * -22px - var(--split, 0) * 28vw), calc(var(--py, 0) * -10px), 0);
-}
-
-/* "Al Rifat" runs in front of him, in outline, so he shows through */
-.landing__row--front {
+/* ---------- the sentence ---------- */
+.landing__copy {
   position: relative;
   z-index: 3;
-  margin-top: 0.06em;
-  color: transparent;
-  -webkit-text-stroke: max(1.5px, 0.006em) rgba(244, 230, 210, 0.9);
-  transform: translate3d(calc(var(--px, 0) * 30px + var(--split, 0) * 28vw), calc(var(--py, 0) * 8px), 0);
+  display: grid;
+  gap: clamp(1.25rem, 3vh, 2rem);
+  max-width: 1180px;
+  transform: translate3d(0, calc(var(--split, 0) * -6svh), 0);
+  opacity: calc(1 - var(--split, 0) * 0.85);
 }
 
-.landing__row--front::after {
-  content: "";
+.landing__kicker {
+  margin: 0;
+  font-family: var(--font-code);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.landing__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: clamp(2.6rem, 1rem + 5.2vw, 6.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  color: rgba(244, 230, 210, 0.5);
+  text-wrap: balance;
+}
+
+/* each word rises out of its own line box */
+.landing__word {
   display: inline-block;
-  width: 0.13em;
-  height: 0.13em;
-  margin-left: 0.05em;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+  vertical-align: top;
+}
+
+.landing__word > span {
+  display: inline-block;
+}
+
+.landing__word .is-name {
+  color: var(--color-text-primary);
+}
+
+.landing__dot {
+  display: inline-block;
+  width: 0.14em;
+  height: 0.14em;
+  margin-left: -0.12em;
   background: var(--color-accent);
 }
 
-.landing__me {
-  position: absolute;
-  z-index: 2;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: max-content;
-  margin: 0 auto;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: default;
-  line-height: 0;
-}
-
-/* the photo, in its own colours */
-.landing__pic {
-  position: relative;
-  display: block;
-  transform: translate3d(calc(var(--px, 0) * 12px), calc(var(--py, 0) * 4px + var(--split, 0) * 12svh), 0)
-    scale(calc(1 - var(--split, 0) * 0.12));
-  transform-origin: 50% 100%;
-  opacity: calc(1 - var(--split, 0) * 0.7);
-  /* the photo ends at his waist: melt that edge into the page */
-  -webkit-mask-image: linear-gradient(180deg, #000 86%, transparent);
-  mask-image: linear-gradient(180deg, #000 86%, transparent);
-}
-
-.landing__pic img {
-  display: block;
-  height: var(--me-h);
-  width: auto;
-  user-select: none;
-  transition: filter 0.5s ease;
-}
-
-.landing__me:hover .landing__pic img,
-.landing__me:focus-visible .landing__pic img {
-  filter: drop-shadow(0 0 22px rgba(255, 122, 27, 0.35));
-}
-
-.landing__me:focus-visible {
-  outline: none;
-}
-
-/* ---------- what he says ---------- */
-/* ---------- the foot: intro and actions left, the facts right ---------- */
+/* ---------- the way in, and the facts ---------- */
 .landing__foot {
-  position: relative;
-  z-index: 4;
-  grid-row: 3;
   display: grid;
-  gap: 1.5rem;
-}
-
-.landing__intro p {
-  max-width: 34ch;
-  margin: 0 0 1.1rem;
-  font-size: var(--fs-md);
-  line-height: 1.6;
-  color: rgba(244, 223, 200, 0.75);
+  gap: 1.1rem;
 }
 
 .landing__ctas {
@@ -178,45 +104,17 @@ main section#hero {
   gap: 0.5rem;
 }
 
-.landing__facts {
-  display: grid;
+.landing__status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
   margin: 0;
-  border-top: 1px solid var(--hairline);
+  font-size: 0.88rem;
+  color: rgba(244, 223, 200, 0.7);
 }
 
-.landing__facts > div {
-  display: grid;
-  grid-template-columns: 4.8rem minmax(0, 1fr);
-  gap: 0.75rem;
-  padding: 0.55rem 0;
-  border-bottom: 1px solid var(--hairline);
-}
-
-.landing__facts dt {
-  padding-top: 0.15rem;
-  font-family: var(--font-code);
-  font-size: 0.64rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(244, 223, 200, 0.45);
-}
-
-.landing__facts dd {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--color-text-primary);
-}
-
-.landing__facts a {
-  color: inherit;
-  text-decoration: none;
-  border-bottom: 1px solid rgba(244, 223, 200, 0.25);
-  transition: color 0.2s ease, border-color 0.2s ease;
-}
-
-.landing__facts a:hover {
-  color: #ffd2a8;
-  border-color: var(--color-accent);
+.landing__status .landing__live {
+  vertical-align: 1px;
 }
 
 .landing__time {
@@ -295,39 +193,13 @@ html[data-reduced] .landing__live {
   }
 }
 
-/* ---------- wide: him in the middle, the foot on both sides of him ---------- */
-@media (min-width: 900px) {
-  .landing__foot {
-    grid-template-columns: minmax(0, 24rem) minmax(0, 23rem);
-    justify-content: space-between;
-    align-items: end;
-  }
-}
-
-/* ---------- narrow: the stage takes a screen, the foot follows below ---------- */
+/* ---------- narrow ---------- */
 @media (max-width: 899px) {
   .landing {
-    --me-h: min(56svh, 520px);
-    display: block;
     padding-top: 78px;
   }
-  .landing__stage {
-    position: relative;
-    inset: auto;
-    height: calc(var(--me-h) + 21svh);
-    margin: 0 calc(-1 * clamp(1rem, 3vw, 2.25rem));
-  }
-  /* on a phone the name sits above him; "Al Rifat" just touches his hair */
-  .landing__name {
-    top: 2.5svh;
-    font-size: 23vw;
-  }
-    .landing__meta span:nth-child(1),
-  .landing__meta span:nth-child(3) {
-    display: none;
-  }
-  .landing__foot {
-    padding-top: 1.25rem;
+  .landing__title {
+    font-size: clamp(2.3rem, 11vw, 3.6rem);
   }
   .scroll-cue {
     display: none;

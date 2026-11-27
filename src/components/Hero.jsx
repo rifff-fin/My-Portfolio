@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Gamepad2 } from "lucide-react";
-import me2x from "../assets/rifat-cutout@2x.webp"; // sharpened 2x: crisp on every screen
 import { Magnetic } from "./motion";
 import { useReduced } from "../lib/motionPref";
 import { useDhakaTime } from "../lib/useDhakaTime";
@@ -10,32 +9,32 @@ import "../styles/hero.css";
 
 const EASE = [0.22, 1, 0.36, 1];
 
-/** A word whose letters come out from behind him: each starts tucked toward the middle. */
-function Letters({ text, ready, delay = 0, className }) {
-  const chars = [...text];
-  const mid = (chars.length - 1) / 2;
-  return (
-    <span className={className} aria-hidden="true">
-      {chars.map((c, i) => (
+const NAME = "Abdullah Al Rifat";
+const REST = "is a full-stack developer in Dhaka, building web products end to end";
+
+/** The sentence, word by word: each rises into place in turn. */
+function Words({ text, ready, delay = 0, step = 0.045, className }) {
+  // the space sits between the words' boxes (inside one it would collapse)
+  return text.split(" ").map((w, i) => (
+    <React.Fragment key={i}>
+      <span className="landing__word">
         <motion.span
-          key={i}
-          className="landing__char"
-          initial={{ x: `${(mid - i) * 55}%`, opacity: 0 }}
-          animate={ready ? { x: "0%", opacity: 1 } : undefined}
-          transition={{ duration: 1.3, ease: EASE, delay: delay + Math.abs(i - mid) * 0.05 }}
+          className={className}
+          initial={{ y: "0.9em", opacity: 0 }}
+          animate={ready ? { y: "0em", opacity: 1 } : undefined}
+          transition={{ duration: 0.9, ease: EASE, delay: delay + i * step }}
         >
-          {c === " " ? " " : c}
+          {w}
         </motion.span>
-      ))}
-    </span>
-  );
+      </span>{" "}
+    </React.Fragment>
+  ));
 }
 
 /**
- * The landing (00, the start). Rifat stands between the two halves of his name: "Abdullah"
- * behind him, "Al Rifat." in outline in front. The layers move at their own depths with the
- * pointer and a warm light follows it. Below: what he does, what he is building now, where he
- * is and what time it is there.
+ * The landing (00, the start): one sentence says who he is (his name, bright, then the rest),
+ * as rauno.me does, and a warm light follows the pointer. Below the sentence: the way in, and
+ * whether he is free and what time it is in Dhaka.
  */
 export default function Hero({ ready = true, onPlay }) {
   const reduced = useReduced();
@@ -85,46 +84,39 @@ export default function Hero({ ready = true, onPlay }) {
     scrollToSection(id);
   };
 
+  const words = NAME.split(" ").length + REST.split(" ").length;
   return (
     <div className="landing">
-      <div className="landing__meta" aria-hidden="true">
-        <span>Full-stack developer · AI / ML</span>
-        <span>00 — The start</span>
-        <span>Founder, Fin Projukti</span>
-      </div>
-
       <div className="landing__stage" ref={stageRef}>
         <span className="landing__light" aria-hidden="true" />
-        <h1 className="landing__name">
-          <span className="sr-only">Abdullah Al Rifat</span>
-          <Letters text="Abdullah" ready={ready} delay={0.15} className="landing__row landing__row--back" />
-          <Letters text="Al Rifat" ready={ready} delay={0.45} className="landing__row landing__row--front" />
-        </h1>
-
-        <motion.div
-          className="landing__me"
-          initial={{ y: 60, opacity: 0 }}
-          animate={ready ? { y: 0, opacity: 1 } : undefined}
-          transition={{ duration: 1.2, ease: EASE, delay: 0.35 }}
-        >
-          <span className="landing__pic">
-            <img src={me2x} alt="Abdullah Al Rifat" width="420" height="558" draggable="false" />
-          </span>
-        </motion.div>
-
       </div>
 
-      <motion.div
-        className="landing__foot"
-        initial={{ opacity: 0, y: 20 }}
-        animate={ready ? { opacity: 1, y: 0 } : undefined}
-        transition={{ duration: 1, ease: EASE, delay: 0.9 }}
-      >
-        <div className="landing__intro">
-          <p>
-            Full-stack developer in Dhaka. I design and build web products end to end, and run
-            Fin&nbsp;Projukti, a small web &amp; AI studio.
-          </p>
+      <div className="landing__copy">
+        <motion.p
+          className="landing__kicker"
+          initial={{ opacity: 0 }}
+          animate={ready ? { opacity: 1 } : undefined}
+          transition={{ duration: 0.8, delay: 0.1 }}
+        >
+          Founder, Fin&nbsp;Projukti
+        </motion.p>
+        <h1 className="landing__title">
+          <Words text={NAME} ready={ready} delay={0.2} className="is-name" />
+          <Words text={REST} ready={ready} delay={0.2 + 3 * 0.045} />
+          <motion.i
+            className="landing__dot"
+            aria-hidden="true"
+            initial={{ scale: 0 }}
+            animate={ready ? { scale: 1 } : undefined}
+            transition={{ duration: 0.5, ease: EASE, delay: 0.3 + words * 0.045 }}
+          />
+        </h1>
+        <motion.div
+          className="landing__foot"
+          initial={{ opacity: 0, y: 16 }}
+          animate={ready ? { opacity: 1, y: 0 } : undefined}
+          transition={{ duration: 0.9, ease: EASE, delay: 0.5 + words * 0.045 }}
+        >
           <div className="landing__ctas">
             <Magnetic>
               <a className="btn" href="#projects" onClick={go("projects")}>
@@ -139,37 +131,16 @@ export default function Hero({ ready = true, onPlay }) {
               </Magnetic>
             )}
           </div>
-        </div>
-
-        <dl className="landing__facts">
-          <div>
-            <dt>Now</dt>
-            <dd>
-              <a href="#projects" onClick={go("projects")}>
-                Building Sprénia’s website at Fin&nbsp;Projukti&nbsp;→
-              </a>
-            </dd>
-          </div>
-          <div>
-            <dt>Status</dt>
-            <dd>
+          <p className="landing__status">
+            <span>
               <i className="landing__live" aria-hidden="true" /> Available full-time from January 2027
-            </dd>
-          </div>
-          <div>
-            <dt>Based</dt>
-            <dd>
-              Dhaka, Bangladesh · <span className="landing__time">{time}</span> GMT+6
-            </dd>
-          </div>
-          <div>
-            <dt>Email</dt>
-            <dd>
-              <a href="mailto:rifat.lions.002@gmail.com">rifat.lions.002@gmail.com</a>
-            </dd>
-          </div>
-        </dl>
-      </motion.div>
+            </span>
+            <span>
+              Dhaka · <span className="landing__time">{time}</span> GMT+6
+            </span>
+          </p>
+        </motion.div>
+      </div>
 
       <button className="scroll-cue" onClick={() => scrollToSection("showreel")} aria-label="Scroll on: the showreel">
         <span className="scroll-cue__label">Scroll</span>

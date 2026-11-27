@@ -1,5 +1,5 @@
 /* ---------------------------------------------------------
-   ABOUT — one statement in large type, a quieter line, and four facts on a hairline.
+   ABOUT — one statement in large type, and two facts on a hairline under it.
 --------------------------------------------------------- */
 .ab {
   display: grid;
@@ -30,19 +30,10 @@
   color: var(--color-accent);
 }
 
-.ab__note {
-  max-width: 52ch;
-  margin: 0;
-  font-size: var(--fs-md);
-  line-height: 1.6;
-  color: rgba(244, 223, 200, 0.6);
-}
-
 .ab__facts {
-  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: clamp(0.5rem, 2vh, 1.5rem) 0 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: clamp(0.5rem, 2vh, 1.25rem) 0 0;
   border-top: 1px solid var(--hairline);
 }
 
@@ -78,18 +69,13 @@
   }
 
   .ab__facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
   }
 
   .ab__fact,
   .ab__fact + .ab__fact {
-    padding: 1rem 1rem 1rem 0;
+    padding: 1rem 0;
     border-left: 0;
     border-bottom: 1px solid var(--hairline);
-  }
-
-  .ab__fact:nth-child(even) {
-    padding-left: 1rem;
-    border-left: 1px solid var(--hairline);
   }
 }
