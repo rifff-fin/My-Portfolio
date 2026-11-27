@@ -8,9 +8,8 @@ import "../styles/riffguide.css";
 // what Riff points out, wherever you are on the page
 const TIPS = {
   showreel: "Turn the dial to change the channel. Channel 01 is a TV ad: tap the speaker for sound.",
-  about: "20+ websites so far, and research in AI. Scroll on, I’ll keep up.",
-  "fin-projukti": "Keep scrolling: the logo climbs one step at a time.",
-  timeline: "Keep scrolling: you’re travelling the time path. The red branch is the nexus.",
+  about: "Point at what the studio builds to read about it. Scroll on, I’ll keep up.",
+  timeline: "Keep scrolling: the line runs on through the years. The red branch is the nexus.",
   skills: "Click any point on the globe to zoom into a skill. Then use ← →.",
   projects: "Watch the AI film with sound, and hover the index for previews.",
   achievements: "Hover a card with a certificate to see it.",

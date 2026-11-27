@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ScrollTrigger } from "../lib/gsap";
+import { strip } from "../lib/strip";
 import { scrollToSection } from "../utils/scrollHelper";
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -37,6 +38,8 @@ export default function JourneyHUD({ stops }) {
 
     const measure = () => {
       topsRef.current = stops.map((s) => {
+        const inStrip = strip.anchor(s.id); // side by side in the film strip: where it is reached
+        if (inStrip !== null) return inStrip + 1;
         const el = document.getElementById(s.id);
         return el ? el.getBoundingClientRect().top + window.scrollY : 0;
       });

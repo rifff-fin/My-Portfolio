@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef } from "react";
-import { ArrowUpRight, Award, Briefcase, FlaskConical, Flag, GraduationCap, Rocket } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { gsap } from "../lib/gsap";
 import { useReduced } from "../lib/motionPref";
+import { onStripProgress, useStripActive } from "../lib/strip";
 import { SplitText } from "./motion";
 import "../styles/tva.css";
 
@@ -12,36 +13,31 @@ const events = [
     type: "Award",
     title: "National Science Fair champion",
     desc: "National Champion at the Bangladesh Science Fair, and champion of the Creative Talent Hunt.",
-    icon: Award,
   },
   {
     year: "2019 – 20",
     type: "Award",
     title: "Physics Olympiad champion",
     desc: "Champion of the Physics Olympiad (2019), and State/Divisional Science Fair and Creative Talent Hunt champion in 2019 and 2020.",
-    icon: Award,
   },
   {
     year: "2022",
     type: "Education",
     title: "B.Sc. CSE at BRAC University",
     desc: "Computer Science & Engineering: data structures, algorithms, web development and databases.",
-    icon: GraduationCap,
   },
   {
     year: "2022 – 23",
     type: "Work",
     title: "Artographica",
     desc: "Social media and video editing for a video editing agency, then built and deployed its website.",
-    icon: Briefcase,
     link: { label: "artographica.com", href: "https://artographica.com" },
   },
   {
     year: "2023",
     type: "Founder",
     title: "Founded Fin Projukti",
-    desc: "My one-person web & AI studio in Dhaka: 20+ websites shipped for local and international clients since 2023.",
-    icon: Rocket,
+    desc: "My one-person web & AI studio in Dhaka, building websites, stores and automations since 2023.",
     link: { label: "finprojukti.tech", href: "https://finprojukti.tech" },
   },
   {
@@ -49,21 +45,18 @@ const events = [
     type: "Projects",
     title: "Full-stack products",
     desc: "KAAJ KAAM, a MERN job portal with real-time calls and screen sharing over Socket.IO, and ThesisFlow, a thesis system with role-based access.",
-    icon: Briefcase,
   },
   {
     year: "2026",
     type: "Research",
     title: "Multimodal music AI",
     desc: "GraphSAGE audio graphs fused with DistilBERT text through cross-attention, and an InfoNCE audio–caption retriever on MusicCaps.",
-    icon: FlaskConical,
   },
   {
     year: "Dec 2026",
     type: "Next",
     title: "Graduating",
     desc: "B.Sc. in CSE at BRAC University, expected December 2026. Available full-time from January 2027.",
-    icon: Flag,
   },
 ];
 
@@ -71,14 +64,16 @@ const events = [
  * The journey as a time path, after the "sacred timeline" on the TVA's screens: one amber line
  * through the middle of the window, as wide as the window and more. Each milestone branches off
  * it to its card, above and below in turn; the founding of Fin Projukti is marked as a nexus
- * event. On desktop with motion on, the section pins and scrolling travels the line: the part
- * you have passed glows, a bright "now" leads the way. Phones and reduced motion: swipe.
+ * event. On desktop with motion on it rides in the film strip (Strip.jsx): scrolling travels the
+ * line, the part you have passed glows, a bright "now" leads the way. Phones and reduced
+ * motion: swipe.
  */
 const STEP = 300; // px between milestones on the line
 const LEAD = 260; // px of line before the first milestone and after the last
 
 export default function Timeline() {
   const reduced = useReduced();
+  const inStrip = useStripActive();
   const railRef = useRef(null);
   const trackRef = useRef(null);
   const litRef = useRef(null);
@@ -99,7 +94,7 @@ export default function Timeline() {
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const list = [];
     for (let k = 0; k < 72; k++) {
-      const x0 = 40 + rnd() * (width - 160);
+      const x0 = LEAD + rnd() * (width - LEAD - 120); // nothing branches before the first milestone (2016)
       const y0 = 60 + Math.sin(x0 / 210) * 6;
       const dir = rnd() < 0.5 ? -1 : 1;
       const L = 140 + rnd() * 360;
@@ -139,6 +134,12 @@ export default function Timeline() {
       setProgress(1);
       return undefined;
     }
+    if (inStrip) {
+      // the strip moves the line; it only tells us how far along we are
+      rail.classList.remove("is-swipe");
+      setProgress(0);
+      return onStripProgress("timeline", setProgress);
+    }
     const mm = gsap.matchMedia();
     mm.add("(min-width: 900px)", () => {
       rail.classList.remove("is-swipe");
@@ -163,7 +164,7 @@ export default function Timeline() {
       setProgress(1);
     });
     return () => mm.revert();
-  }, [reduced, width, branches]);
+  }, [reduced, width, branches, inStrip]);
 
   return (
     <div className="timeline-wrap-new tva">
@@ -180,7 +181,7 @@ export default function Timeline() {
         </div>
 
         <div className="tva__rail" ref={railRef}>
-          <div className="tva__track" ref={trackRef} style={{ width }}>
+          <div className="tva__track" ref={trackRef} style={{ width }} data-line>
             <svg className="tva__line" viewBox={`0 0 ${width} 120`} width={width} height="120" aria-hidden="true">
               {/* the time scale */}
               {Array.from({ length: Math.floor(width / 30) }, (_, k) => (
@@ -230,7 +231,6 @@ export default function Timeline() {
 
             <ol className="tva__events">
               {events.map((e, i) => {
-                const Icon = e.icon;
                 const up = i % 2 === 0;
                 return (
                   <li
@@ -238,13 +238,10 @@ export default function Timeline() {
                     className={`tva-ev ${up ? "is-up" : "is-down"} ${e.type === "Founder" ? "is-nexus" : ""}`}
                     style={{ left: xAt(i) }}
                   >
-                    <span className="tva-ev__node" aria-hidden="true">
-                      <Icon />
-                    </span>
-                    <span className="tva-ev__year">{e.year}</span>
+                    <span className="tva-ev__node" aria-hidden="true" />
                     <div className="tva-ev__card">
                       <span className="tva-ev__type">
-                        {e.type === "Founder" ? "Nexus event · " : ""}
+                        <b>{e.year}</b> {e.type === "Founder" ? "Nexus · " : ""}
                         {e.type}
                       </span>
                       <h3>{e.title}</h3>

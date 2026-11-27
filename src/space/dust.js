@@ -42,6 +42,8 @@ const vertexShader = /* glsl */ `
   uniform vec4 uMA;     // stop A: spin (−1: turned by uYaw / uPitch), flow, density, is-logo
   uniform vec4 uMB;
   uniform vec2 uW;      // how gathered each stop is (0..1)
+  uniform vec2 uG;      // how far the globe has grown, on its own clock (1 for other shapes)
+  uniform vec2 uF;      // how visible each stop's dots are (the globe dims as it leaves)
   uniform float uTime;
   uniform float uMove;  // 0 with reduced motion
   uniform float uScroll;
@@ -107,8 +109,9 @@ const vertexShader = /* glsl */ `
     float st = aSeed.w * 0.4;
     float stA = uMA.x < 0.0 ? floor(fetchShape(uA.w).w) * 0.065 + aSeed.w * 0.06 : st;
     float stB = uMB.x < 0.0 ? floor(fetchShape(uB.w).w) * 0.065 + aSeed.w * 0.06 : st;
-    float gA = smoothstep(stA, stA + (uMA.x < 0.0 ? 0.42 : 0.5), uW.x);
-    float gB = smoothstep(stB, stB + (uMB.x < 0.0 ? 0.42 : 0.5), uW.y);
+    // the globe grows with time, not with the scroll: its weight only says it is here
+    float gA = smoothstep(stA, stA + (uMA.x < 0.0 ? 0.42 : 0.5), uMA.x < 0.0 ? min(uW.x, uG.x) : uW.x);
+    float gB = smoothstep(stB, stB + (uMB.x < 0.0 ? 0.42 : 0.5), uMB.x < 0.0 ? min(uW.y, uG.y) : uW.y);
     float g = gA + gB;
     if (g > 1.0) { gA /= g; gB /= g; g = 1.0; }
 
@@ -134,7 +137,8 @@ const vertexShader = /* glsl */ `
     float bright = g > 0.0 ? (bA * gA + bB * gB) / g : 0.0;
     float dens = g > 0.0 ? (uMA.z * gA + uMB.z * gB) / g : 1.0;
     float freeAlpha = 0.0; // free dust is unseen; it shows as it gathers
-    vAlpha = mix(freeAlpha, (0.3 + 0.7 * bright) * dens, g);
+    float fade = g > 0.0 ? (gA * uF.x + gB * uF.y) / g : 1.0;
+    vAlpha = mix(freeAlpha, (0.3 + 0.7 * bright) * dens, g) * fade;
     vColor = ramp(mix(0.72 + 0.2 * aSeed.y, bright, g));
 
     float freeSize = 0.8 + depth * 2.0;
@@ -207,6 +211,8 @@ export async function createDust(canvas) {
     uMA: { value: new Vector4() },
     uMB: { value: new Vector4() },
     uW: { value: { x: 0, y: 0 } },
+    uG: { value: { x: 1, y: 1 } },
+    uF: { value: { x: 1, y: 1 } },
     uTime: { value: 0 },
     uMove: { value: 1 },
     uScroll: { value: 0 },
@@ -306,12 +312,34 @@ export async function createDust(canvas) {
       s.rect = r;
       let target = 0;
       if (r.width > 0 && r.height > 0) {
+        // near the middle of the screen, up and down, and (in the film strip) side to side;
+        // the globe holds on to its dots for as long as it is on the screen at all
         const c = Math.abs((r.top + r.height / 2 - vh / 2) / vh);
-        target = 1 - smooth(0.3, 0.78, c);
-      }
+        const cx = Math.abs((r.left + r.width / 2 - vw / 2) / vw);
+        const side = 1 - smooth(0.32, 0.72, cx);
+        if (s.shape === shapes.globe) {
+          // the globe keeps every dot, in place, until it has left the screen: it dims at the
+          // very edge, and only once it is gone (and dark) do its dots go
+          target = c < 1 ? side : 0;
+          s.fade = 1 - smooth(0.72, 0.98, c);
+        } else target = (1 - smooth(0.3, 0.78, c)) * side;
+      } else if (s.shape === shapes.globe) s.fade = 0;
       const w = s.w + (target - s.w) * k;
       if (Math.abs(w - s.w) > 1e-4) changed = true;
       s.w = Math.abs(w - target) < 1e-4 ? target : w;
+      if (s.shape === shapes.globe && target === 0 && (s.fade ?? 1) < 0.02) s.w = 0; // gone, and dark: let go at once
+      // the globe's own clock: once it is here its main lines show and its branches grow in
+      // within seconds, then the outer ones keep slowly drawing back and growing again
+      if (s.shape === shapes.globe) {
+        if (reduced) s.grow = 1;
+        else {
+          if (s.w > 0.5) s.age = (s.age ?? 0) + dt; // once grown, it stays grown
+          const age = s.age ?? 0;
+          // the main lines show at once, the branches follow in about three seconds
+          s.grow = age < 3.3 ? 0.45 + age / 6 : 1 - 0.3 * (0.5 - 0.5 * Math.cos(((age - 3.3) / 12) * Math.PI * 2));
+          if (s.w > 0.001) changed = true;
+        }
+      } else s.grow = 1;
     }
     if (reduced && !changed) return;
 
@@ -327,8 +355,18 @@ export async function createDust(canvas) {
     }
     if (a) setStop(u.uA.value, u.uMA.value, a);
     if (b) setStop(u.uB.value, u.uMB.value, b);
-    u.uW.value.x = a ? a.w : 0;
-    u.uW.value.y = b ? b.w : 0;
+    // the globe comes first: the stop beside it only gets the dots the globe has let go of,
+    // so they never leave it for the next section while it is still there
+    let wa = a ? a.w : 0;
+    let wb = b ? b.w : 0;
+    if (a?.shape === shapes.globe) wb = Math.min(wb, Math.max(0, 1 - wa));
+    else if (b?.shape === shapes.globe) wa = Math.min(wa, Math.max(0, 1 - wb));
+    u.uW.value.x = wa;
+    u.uW.value.y = wb;
+    u.uG.value.x = a ? a.grow : 1;
+    u.uG.value.y = b ? b.grow : 1;
+    u.uF.value.x = a ? (a.fade ?? 1) : 1;
+    u.uF.value.y = b ? (b.fade ?? 1) : 1;
 
     if (!reduced) time += dt;
     u.uTime.value = time;

@@ -1,6 +1,7 @@
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { gsap, ScrollTrigger } from "./gsap";
+import { strip } from "./strip";
 
 /**
  * One Lenis instance for the page (window scroll), driven by the GSAP ticker so smooth
@@ -33,6 +34,13 @@ export const scrollVelocity = () => lenis?.velocity ?? 0;
 export function scrollToSection(id) {
   const el = document.getElementById(id);
   if (!el) return;
+  // a section in the film strip is reached at a scroll position the strip knows
+  const at = strip.anchor(id);
+  if (at !== null) {
+    if (lenis) lenis.scrollTo(at, { duration: 1.4, force: true });
+    else window.scrollTo(0, at);
+    return;
+  }
   if (lenis) lenis.scrollTo(id === "hero" ? 0 : el, { duration: 1.2 });
   else el.scrollIntoView(); // honours scroll-padding-top too
 }

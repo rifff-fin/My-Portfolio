@@ -1,6 +1,24 @@
 /* ---------------------------------------------------------
-   ABOUT — one statement in large type, and two facts on a hairline under it.
+   ABOUT ME — one page: how he works (one statement in large type, two facts under it), then
+   his studio (finprojukti.css). In the film strip (strip.css) the two sit either side of the
+   line that runs from the TV.
 --------------------------------------------------------- */
+.am {
+  position: relative;
+  display: grid;
+  gap: clamp(1.75rem, 5vh, 3.25rem);
+}
+
+.am .ab {
+  position: relative;
+  z-index: 1;
+  padding-top: 0;
+}
+
+.am .ab__head h2 {
+  font-size: clamp(2.6rem, 1.2rem + 3vw, 4.6rem);
+}
+
 .ab {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr);

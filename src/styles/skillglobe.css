@@ -139,15 +139,6 @@
   opacity: 0;
 }
 
-.globe__hint {
-  margin: 0.5rem 0 0;
-  font-family: var(--font-code);
-  font-size: 0.64rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(244, 223, 200, 0.45);
-}
-
 /* ---------- the skill, up close ---------- */
 .globe-card {
   position: absolute;

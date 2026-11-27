@@ -206,9 +206,6 @@ export default function SkillGlobe({ groups }) {
             ))}
           </div>
         </div>
-        <p className="globe__hint" aria-hidden="true">
-          {pick >= 0 ? "← → for the next skill · Esc to zoom out" : "Drag to spin · click a point to zoom in"}
-        </p>
       </div>
 
       <AnimatePresence mode="wait">

@@ -303,6 +303,21 @@ export function createFinLogoScene(canvas, { reduced = false } = {}) {
         });
       }
     },
+    /**
+     * The climb, as finprojukti.tech's process section does it, by any hand (here: the
+     * pointer): the node of light at `p` (0..1) along the path, the path behind it lit, every
+     * corner it has passed lit, the ball at the end.
+     */
+    setProgress(p) {
+      const arc = Math.max(0.02, Math.min(1, p));
+      Object.assign(target, {
+        head: arc,
+        glow: 1,
+        fill: 1,
+        corners: [0, 1, 2, 3].map((c) => (CORNER_ARCS[c] <= arc + 0.001 ? 1 : 0)),
+        ball: arc > 0.985 ? 2 : 0.4,
+      });
+    },
     setActive(on) {
       active = on;
       if (on) clock.getDelta();

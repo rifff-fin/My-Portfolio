@@ -1,0 +1,236 @@
+/* ---------------------------------------------------------
+   THE FILM STRIP (components/Strip.jsx) — the TV, About me, the Career journey and Skills
+   side by side, moving left as you scroll, one line running through them at --line-y (the
+   height of the time path's line, measured). Only while it runs (.is-on: wide screens,
+   motion on); otherwise the panels are ordinary sections, one under the other.
+--------------------------------------------------------- */
+.strip.is-on {
+  --line-y: 56svh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.strip.is-on .strip__track {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: max-content;
+  height: 100%;
+  will-change: transform;
+}
+
+.strip.is-on .strip__track > section {
+  flex: none;
+  width: 100vw;
+  height: 100svh;
+  padding: 84px 8vw 1.5rem; /* clear of the dock */
+  justify-content: flex-start;
+  overflow: clip;
+}
+
+/* a wide panel (the time path) is as long as what it holds */
+.strip.is-on .strip__track > section[data-wide] {
+  width: auto;
+  padding-left: 0;
+  padding-right: 0;
+  overflow: visible;
+}
+
+.strip.is-on .strip__track > section[data-wide] .chapter {
+  width: min(1200px, calc(100vw - 4rem));
+  margin-left: max(2rem, calc((100vw - 1200px) / 2));
+}
+
+/* ---------- the line: one drawing, the time path's own look, from behind the TV to the globe ---------- */
+.strip__svg {
+  display: none;
+}
+
+.strip.is-on .strip__svg {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  top: calc(var(--line-y) - 60px);
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.strip__beads circle {
+  fill: var(--amber);
+  transition: fill 0.4s ease, filter 0.4s ease;
+}
+
+.strip__beads circle.is-lit {
+  fill: var(--amber-hot);
+  filter: drop-shadow(0 0 4px var(--amber));
+}
+
+/* the time path keeps its branches, ticks and cards; the line itself is the strip's */
+.strip.is-on #timeline .tva__glow,
+.strip.is-on #timeline .tva__strand,
+.strip.is-on #timeline .tva__base,
+.strip.is-on #timeline .tva__lit,
+.strip.is-on #timeline .tva__flow,
+.strip.is-on #timeline .tva__now {
+  display: none;
+}
+
+/* ---------- the TV: its title top left, the set on the line, coming closer (--zoom) ---------- */
+.strip.is-on #showreel {
+  padding: 84px 0 1rem;
+}
+
+.strip.is-on #showreel .reel {
+  position: relative;
+  height: 100%;
+}
+
+.strip.is-on #showreel .reel__head {
+  position: relative;
+  z-index: 1;
+  width: min(1120px, calc(100% - 4rem));
+}
+
+.strip.is-on #showreel .reel__title {
+  font-size: clamp(2.4rem, 1.4rem + 3vw, 4.4rem);
+}
+
+/* a row of no height on the line: the set is centred on it, so the line leaves its side */
+.strip.is-on #showreel .reel__pin {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--line-y) - 84px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  height: 0;
+  overflow: visible;
+}
+
+.strip.is-on #showreel .tv {
+  --tv-w: min(900px, 70vw, calc((100svh - var(--line-y) - 4.5rem) * 2 * 1.4));
+  flex: none;
+  transform: scale(var(--zoom, 0.68));
+}
+
+/* the channel's name: along the bottom of the screen */
+.strip.is-on #showreel .reel__caption {
+  top: calc(100svh - var(--line-y) - 3.6rem);
+  bottom: auto;
+}
+
+/* ---------- About me: about him above the line on the left, the studio below it, further right ---------- */
+.strip.is-on #about {
+  position: relative;
+  width: 140vw;
+}
+
+.strip.is-on #about .am {
+  position: static;
+}
+
+.strip.is-on #about .am__top {
+  position: absolute;
+  left: 8vw;
+  width: min(84vw, 1200px);
+  bottom: calc(100svh - var(--line-y) + 2rem);
+  align-items: end;
+}
+
+.strip.is-on #about .am__bottom {
+  position: absolute;
+  left: 46vw;
+  width: 88vw;
+  top: calc(var(--line-y) + 2rem);
+}
+
+.strip.is-on #about .fp {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+}
+
+.strip.is-on #about .fp__logo {
+  width: min(calc(100svh - var(--line-y) - 5rem), 240px);
+}
+
+.strip.is-on #about .fp__text {
+  grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+  column-gap: 3.5rem;
+  align-items: start;
+}
+
+.strip.is-on #about .fp-build {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  padding-top: 0;
+}
+
+/* ---------- Skills: the globe, big, in the middle of the line; the list behind a button ---------- */
+.strip.is-on #skills {
+  --ball: min(calc((100svh - var(--line-y)) * 2 - 2.5rem), 720px, 58vw);
+  position: relative;
+}
+
+.strip.is-on #skills .skills-container {
+  position: static;
+  max-width: none;
+  padding: 0;
+}
+
+.strip.is-on #skills .skills-globe {
+  position: absolute;
+  left: calc(50% - var(--ball) / 2);
+  top: calc(var(--line-y) - var(--ball) / 2);
+  width: var(--ball);
+}
+
+.strip.is-on #skills .globe {
+  margin: 0;
+}
+
+.strip.is-on #skills .globe__ball {
+  width: var(--ball);
+}
+
+.strip.is-on #skills .skills-drop {
+  position: absolute;
+  z-index: 300; /* above the globe's names */
+  top: 132px;
+  right: 9vw; /* clear of the ruler on the right edge */
+  width: min(30rem, 34vw);
+}
+
+.strip.is-on #skills .skills-drop__panel {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  right: 0;
+  width: 100%;
+  max-height: calc(100svh - 132px - 6rem);
+}
+
+/* ---------- the time path: no pin of its own; the strip carries it ---------- */
+.strip.is-on #timeline .tva__pin {
+  min-height: 0;
+  height: 100%;
+  padding: 0.5rem 0 0;
+}
+
+.strip.is-on #timeline .tva__head {
+  width: min(1120px, calc(100vw - 4rem));
+  margin: 0 0 0 max(2rem, calc((100vw - 1120px) / 2));
+}
+
+.strip.is-on #timeline .tva__rail {
+  overflow: visible;
+  min-height: 0;
+}
+
+.strip.is-on #timeline .tva__hint {
+  position: absolute;
+  left: max(2rem, calc((100vw - 1120px) / 2));
+  bottom: 0;
+  text-align: left;
+}

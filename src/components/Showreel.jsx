@@ -4,7 +4,6 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, Volume2, VolumeX } from "lucid
 import Clip from "./Clip";
 import FinMark from "./FinMark";
 import { PROJECTS } from "../data/projects";
-import { gsap, ScrollTrigger } from "../lib/gsap";
 import { useReduced } from "../lib/motionPref";
 import tvc from "../assets/work/versa-tvc.mp4";
 import tvcPoster from "../assets/work/versa-tvc.webp";
@@ -26,7 +25,6 @@ const pad = (n) => String(n).padStart(2, "0");
 export default function Showreel() {
   const reduced = useReduced();
   const rootRef = useRef(null);
-  const pinRef = useRef(null);
   const noiseRef = useRef(null);
   const inView = useInView(rootRef, { margin: "0px 0px -20% 0px" });
   const [ch, setCh] = useState(0);
@@ -80,26 +78,6 @@ export default function Showreel() {
     return () => clearInterval(id);
   }, [reduced, inView, tune, ch, sound]);
 
-  // zoom into the set while the section is pinned
-  useEffect(() => {
-    if (reduced) return undefined;
-    const mm = gsap.matchMedia();
-    mm.add("(min-width: 900px)", () => {
-      const tv = pinRef.current.querySelector(".tv");
-      gsap.fromTo(
-        tv,
-        { scale: 0.66 },
-        {
-          scale: 1.22,
-          ease: "none",
-          scrollTrigger: { trigger: pinRef.current, start: "top top", end: () => `+=${window.innerHeight * 1.1}`, pin: true, scrub: true },
-        }
-      );
-      ScrollTrigger.refresh();
-    });
-    return () => mm.revert();
-  }, [reduced]);
-
   const p = CHANNELS[ch];
 
   return (
@@ -114,7 +92,7 @@ export default function Showreel() {
         </p>
       </div>
 
-      <div className="reel__pin" ref={pinRef}>
+      <div className="reel__pin">
         <div className="tv">
           <div className="tv__body">
             <div className="tv__bezel">

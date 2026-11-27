@@ -9,7 +9,6 @@ import Gate from "./components/Gate";
 import GameMode from "./components/GameMode";
 import RiffGuide from "./components/RiffGuide";
 import About from "./components/About";
-import FinProjukti from "./components/FinProjukti";
 import Timeline from "./components/Timeline";
 import Skills from "./components/Skills";
 import Projects from "./components/Projects";
@@ -19,6 +18,7 @@ import Finale from "./components/Finale";
 import Footer from "./components/Footer";
 import JourneyHUD from "./components/JourneyHUD";
 import Chapter from "./components/Chapter";
+import Strip from "./components/Strip";
 import { CHAPTERS, chapterNo } from "./data/chapters";
 import { useReduced } from "./lib/motionPref";
 import { destroySmoothScroll, initSmoothScroll, scrollToSection } from "./lib/smoothScroll";
@@ -27,14 +27,15 @@ import { useScrollMotion } from "./hooks/useScrollMotion";
 
 const COMPONENTS = {
   about: About,
-  "fin-projukti": FinProjukti,
   timeline: Timeline,
   skills: Skills,
   projects: Projects,
   achievements: Achievements,
   contact: Contact,
 };
-const SECTIONS = CHAPTERS.map(({ id, label }) => [id, label, COMPONENTS[id]]);
+const SECTIONS = CHAPTERS.map(({ id, label }, i) => ({ id, label, n: i + 1, Section: COMPONENTS[id] }));
+// the film strip after the TV: these chapters ride in it, side by side (components/Strip.jsx)
+const IN_STRIP = new Set(["about", "timeline", "skills"]);
 
 // the journey's stops, for the ruler: the start, every chapter, and the end
 const STOPS = [
@@ -97,12 +98,20 @@ export default function App() {
             <section id="hero">
               <Hero ready={onSite} onPlay={play} />
             </section>
-            <section id="showreel" aria-label="Showreel">
-              <Showreel />
-            </section>
-            {SECTIONS.map(([id, label, Section], i) => (
+            <Strip>
+              <section id="showreel" aria-label="Showreel">
+                <Showreel />
+              </section>
+              {SECTIONS.filter((s) => IN_STRIP.has(s.id)).map(({ id, label, n, Section }) => (
+                <section id={id} key={id} data-wide={id === "timeline" ? "1" : undefined}>
+                  <Chapter n={n} label={label} next={STOPS[n + 1]} />
+                  <Section />
+                </section>
+              ))}
+            </Strip>
+            {SECTIONS.filter((s) => !IN_STRIP.has(s.id)).map(({ id, label, n, Section }) => (
               <section id={id} key={id}>
-                <Chapter n={i + 1} label={label} next={STOPS[i + 2]} />
+                <Chapter n={n} label={label} next={STOPS[n + 1]} />
                 <Section />
               </section>
             ))}

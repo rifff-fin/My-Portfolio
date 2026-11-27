@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { ArrowUpRight, Mail } from "lucide-react";
 import { FaFacebook, FaInstagram, FaLinkedin } from "react-icons/fa";
 import FinMark from "./FinMark";
@@ -8,18 +8,14 @@ import { useReduced } from "../lib/motionPref";
 import "../styles/finprojukti.css";
 
 /*
- * Fin Projukti — Rifat's studio, on one screen: the 3D logo, its two lines, the links, and
- * what the studio builds as one line of words (point at one, or tap it, to read it). The
- * services follow finprojukti.tech; the numbers come from his CV.
+ * Fin Projukti — Rifat's studio, the second half of the About me page: the 3D logo, one line
+ * on what it is, the links, and what it builds as one line of words (point at one, or tap
+ * it, to read it). The pointer drives the logo's node of light from corner to corner, left
+ * to right, as scrolling does on finprojukti.tech. The services follow finprojukti.tech; the
+ * year comes from his CV.
  */
 const SITE = "https://finprojukti.tech";
 const EMAIL = "finprojukti.tech@gmail.com";
-
-// [value, label, corner of the logo's square]
-const STATS = [
-  ["2023", "running since", "s0"],
-  ["Dhaka", "a one-person studio", "s3"],
-];
 
 const SERVICES = [
   { title: "UI/UX Design", body: "Interfaces that turn visitors into customers." },
@@ -39,10 +35,11 @@ const SOCIALS = [
 
 /**
  * The Fin logo in 3D, the one on finprojukti.tech (fin/finLogoScene.js: amber glass, built
- * from the measured logo). It builds itself when it comes into view; `step` sends its node of
- * light up to that step's corner. Without WebGL the flat mark stands in.
+ * from the measured logo). It builds itself when it comes into view. Its ref takes
+ * climb(p): the node of light to p (0..1) along the path, or rest(). Without WebGL the flat
+ * mark stands in.
  */
-function Logo3D({ step }) {
+const Logo3D = forwardRef(function Logo3D(props, ref) {
   const boxRef = useRef(null);
   const canvasRef = useRef(null);
   const sceneRef = useRef(null);
@@ -68,7 +65,7 @@ function Logo3D({ step }) {
             .catch(() => {});
         }
       },
-      { rootMargin: "200px 0px" }
+      { rootMargin: "200px" }
     );
     io.observe(boxRef.current);
     return () => {
@@ -79,9 +76,10 @@ function Logo3D({ step }) {
     };
   }, [gl, reduced]);
 
-  useEffect(() => {
-    sceneRef.current?.setStep(step);
-  }, [step, ready]);
+  useImperativeHandle(ref, () => ({
+    climb: (p) => sceneRef.current?.setProgress(p),
+    rest: () => sceneRef.current?.setStep(-1),
+  }));
 
   return (
     <div className="fp-logo" ref={boxRef}>
@@ -93,98 +91,80 @@ function Logo3D({ step }) {
       )}
     </div>
   );
-}
+});
 
+/** The studio: the logo beside one line, the links, and what it builds. */
 export default function FinProjukti() {
   const [on, setOn] = useState(0); // the service being read
-  const [lit, setLit] = useState(false); // pointing at the services lights the logo
+  const logoRef = useRef(null);
+  // the pointer across the studio, left to right, climbs the node from the foot to the ball
+  const climb = (e) => {
+    if (e.pointerType !== "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    logoRef.current?.climb((e.clientX - r.left) / r.width);
+  };
 
   return (
-    <div className="fp-stage">
-      <span className="fp-stage__word" aria-hidden="true">
-        Fin Projukti
-      </span>
-
-      <div className="fp-stage__top">
-        <span className="fp-pill">
-          <FinMark className="fp-pill__mark" />
-          Founder · Fin Projukti
-        </span>
-        <span className="fp-stage__meta">Web · Apps · Automation · AI</span>
+    <div className="fp" id="fin-projukti" data-anchor onPointerMove={climb} onPointerLeave={() => logoRef.current?.rest()}>
+      <div className="fp__logo">
+        <Logo3D ref={logoRef} />
       </div>
 
-      <div className="fp-stage__mid">
-        <div className="fp-side fp-side--left">
-          <h2 className="fp-title" id="fp-title">
-            The end of manual limits<span className="fp-dot">.</span>
-          </h2>
-          <p className="fp-lede">
-            I founded and run <strong>Fin Projukti</strong>, a one-person web &amp; AI studio in Dhaka. I find the clients,
-            scope and price their ideas, then design, build, deploy and support them.
-          </p>
-        </div>
-
-        <div className="fp-stage__logo">
-          <Logo3D step={lit ? 3 : -1} />
-          <ul className="fp-stats">
-            {STATS.map(([v, l, corner]) => (
-              <li key={l} className={`fp-stat ${corner}`}>
-                <b>{v}</b>
-                <span>{l}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="fp-side fp-side--right">
-          <p className="fp-title fp-title--em">The beginning of AI growth.</p>
-          <div className="fp-ctas">
-            <Magnetic>
-              <a className="btn" href={SITE} target="_blank" rel="noopener noreferrer">
-                finprojukti.tech <ArrowUpRight size={16} />
-              </a>
-            </Magnetic>
-            <Magnetic>
-              <a className="btn ghost" href={`mailto:${EMAIL}`}>
-                <Mail size={16} /> Start a project
-              </a>
-            </Magnetic>
-          </div>
-          <div className="fp-socials">
+      <div className="fp__text">
+        <span className="fp-pill">
+          <FinMark className="fp-pill__mark" />
+          Fin Projukti
+        </span>
+        <p className="fp__line">
+          My one-person web &amp; AI studio in Dhaka, since 2023. I find the clients, scope their ideas, then design,
+          build and support them.
+        </p>
+        <div className="fp__links">
+          <Magnetic>
+            <a className="btn" href={SITE} target="_blank" rel="noopener noreferrer">
+              finprojukti.tech <ArrowUpRight size={16} />
+            </a>
+          </Magnetic>
+          <Magnetic>
+            <a className="btn ghost" href={`mailto:${EMAIL}`}>
+              <Mail size={16} /> Start a project
+            </a>
+          </Magnetic>
+          <span className="fp-socials">
             {SOCIALS.map(({ icon: Icon, label, href }) => (
               <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={`Fin Projukti on ${label}`}>
                 <Icon />
               </a>
             ))}
-          </div>
-        </div>
-      </div>
-
-      {/* ---------- what the studio builds: one line of words, one note ---------- */}
-      <div className="fp-build" onPointerEnter={() => setLit(true)} onPointerLeave={() => setLit(false)}>
-        <h3 className="fp-build__k">What the studio builds</h3>
-        <ul className="fp-build__list">
-          {SERVICES.map((sv, i) => (
-            <li key={sv.title}>
-              <button
-                type="button"
-                className={`fp-build__word ${on === i ? "is-on" : ""}`}
-                aria-pressed={on === i}
-                aria-describedby="fp-build-note"
-                onPointerEnter={() => setOn(i)}
-                onFocus={() => setOn(i)}
-                onClick={() => setOn(i)}
-              >
-                {sv.title}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <p className="fp-build__note" id="fp-build-note" aria-live="polite">
-          <span key={on}>
-            <b>0{on + 1}</b> {SERVICES[on].body}
           </span>
-        </p>
+        </div>
+
+        {/* what the studio builds: one line of words, one note */}
+        <div className="fp-build">
+          <h3 className="fp-build__k">What the studio builds</h3>
+          <ul className="fp-build__list">
+            {SERVICES.map((sv, i) => (
+              <li key={sv.title}>
+                <button
+                  type="button"
+                  className={`fp-build__word ${on === i ? "is-on" : ""}`}
+                  aria-pressed={on === i}
+                  aria-describedby="fp-build-note"
+                  onPointerEnter={() => setOn(i)}
+                  onFocus={() => setOn(i)}
+                  onClick={() => setOn(i)}
+                >
+                  {sv.title}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="fp-build__note" id="fp-build-note" aria-live="polite">
+            <span key={on}>
+              <b>0{on + 1}</b> {SERVICES[on].body}
+            </span>
+          </p>
+        </div>
       </div>
     </div>
   );

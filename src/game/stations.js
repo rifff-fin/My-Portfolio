@@ -28,7 +28,7 @@ export const STATIONS = [
     kind: "sign",
     at: [-7, -15],
     text: "I build and deploy MERN applications end to end, and apply AI/ML (CNNs, GNNs, Transformers, contrastive learning) with Python.",
-    facts: ["20+ websites delivered", "17 repositories on GitHub", "3x divisional science fair champion"],
+    facts: ["17 repositories on GitHub", "3x divisional science fair champion"],
     go: "about",
   },
   {

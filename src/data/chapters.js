@@ -3,8 +3,7 @@
  * them, and the journey ruler marks them.
  */
 export const CHAPTERS = [
-  { id: "about", label: "About" },
-  { id: "fin-projukti", label: "Fin Projukti" },
+  { id: "about", label: "About me" },
   { id: "timeline", label: "Journey" },
   { id: "skills", label: "Skills" },
   { id: "projects", label: "Projects" },
