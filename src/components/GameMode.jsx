@@ -23,7 +23,7 @@ import {
   Gem,
 } from "lucide-react";
 import { STATIONS } from "../game/stations";
-import { getPrefs, onPrefs, setMusic, setSfx, sfx, startMusic, stopMusic } from "../game/audio";
+import { getPrefs, onPrefs, setMusic, setSfx, setVolume, sfx, startMusic, stopMusic } from "../game/audio";
 import { GEM, GEMS } from "../game/gems";
 import { hush, MIGHTY, speak, SPEAKERS, talkFor } from "../game/story";
 import { lockScroll } from "../lib/smoothScroll";
@@ -134,6 +134,8 @@ export default function GameMode({ onExit }) {
   const [best, setBest] = useState(() => readNum(KEY.best));
   const [stopsU, setStopsU] = useState(null);
   const [touch] = useState(isTouch);
+  const playRef = useRef(null);
+  const [bifrostTip, setBifrostTip] = useState(false); // the first seconds of play: where the Bifrost is
   const [talk, setTalk] = useState(null); // { id, script, at }: a conversation
   const [typed, setTyped] = useState({ key: null, n: 0 }); // how much of its line is shown
   const [dests, setDests] = useState([]); // where the Bifrost can go
@@ -192,7 +194,7 @@ export default function GameMode({ onExit }) {
               if (e.phase === "arrive")
                 announce(
                   e.name,
-                  e.task ?? (e.to === "realm" ? "Another dimension" : "The Bifrost set you down"),
+                  e.task ?? (e.to === "realm" ? "Another realm" : "The Bifrost set you down"),
                   "realm",
                   e.to !== "main" && e.to !== "realm" ? GEM[e.to].color : null
                 );
@@ -396,6 +398,21 @@ export default function GameMode({ onExit }) {
     [endTalk]
   );
 
+  // the first run: for a few seconds, a word on the Bifrost (it stands just off to the left)
+  const tipShown = useRef(false);
+  useEffect(() => {
+    if (phase !== "play" || tipShown.current) return undefined;
+    tipShown.current = true;
+    setBifrostTip(true);
+    const id = setTimeout(() => setBifrostTip(false), 9000);
+    return () => clearTimeout(id);
+  }, [phase]);
+
+  // the title screen: Play takes the focus (Enter starts the run), without scrolling its panel
+  useEffect(() => {
+    if (phase === "title" && !touch) playRef.current?.focus({ preventScroll: true });
+  }, [phase, touch]);
+
   /* ---------- keys ---------- */
   useEffect(() => {
     const onKey = (e) => {
@@ -579,14 +596,46 @@ export default function GameMode({ onExit }) {
               aria-pressed={prefs.sfx}
               title="Sound effects"
             >
-              {prefs.sfx ? <Volume2 size={17} aria-hidden="true" /> : <VolumeX size={17} aria-hidden="true" />}
+              <Sparkles size={17} aria-hidden="true" />
             </button>
+            <label className="ghud-vol" title="Volume">
+              {prefs.volume > 0 ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+                value={prefs.volume}
+                onChange={(e) => setVolume(Number(e.target.value))}
+                aria-label="Volume"
+                style={{ "--v": prefs.volume }}
+              />
+            </label>
             <button type="button" className="ghud-btn is-pause" onClick={() => setPhase("pause")} title="Pause (P / Esc)">
               <Pause size={17} aria-hidden="true" />
             </button>
           </div>
         </div>
       )}
+
+      {/* where the Bifrost is, for the first seconds */}
+      <AnimatePresence>
+        {bifrostTip && phase === "play" && (
+          <motion.p
+            className="g-tip"
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.4 }}
+            role="status"
+          >
+            <Sparkles size={15} aria-hidden="true" />
+            <span>
+              <b>The Bifrost</b> is on your left, by the start: step on it to travel to another realm
+            </span>
+          </motion.p>
+        )}
+      </AnimatePresence>
 
       {/* score pops */}
       <div className="game-pops" aria-hidden="true">
@@ -712,7 +761,7 @@ export default function GameMode({ onExit }) {
               <li>
                 <Sparkles size={18} className="ic-realm" aria-hidden="true" />
                 <span>
-                  <b>Take the Bifrost</b> by the start to another dimension, then find the six gems for the Gauntlet.
+                  <b>Take the Bifrost</b> by the start to travel to another realm, then find the six gems for the Gauntlet.
                 </span>
               </li>
             </ul>
@@ -727,7 +776,7 @@ export default function GameMode({ onExit }) {
               </p>
             )}
             <div className="g-title__foot">
-              <button type="button" className="g-btn is-big" onClick={begin}>
+              <button type="button" className="g-btn is-big" onClick={begin} ref={playRef}>
                 <Play size={20} aria-hidden="true" /> Play
               </button>
               {best > 0 && <span className="g-best">Best · {best} pts</span>}
@@ -781,9 +830,23 @@ export default function GameMode({ onExit }) {
                     <Music size={15} aria-hidden="true" /> Music {prefs.music ? "on" : "off"}
                   </button>
                   <button type="button" className={`g-toggle ${prefs.sfx ? "is-on" : ""}`} onClick={() => setSfx(!prefs.sfx)} aria-pressed={prefs.sfx}>
-                    <Volume2 size={15} aria-hidden="true" /> Effects {prefs.sfx ? "on" : "off"}
+                    <Sparkles size={15} aria-hidden="true" /> Effects {prefs.sfx ? "on" : "off"}
                   </button>
                 </div>
+                <label className="g-volume">
+                  {prefs.volume > 0 ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}
+                  <span>Volume</span>
+                  <input
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.05"
+                    value={prefs.volume}
+                    onChange={(e) => setVolume(Number(e.target.value))}
+                    style={{ "--v": prefs.volume }}
+                  />
+                  <b>{Math.round(prefs.volume * 100)}%</b>
+                </label>
                 <button type="button" className="g-link" onClick={() => onExit(null)}>
                   View the website normally <X size={14} aria-hidden="true" />
                 </button>

@@ -132,19 +132,18 @@
 /* ---------- labels, chips and badges: square-ish, mono ---------- */
 .app .fin-eyebrow__pill,
 .app .fin-badge,
-.app .filter-chip,
-.app .filter-btn,
-.app .projects-more,
 .app .fin-card__tags span,
 .app .timeline-year-badge,
 .app .timeline-card-type {
   border-radius: 3px;
 }
 
+/* filters: small pills, like the buttons; the one in use is filled */
 .app .filter-chip,
 .app .filter-btn {
-  padding: 0.5rem 0.85rem;
+  padding: 0.5rem 0.95rem;
   border: 1px solid var(--hair);
+  border-radius: 999px;
   background: transparent;
   color: rgba(244, 223, 200, 0.7);
   font-family: var(--font-code);
@@ -164,9 +163,9 @@
 
 .app .filter-chip.is-active,
 .app .filter-btn.active {
-  border-color: var(--color-accent);
-  background: rgba(255, 122, 27, 0.1);
-  color: #ffd2a8;
+  border-color: var(--color-text-primary);
+  background: var(--color-text-primary);
+  color: #15110d;
   box-shadow: none;
 }
 
@@ -601,57 +600,3 @@
   display: none;
 }
 
-/* =========================================================
-   CERTIFICATE PREVIEW — floats beside the cursor over an achievement
-   ========================================================= */
-.cert-preview {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 60;
-  width: 300px;
-  pointer-events: none;
-  transform-origin: 20% 80%;
-}
-
-.cert-preview__img {
-  display: block;
-  width: 100%;
-  max-height: 230px;
-  object-fit: cover;
-  object-position: top center;
-  border: 6px solid #f4ede4;
-  border-radius: 4px;
-  background: #f4ede4;
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.2);
-}
-
-/* a second certificate fans out behind the first */
-.cert-preview__img--1 {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: -1;
-  transform: rotate(7deg) translate(26px, 10px);
-  filter: brightness(0.85);
-}
-
-.cert-preview__hint {
-  display: inline-block;
-  margin-top: 0.6rem;
-  padding: 0.25rem 0.5rem;
-  border: 1px solid rgba(255, 122, 27, 0.6);
-  border-radius: 3px;
-  background: rgba(10, 9, 8, 0.9);
-  color: #ffd2a8;
-  font-family: var(--font-code);
-  font-size: 0.6rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-@media (hover: none) {
-  .cert-preview {
-    display: none;
-  }
-}

@@ -6,7 +6,6 @@ import { gsap, ScrollTrigger, SplitText } from "../lib/gsap";
  * pattern, components/useReveals there):
  *   [data-reveal="lines"]  lines rise out of a mask when they scroll in (SplitText,
  *                          re-split on resize and font load)
- *   [data-chapter]         the labels slide in
  *   #hero                  the sentence rises away as you set off
  * Off while motion is reduced: everything is simply there. Reverts cleanly on toggle.
  */
@@ -31,11 +30,6 @@ export function useScrollMotion(active) {
         });
       });
 
-      document.querySelectorAll("[data-chapter]").forEach((el) => {
-        gsap
-          .timeline({ scrollTrigger: { trigger: el, start: "top 90%", once: true } })
-          .from(el.querySelectorAll(".chapter__label > *"), { autoAlpha: 0, x: -14, stagger: 0.08, duration: 0.7 });
-      });
 
       const hero = document.getElementById("hero");
       if (hero) {

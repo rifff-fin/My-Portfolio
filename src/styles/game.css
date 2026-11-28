@@ -327,6 +327,18 @@
   animation: gBreathe 1.8s ease-in-out infinite;
 }
 
+/* short or narrow screens: the panel scrolls, but Play stays in reach at its foot */
+@media (max-width: 760px), (max-height: 700px) {
+  .g-title__foot {
+    position: sticky;
+    z-index: 2;
+    bottom: calc(-1 * clamp(1.2rem, 2.5vw, 1.75rem));
+    margin: 0 calc(-1 * clamp(1.2rem, 2.5vw, 1.75rem));
+    padding: 0.9rem clamp(1.2rem, 2.5vw, 1.75rem);
+    background: linear-gradient(180deg, rgba(18, 14, 11, 0), rgba(18, 14, 11, 0.96) 35%);
+  }
+}
+
 @keyframes gBreathe {
   50% {
     filter: brightness(1.12);
@@ -353,7 +365,7 @@
   text-transform: uppercase;
 }
 
-/* ---------- the HUD (ghud: the page's own .hud is the journey ruler) ---------- */
+/* ---------- the HUD ---------- */
 .ghud {
   position: absolute;
   z-index: 10;
@@ -870,9 +882,11 @@
   bottom: 220px;
 }
 
-.game:not(.is-touch) .game-card {
-  /* leave room for the Snap button on the right */
-  max-width: min(460px, calc(100% - 15rem));
+/* leave room for the Snap button on the right, where there is room to leave */
+@media (min-width: 761px) {
+  .game:not(.is-touch) .game-card {
+    max-width: min(460px, calc(100% - 15rem));
+  }
 }
 
 /* ---------- the stop you stand at ---------- */
@@ -1625,5 +1639,127 @@ html[data-reduced] .ghud-hearts {
 @media (max-width: 760px) and (pointer: fine) {
   .game-card {
     bottom: 1rem;
+  }
+}
+
+/* ---------- the volume: a small slider in the HUD, a full one in the pause menu ---------- */
+.ghud-vol,
+.g-volume {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: rgba(255, 245, 235, 0.85);
+}
+
+.ghud-vol {
+  height: 38px;
+  padding: 0 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(14, 12, 11, 0.55);
+  backdrop-filter: blur(8px);
+}
+
+.ghud-vol input {
+  width: 78px;
+}
+
+.g-volume {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) 3ch;
+  width: 100%;
+  font-size: 0.85rem;
+}
+
+.g-volume b {
+  font-family: var(--font-code);
+  font-weight: 400;
+  font-size: 0.75rem;
+  text-align: right;
+  color: rgba(255, 245, 235, 0.6);
+}
+
+.ghud-vol input,
+.g-volume input {
+  height: 4px;
+  margin: 0;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #ff7a1b calc(var(--v, 0.8) * 100%), rgba(255, 255, 255, 0.18) 0);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.ghud-vol input::-webkit-slider-thumb,
+.g-volume input::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff5eb;
+  box-shadow: 0 0 0 3px rgba(255, 122, 27, 0.35);
+  -webkit-appearance: none;
+}
+
+.ghud-vol input::-moz-range-thumb,
+.g-volume input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff5eb;
+}
+
+.ghud-vol input:focus-visible,
+.g-volume input:focus-visible {
+  outline: 2px solid #ff7a1b;
+  outline-offset: 4px;
+}
+
+/* phones: the HUD keeps its buttons; the volume is in the pause menu */
+@media (max-width: 640px) {
+  .ghud-vol {
+    display: none;
+  }
+}
+
+/* ---------- the Bifrost tip, for the first seconds of play ---------- */
+.g-tip {
+  position: absolute;
+  z-index: 14;
+  top: clamp(7.5rem, 16vh, 9rem);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  margin: 0;
+  padding: 0.6rem 1rem;
+  border: 1px solid rgba(190, 150, 255, 0.45);
+  border-radius: 999px;
+  background: rgba(20, 14, 30, 0.82);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 30px rgba(160, 110, 255, 0.3);
+  font-size: 0.88rem;
+  color: #f3eaff;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.g-tip svg {
+  flex: none;
+  color: #c9a7ff;
+}
+
+.g-tip b {
+  color: #fff;
+}
+
+@media (max-width: 640px) {
+  .g-tip {
+    top: 12.5rem;
+    border-radius: 16px;
+    font-size: 0.8rem;
   }
 }

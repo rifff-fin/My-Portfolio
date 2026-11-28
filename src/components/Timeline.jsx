@@ -65,8 +65,9 @@ const events = [
  * through the middle of the window, as wide as the window and more. Each milestone branches off
  * it to its card, above and below in turn; the founding of Fin Projukti is marked as a nexus
  * event. On desktop with motion on it rides in the film strip (Strip.jsx): scrolling travels the
- * line, the part you have passed glows, a bright "now" leads the way. Phones and reduced
- * motion: swipe.
+ * line, the part you have passed glows, a bright "now" leads the way. On phones the path runs
+ * down the page instead: the milestones one under the other beside the line, which fills as
+ * you scroll and lights each one as you reach it.
  */
 const STEP = 300; // px between milestones on the line
 const LEAD = 260; // px of line before the first milestone and after the last
@@ -78,6 +79,7 @@ export default function Timeline() {
   const trackRef = useRef(null);
   const litRef = useRef(null);
   const headRef = useRef(null);
+  const downRef = useRef(null);
   const width = LEAD * 2 + STEP * (events.length - 1);
   const xAt = (i) => LEAD + i * STEP;
   // the line itself: a gentle wave, the way the timeline drifts on the screens
@@ -165,6 +167,38 @@ export default function Timeline() {
     });
     return () => mm.revert();
   }, [reduced, width, branches, inStrip]);
+
+  // phones: the line down the page fills to just under the middle of the screen
+  useEffect(() => {
+    const ol = downRef.current;
+    if (!ol) return undefined;
+    const mq = window.matchMedia("(max-width: 899px)");
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = ol.getBoundingClientRect();
+      const mid = window.innerHeight * 0.62;
+      ol.style.setProperty("--lit", Math.min(1, Math.max(0, (mid - r.top) / r.height)).toFixed(3));
+      ol.querySelectorAll(".tva-down__ev").forEach((li) => li.classList.toggle("is-lit", li.getBoundingClientRect().top + 10 < mid));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    const attach = () => {
+      window.removeEventListener("scroll", onScroll);
+      if (mq.matches) {
+        window.addEventListener("scroll", onScroll, { passive: true });
+        update();
+      }
+    };
+    attach();
+    mq.addEventListener("change", attach);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      mq.removeEventListener("change", attach);
+    };
+  }, []);
 
   return (
     <div className="timeline-wrap-new tva">
@@ -258,6 +292,26 @@ export default function Timeline() {
             </ol>
           </div>
         </div>
+        {/* phones: the same path, down the page */}
+        <ol className="tva-down" ref={downRef}>
+          {events.map((e) => (
+            <li key={e.title} className={`tva-down__ev ${e.type === "Founder" ? "is-nexus" : ""}`}>
+              <span className="tva-down__node" aria-hidden="true" />
+              <span className="tva-ev__type">
+                <b>{e.year}</b> {e.type === "Founder" ? "Nexus · " : ""}
+                {e.type}
+              </span>
+              <h3>{e.title}</h3>
+              <p>{e.desc}</p>
+              {e.link && (
+                <a href={e.link.href} target="_blank" rel="noopener noreferrer">
+                  {e.link.label} <ArrowUpRight size={13} />
+                </a>
+              )}
+            </li>
+          ))}
+        </ol>
+
         <p className="tva__hint" aria-hidden="true">
           <span className="tva__hint--scroll">Keep scrolling to travel the line</span>
           <span className="tva__hint--swipe">Swipe along the line</span> →

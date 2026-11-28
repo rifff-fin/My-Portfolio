@@ -180,8 +180,9 @@ export function createBifrost({ scene }) {
       burn.visible = true;
       burnLeft = 5;
     },
-    /** a pad: a dark disc with a gold rim and the runes, pillars round it with rainbow caps */
-    pad(x, z, { mats, block, parent = scene }) {
+    /** a pad: a dark disc with a gold rim and the runes, pillars round it with rainbow caps;
+     *  `beacon`: a soft column of rainbow light over it, to be seen from afar */
+    pad(x, z, { mats, block, parent = scene, beacon = false }) {
       const g = new Group();
       g.position.set(x, 0, z);
       const disc = new Mesh(new CylinderGeometry(2.6, 2.8, 0.24, 40), mats.dark);
@@ -205,8 +206,15 @@ export function createBifrost({ scene }) {
         g.add(post, cap);
         block(x + px, z + pz, 0.2);
       }
+      let glow = null;
+      if (beacon) {
+        glow = new Mesh(new CylinderGeometry(1.9, 2.3, 34, 32, 1, true), additive(streaks, { opacity: 0.2 }));
+        glow.position.y = 17;
+        g.add(glow);
+        disposables.push(glow.geometry, glow.material);
+      }
       parent.add(g);
-      pads.push({ g, face });
+      pads.push({ g, face, glow });
       return g;
     },
     /** take a pad down again (with the place it stood in) */
@@ -242,6 +250,8 @@ export function createBifrost({ scene }) {
       for (const p of pads) {
         p.face.material.opacity = 0.45 + Math.sin(t * 2) * 0.12;
         p.face.rotation.z = t * 0.25;
+        // the beacon breathes, and gives way while the beam itself is down
+        if (p.glow) p.glow.material.opacity = (0.16 + Math.sin(t * 1.6) * 0.06) * (1 - level);
       }
     },
     /** what the snap must leave alone: the bridge is not of this world */

@@ -1,0 +1,193 @@
+/* ---------------------------------------------------------
+   FOOTER — three short columns, the name across the whole width in the landing's wide
+   capitals (fading into the dark), and a last line.
+--------------------------------------------------------- */
+.app .site-footer.ft {
+  display: grid;
+  gap: clamp(2.5rem, 7vh, 4.5rem);
+  padding: clamp(3rem, 9vh, 5.5rem) clamp(1rem, 4vw, 3.5rem) 1.5rem;
+  border-top: 1px solid rgba(244, 223, 200, 0.08);
+  background: #0f0d0b;
+  color: rgba(244, 223, 200, 0.7);
+  font-size: 0.95rem;
+}
+
+/* ---------- the columns ---------- */
+.ft__cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem clamp(1.5rem, 4vw, 4rem);
+}
+
+.ft__col h2 {
+  margin: 0 0 1.1rem;
+  font-family: var(--font-code);
+  font-size: 0.66rem;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.ft__col ul {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ft__col a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: rgba(244, 223, 200, 0.78);
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.ft__col a:hover {
+  color: var(--color-text-primary);
+}
+
+.ft__col a .mi {
+  color: var(--color-accent);
+}
+
+.ft__free {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 1.4rem 0 0;
+  font-size: 0.85rem;
+  color: rgba(244, 223, 200, 0.55);
+}
+
+.ft__free i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5ddb7a;
+  animation: live 2.2s ease-out infinite;
+}
+
+/* ---------- the name, edge to edge ---------- */
+.ft__mark {
+  overflow: hidden;
+  user-select: none;
+}
+
+.ft__name {
+  display: inline-block;
+  margin: 0 0 -0.12em;
+  font-family: var(--font-heading);
+  font-stretch: 125%;
+  font-weight: 500;
+  font-size: 7vw; /* fitted to the width (useFitWidth) */
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: transparent;
+  background: linear-gradient(180deg, rgba(244, 223, 200, 0.9) 10%, rgba(244, 223, 200, 0.06) 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.ft__name .sq {
+  width: 0.12em;
+  height: 0.12em;
+  margin-left: 0.06em;
+}
+
+/* ---------- the last line ---------- */
+.ft__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(244, 223, 200, 0.08);
+  font-family: var(--font-code);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(244, 223, 200, 0.5);
+}
+
+.ft__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.ft__brand .fin-mark {
+  height: 16px;
+  width: auto;
+}
+
+.ft__time b {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+.ft__up {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: rgba(244, 223, 200, 0.75);
+  cursor: pointer;
+}
+
+.ft__up:hover {
+  color: var(--color-text-primary);
+}
+
+.ft__up .mi {
+  color: var(--color-accent);
+}
+
+.egg-btn {
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  font-size: 1.2rem;
+  line-height: 1;
+  color: rgba(244, 223, 200, 0.4);
+  cursor: pointer;
+}
+
+.ft__egg {
+  margin: 0;
+  text-align: right;
+  font-size: 0.85rem;
+}
+
+html[data-reduced] .ft__free i {
+  animation: none;
+}
+
+/* phones: the name on two lines, as on the landing */
+@media (max-width: 899px) {
+  .ft__nl {
+    display: block;
+  }
+}
+
+@media (max-width: 760px) {
+  .ft__cols {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .ft__cols .ft__col:last-child {
+    grid-column: 1 / -1;
+  }
+}

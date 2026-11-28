@@ -57,7 +57,7 @@ import { sfx } from "./audio";
  * Collect the time shards (quick ones in a row build a combo, up to ×5), find the hourglasses,
  * ride the boost pads, dodge what is in the way (three hearts; a hit knocks you back), and
  * every stop is a checkpoint with a card. Reaching "Fin." ends the run with bonuses and stars.
- * By the start, the Bifrost goes to another dimension, where the Keeper and the Gauntlet wait;
+ * By the start, the Bifrost travels to another realm, where the Keeper and the Gauntlet wait;
  * from there it goes on to the worlds of the six gems (places.js). Set all six, and you can snap.
  * The UI drives the modes: intro (title screen), play, pause, show (the results), talk (a
  * conversation, or choosing where the Bifrost goes) and cine (a moment the camera holds on).
@@ -378,8 +378,8 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
   const props = buildProps({ scene, mats, pathPoints, stations: STATIONS, block, small, clear: [{ at: [PAD.x, PAD.z] }] });
   const challenge = buildChallenge({ scene, mats, curve, stations: STATIONS, block, glow, small });
   const bifrost = createBifrost({ scene });
-  bifrost.pad(PAD.x, PAD.z, { mats, block });
-  const padSign = textPlane(labelTexture("BIFROST", "To another dimension", 768, 220), 2.8, 0.8);
+  bifrost.pad(PAD.x, PAD.z, { mats, block, beacon: true });
+  const padSign = textPlane(labelTexture("BIFROST", "Travel to another realm", 768, 220), 2.8, 0.8);
   padSign.position.set(PAD.x + 3.3, 1.7, PAD.z + 1.8);
   padSign.rotation.y = 0.45;
   scene.add(padSign);
@@ -438,6 +438,7 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
   const KEYMAP = { KeyW: "f", ArrowUp: "f", KeyS: "b", ArrowDown: "b", KeyA: "l", ArrowLeft: "l", KeyD: "r", ArrowRight: "r", ShiftLeft: "run", ShiftRight: "run" };
   const onDown = (e) => {
     if (mode !== "play") return;
+    if (e.target instanceof HTMLInputElement) return; // the volume slider has the arrows
     if (KEYMAP[e.code]) {
       keys.add(KEYMAP[e.code]);
       e.preventDefault();
@@ -620,7 +621,7 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
 
   const say = (e) => onEvent?.(e);
 
-  /* ---------- the other dimension, the gem worlds, the Bifrost, the Gauntlet, the snap ---------- */
+  /* ---------- the other realm, the gem worlds, the Bifrost, the Gauntlet, the snap ---------- */
   let where = "main"; // "main" (the path) | "realm" | the id of the gem whose world we are in
   let place = null; // that world, built while we are there
   let warp = null; // { t, to, where, jumped, landed }
@@ -654,12 +655,22 @@ export async function createWorld(canvas, { onNear, onProgress, onStats, onEvent
   // the middle of where we are, for the camera (the path and the realm are centred on x = 0)
   const midX = () => (place ? ANCHOR.x : 0);
   // leave where we are, and be somewhere else (a gem world is built on the way in)
+  let awayHidden = []; // the path's things, put out of sight while Riff is in another world
   const arriveIn = (to) => {
     if (to === where) return;
     if (place) {
       snaps.away.reset();
       place.dispose();
       place = null;
+    }
+    // off the path, nothing of the path is drawn (it lies far behind, but the camera still saw part
+    // of it): fewer things to draw each frame in the realm and the gem worlds; back, all returns
+    if (where === "main" && to !== "main") {
+      awayHidden = mainTargets().filter((o) => o.visible);
+      awayHidden.forEach((o) => (o.visible = false));
+    } else if (to === "main") {
+      awayHidden.forEach((o) => (o.visible = true));
+      awayHidden = [];
     }
     where = to;
     if (to === "main") {

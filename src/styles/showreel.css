@@ -29,10 +29,12 @@ main section#showreel {
 .reel__title {
   margin: 0;
   font-family: var(--font-heading);
+  font-stretch: 125%;
   font-weight: 500;
-  font-size: clamp(2.7rem, 1.5rem + 4.6vw, 6rem);
-  line-height: 0.98;
-  letter-spacing: -0.055em;
+  font-size: clamp(1.5rem, 0.85rem + 3.5vw, 4.3rem);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
 }
 
 .reel__lede {
@@ -42,14 +44,9 @@ main section#showreel {
   font-size: var(--fs-md);
 }
 
-@media (min-width: 900px) {
-  .reel__head {
-    grid-template-columns: 1fr auto;
-    align-items: end;
-  }
-  .reel__eyebrow {
-    grid-column: 1 / -1;
-  }
+/* the line under the title, as in the other panels */
+.reel__lede {
+  margin-top: 0.35rem;
 }
 
 .reel__pin {
@@ -62,7 +59,7 @@ main section#showreel {
 
 /* ---------- the set ---------- */
 .tv {
-  --tv-w: min(1000px, 88vw, calc((100svh - 6rem) * 1.5));
+  --tv-w: min(1000px, 88vw, calc((100svh - 6rem) * 2.05));
   position: relative;
   width: var(--tv-w);
   will-change: transform;
@@ -71,10 +68,11 @@ main section#showreel {
 .tv__body {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 21%;
+  /* a widescreen set: the screen is about as wide as the recordings, so none of them is cut */
+  grid-template-columns: minmax(0, 1fr) 15%;
   gap: 3.2%;
   padding: 3.2% 3% 3.2% 3.2%;
-  aspect-ratio: 1.5;
+  aspect-ratio: 2.05;
   border-radius: calc(var(--tv-w) * 0.05);
   background:
     linear-gradient(160deg, rgba(255, 255, 255, 0.55), transparent 42%),
@@ -110,10 +108,80 @@ main section#showreel {
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: top center;
+  object-fit: contain;
+  object-position: center;
   filter: saturate(1.15) contrast(1.05);
-  transform: scale(1.04);
+}
+
+/* ---------- switching on: dark, a line of light opens into the picture ---------- */
+.tv__power {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: #050505;
+}
+
+.tv__power::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 2px;
+  background: #fff8ec;
+  box-shadow: 0 0 18px 5px rgba(255, 236, 210, 0.7);
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+.tv.is-on .tv__power {
+  animation: tvPower 1.25s ease-in forwards;
+}
+
+.tv.is-on .tv__power::after {
+  animation: tvLine 1.25s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+@keyframes tvPower {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes tvLine {
+  0% {
+    opacity: 1;
+    transform: scaleX(0);
+  }
+  30% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  60% {
+    opacity: 0.9;
+    transform: scaleX(1) scaleY(90);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1) scaleY(220);
+  }
+}
+
+/* off: the LED is dark too */
+.tv:not(.is-on) .tv__led {
+  color: #3a2414;
+  text-shadow: none;
+}
+
+html[data-reduced] .tv__power {
+  display: none;
 }
 
 .tv__static {
@@ -349,11 +417,21 @@ main section#showreel {
 
 @media (max-width: 899px) {
   .reel__pin {
+    grid-template-columns: minmax(0, 1fr);
     min-height: 0;
-    padding: 1rem 0 5rem;
+    padding: 1rem 0 2rem;
+    gap: 1.25rem;
   }
   .tv {
     --tv-w: 92vw;
+  }
+  /* the caption under the set, as wide as the screen allows */
+  .reel__caption {
+    position: static;
+    width: auto;
+    max-width: calc(100vw - 2rem);
+    transform: none;
+    border-radius: 18px;
   }
 }
 

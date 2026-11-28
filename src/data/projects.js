@@ -22,7 +22,7 @@ import creativeTalentImg from "../assets/creative talent hunt 1st 2017.jpg";
  * work and demo stores, worded as on that site).
  *  - image:  a screenshot of the live site or a real photo
  *  - video:  a muted screen recording of the live site (with its first frame as `image`);
- *            these play on the curved wall in components/Projects.jsx
+ *            these pan by in the work reel (components/WorkReel.jsx)
  *  - status: "building" (in progress) | "live" | undefined
  *  - groups: which filters list the project
  */

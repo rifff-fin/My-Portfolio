@@ -1,17 +1,22 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { RotateCcw } from "lucide-react";
+import MotionIcon from "./MotionIcon";
 import { gsap } from "../lib/gsap";
 import { useReduced } from "../lib/motionPref";
+import { scrollToSection } from "../utils/scrollHelper";
 
 // the motto that used to sit under the hero photo, now the journey's last words
 const LINES = ["not because it’s over,", "but because every ending", "begins a new chapter."];
 
 /**
  * The end of the journey. The dust gathers one last time into "Fin." ([data-dust="word"]),
- * and the motto lights up word by word as you scroll through it.
+ * the motto lights up word by word as you scroll through it, and, since every ending begins a
+ * new chapter, a way back to the start.
  */
 export default function Finale() {
   const ref = useRef(null);
   const reduced = useReduced();
+  const [again, setAgain] = useState(false);
 
   useEffect(() => {
     if (reduced) return undefined;
@@ -32,6 +37,9 @@ export default function Finale() {
 
   return (
     <div className="finale" ref={ref}>
+      <p className="finale__label">
+        The end, for now
+      </p>
       <div className="finale__stage dust-only" data-dust="word" aria-hidden="true" />
       <p className="finale__fin dust-fallback" aria-hidden="true">
         Fin.
@@ -50,6 +58,15 @@ export default function Finale() {
           ))}
         </span>
       </p>
+      <button
+        type="button"
+        className="btn ghost finale__again"
+        onClick={() => scrollToSection("hero")}
+        onPointerEnter={() => setAgain(true)}
+        onPointerLeave={() => setAgain(false)}
+      >
+        <MotionIcon icon={RotateCcw} kind="spin" play={again} size={16} /> Begin again
+      </button>
     </div>
   );
 }

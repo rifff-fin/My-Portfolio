@@ -36,10 +36,6 @@
   overflow: visible;
 }
 
-.strip.is-on .strip__track > section[data-wide] .chapter {
-  width: min(1200px, calc(100vw - 4rem));
-  margin-left: max(2rem, calc((100vw - 1200px) / 2));
-}
 
 /* ---------- the line: one drawing, the time path's own look, from behind the TV to the globe ---------- */
 .strip__svg {
@@ -76,7 +72,7 @@
   display: none;
 }
 
-/* ---------- the TV: its title top left, the set on the line, coming closer (--zoom) ---------- */
+/* ---------- the TV: its title top left, the set on the line ---------- */
 .strip.is-on #showreel {
   padding: 84px 0 1rem;
 }
@@ -93,15 +89,26 @@
 }
 
 .strip.is-on #showreel .reel__title {
-  font-size: clamp(2.4rem, 1.4rem + 3vw, 4.4rem);
+  font-size: clamp(2rem, 1.1rem + 2.6vw, 3.6rem);
+}
+
+/* the line under the title, on one line, clear of the set */
+.strip.is-on #showreel .reel__lede {
+  max-width: none;
+  margin-top: 0.2rem;
+  font-size: 0.95rem;
 }
 
 /* a row of no height on the line: the set is centred on it, so the line leaves its side */
+.strip.is-on #showreel {
+  --tv-y: var(--line-y);
+}
+
 .strip.is-on #showreel .reel__pin {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(var(--line-y) - 84px);
+  top: calc(var(--tv-y) - 84px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -111,21 +118,24 @@
 }
 
 .strip.is-on #showreel .tv {
-  --tv-w: min(900px, 70vw, calc((100svh - var(--line-y) - 4.5rem) * 2 * 1.4));
+  z-index: 2; /* over the line, which leaves from its side */
+  /* as wide as fits: under the title above, over the caption below (the set is ~0.52 as tall as wide) */
+  --tv-w: min(940px, 72vw, calc((100svh - var(--tv-y) - 5rem) * 3.8), calc((var(--tv-y) - 232px) * 3.8));
   flex: none;
-  transform: scale(var(--zoom, 0.68));
 }
 
 /* the channel's name: along the bottom of the screen */
 .strip.is-on #showreel .reel__caption {
-  top: calc(100svh - var(--line-y) - 3.6rem);
+  top: calc(100svh - var(--tv-y) - 3.6rem);
   bottom: auto;
 }
 
-/* ---------- About me: about him above the line on the left, the studio below it, further right ---------- */
+/* ---------- About me: the title top left (like the TV's and the time path's), about him above
+   the line, the studio below it; one screen wide ---------- */
 .strip.is-on #about {
+  --x: max(2rem, calc((100vw - 1120px) / 2));
   position: relative;
-  width: 140vw;
+  padding: 0;
 }
 
 .strip.is-on #about .am {
@@ -134,31 +144,61 @@
 
 .strip.is-on #about .am__top {
   position: absolute;
-  left: 8vw;
-  width: min(84vw, 1200px);
-  bottom: calc(100svh - var(--line-y) + 2rem);
+  top: 84px;
+  left: var(--x);
+  right: var(--x);
+  height: calc(var(--line-y) - 84px - 1.75rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0;
+}
+
+.strip.is-on #about .ab__body {
+  align-self: end;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
   align-items: end;
+  gap: clamp(1.5rem, 4vw, 4rem);
+}
+
+.strip.is-on #about .ab__statement {
+  font-size: clamp(1.35rem, 0.8rem + 1.5vw, 2.3rem);
+}
+
+.strip.is-on #about .ab__facts {
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  border-top: 0;
+}
+
+.strip.is-on #about .ab__fact,
+.strip.is-on #about .ab__fact + .ab__fact {
+  padding: 0.6rem 0;
+  border-left: 0;
+  border-top: 1px solid var(--hairline);
 }
 
 .strip.is-on #about .am__bottom {
   position: absolute;
-  left: 46vw;
-  width: 88vw;
-  top: calc(var(--line-y) + 2rem);
+  left: var(--x);
+  right: var(--x);
+  top: calc(var(--line-y) + 1.75rem);
 }
 
 .strip.is-on #about .fp {
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
+  gap: clamp(1.25rem, 3vw, 3rem);
 }
 
 .strip.is-on #about .fp__logo {
-  width: min(calc(100svh - var(--line-y) - 5rem), 240px);
+  width: min(calc(100svh - var(--line-y) - 6rem), 200px);
 }
 
 .strip.is-on #about .fp__text {
-  grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
-  column-gap: 3.5rem;
+  grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+  column-gap: clamp(1.5rem, 3vw, 3rem);
   align-items: start;
 }
 
@@ -170,7 +210,8 @@
 
 /* ---------- Skills: the globe, big, in the middle of the line; the list behind a button ---------- */
 .strip.is-on #skills {
-  --ball: min(calc((100svh - var(--line-y)) * 2 - 2.5rem), 720px, 58vw);
+  --mid: var(--line-y);
+  --ball: min(calc((100svh - var(--mid)) * 2 - 2.5rem), calc((var(--mid) - 90px) * 2), 720px, 58vw);
   position: relative;
 }
 
@@ -183,7 +224,7 @@
 .strip.is-on #skills .skills-globe {
   position: absolute;
   left: calc(50% - var(--ball) / 2);
-  top: calc(var(--line-y) - var(--ball) / 2);
+  top: calc(var(--mid) - var(--ball) / 2);
   width: var(--ball);
 }
 
@@ -212,20 +253,55 @@
 }
 
 /* ---------- the time path: no pin of its own; the strip carries it ---------- */
+.strip.is-on #timeline .tva {
+  height: 100%;
+}
+
 .strip.is-on #timeline .tva__pin {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   min-height: 0;
   height: 100%;
-  padding: 0.5rem 0 0;
+  padding: 0 0 84px; /* as much below as the dock takes above: the track's middle is the screen's */
 }
 
 .strip.is-on #timeline .tva__head {
+  position: absolute;
+  z-index: 1;
+  top: 0.5rem;
+  left: max(2rem, calc((100vw - 1120px) / 2));
   width: min(1120px, calc(100vw - 4rem));
-  margin: 0 0 0 max(2rem, calc((100vw - 1120px) / 2));
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.4rem 2rem;
+}
+
+/* one line, like the other panels' titles (the readout wraps under it instead) */
+.strip.is-on #timeline .tva__head .split-text {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* no padding under the time path: its track centres on the screen's middle exactly */
+.strip.is-on .strip__track > section#timeline {
+  padding-bottom: 0;
 }
 
 .strip.is-on #timeline .tva__rail {
   overflow: visible;
   min-height: 0;
+}
+
+.strip.is-on #timeline {
+  --track-h: clamp(400px, calc(100svh - 170px), 560px);
+}
+
+.strip.is-on #timeline .tva__track {
+  height: var(--track-h);
 }
 
 .strip.is-on #timeline .tva__hint {

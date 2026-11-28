@@ -93,56 +93,6 @@ a:hover {
   color: var(--sand-mid);
 }
 
-/* Footer */
-.site-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 1.25rem clamp(1rem, 4vw, 2rem);
-  color: var(--text-muted);
-  font-size: 0.9rem;
-  background: rgba(8, 8, 8, 0.7);
-  border-top: 1px solid rgba(244, 223, 200, 0.08);
-}
-.site-footer__brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.site-footer__brand .fin-mark {
-  height: 16px;
-  width: auto;
-}
-.site-footer .footer-right {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-}
-.site-footer a {
-  color: var(--text-main);
-  text-decoration: none;
-  font-weight: 600;
-}
-.site-footer a:hover {
-  color: var(--color-accent-alt);
-}
-.egg-btn {
-  border: 0;
-  background: none;
-  color: var(--text-muted);
-  font-size: 1.2rem;
-  line-height: 1;
-  cursor: pointer;
-  padding: 0 0.25rem;
-}
-.easter {
-  width: 100%;
-  text-align: right;
-  font-size: 0.85rem;
-}
-
 /* Split headings (useScrollMotion): each masked line paints the heading's gradient itself,
    since a parent's background-clip: text does not reach transformed children */
 [data-reveal="lines"] * {
@@ -151,78 +101,6 @@ a:hover {
   background-clip: text;
 }
 
-/* Chapter heads (components/Chapter.jsx) */
-.chapter {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto 0.5rem;
-  padding: 0 var(--space-sm);
-}
-.chapter__label {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.6rem;
-  font-family: var(--font-code);
-  font-size: 0.72rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-.chapter__n {
-  color: var(--color-accent);
-}
-/* the next stop, at the far end of the line */
-.chapter__next {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.55rem;
-  margin-left: auto;
-  padding: 0.3rem 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  color: rgba(244, 223, 200, 0.42);
-  transition: color 0.25s ease;
-}
-.chapter__next-n {
-  color: rgba(255, 122, 27, 0.6);
-}
-.chapter__next-name {
-  color: rgba(244, 223, 200, 0.7);
-}
-.chapter__next-arrow {
-  display: inline-block;
-  color: var(--color-accent);
-  animation: nextStop 2.4s var(--ease-out) infinite;
-}
-@keyframes nextStop {
-  0%,
-  100% {
-    transform: translateY(-1px);
-  }
-  50% {
-    transform: translateY(3px);
-  }
-}
-.chapter__next:hover,
-.chapter__next:hover .chapter__next-name {
-  color: var(--color-text-primary);
-}
-.chapter__next:hover .chapter__next-n {
-  color: var(--color-accent);
-}
-html[data-reduced] .chapter__next-arrow {
-  animation: none;
-}
-@media (max-width: 560px) {
-  .chapter__next-k {
-    display: none;
-  }
-}
 
 /* Utility */
 .muted {
@@ -242,4 +120,12 @@ html::-webkit-scrollbar-thumb {
 }
 html::-webkit-scrollbar-thumb:hover {
   background: var(--color-accent);
+}
+
+/* while the game's code arrives: the dark it opens on */
+.game-fetching {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  background: #0c0907;
 }

@@ -16,13 +16,13 @@ import {
 import { gsap } from "../lib/gsap";
 import { isReduced } from "../lib/motionPref";
 import { dustBus } from "./dustBus";
-import { burstShape, globeShape, logoShape, orbitsShape, roadShape, wordShape } from "./shapes";
+import { globeShape, logoShape, roadShape, wordShape } from "./shapes";
 
 /**
  * The journey's companion: one field of orange dust that travels down the page with you.
  * Elements marked [data-dust="<shape>"] are its stops. While a stop is near the middle of the
  * screen the dust gathers into that shape inside the element's box (the Fin logo, the road
- * along the timeline, a globe, orbits, a burst, and "Fin." at the end). Between stops it is
+ * along the timeline, a globe, and "Fin." at the end). Between stops it is
  * unseen: it shows only while it gathers, so the page itself stays plain charcoal.
  *
  * One Points draw call. Every shape is a row block in a float texture, so the vertex shader
@@ -32,7 +32,7 @@ import { burstShape, globeShape, logoShape, orbitsShape, roadShape, wordShape } 
  */
 
 const TEX_W = 256;
-const SHAPES = ["logo", "road", "globe", "orbits", "burst", "word"];
+const SHAPES = ["logo", "road", "globe", "word"];
 
 const vertexShader = /* glsl */ `
   uniform sampler2D uShapes;
@@ -172,8 +172,6 @@ export async function createDust(canvas) {
     logoShape(N),
     roadShape(N),
     globeShape(N),
-    orbitsShape(N),
-    burstShape(N),
     wordShape("Fin.", N),
   ]);
   const shapes = Object.fromEntries(SHAPES.map((name, i) => [name, { ...built[i], index: i }]));
@@ -295,7 +293,7 @@ export async function createDust(canvas) {
   let lastY = -1;
   let time = 0;
   const frame = () => {
-    if (document.hidden || dustBus.paused) return; // tab hidden, or the gate / the game is up
+    if (document.hidden || dustBus.paused) return; // tab hidden, or the game is up
     const now = performance.now();
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;

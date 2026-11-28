@@ -1,0 +1,32 @@
+# Netlify: build with Vite, serve dist/, and send security and caching headers.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# every page: what it may load, and how other sites may treat it
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # scripts and styles only from here (and the Google Fonts stylesheet); the contact form
+    # posts to Web3Forms; three.js turns the model's textures into blob: images
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://api.web3forms.com; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+    Strict-Transport-Security = "max-age=31536000"
+    Cross-Origin-Opener-Policy = "same-origin"
+
+# Vite names every built file by its content hash, so a file never changes under its name:
+# browsers may keep them for a year (a new build gives new names)
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Riff's 3D model is not hashed: a week, then check again
+[[headers]]
+  for = "/models/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"

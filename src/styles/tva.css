@@ -386,13 +386,117 @@ html[data-reduced] .tva__hint--swipe {
   display: inline;
 }
 
+/* ---------- phones: the path runs down the page ---------- */
+.tva-down {
+  display: none;
+}
+
 @media (max-width: 899px) {
   .tva__pin {
     min-height: 0;
   }
+
   .tva__rail,
-  .tva__track {
-    min-height: 600px;
-    height: 600px;
+  .tva__hint {
+    display: none;
+  }
+
+  .tva-down {
+    --x: 0.5rem; /* where the line runs */
+    position: relative;
+    display: grid;
+    gap: 2.1rem;
+    width: min(var(--content-w, 1120px), calc(100% - 2rem));
+    margin: 2rem auto 0;
+    padding: 0.2rem 0 0.4rem 2.1rem;
+    list-style: none;
+  }
+
+  /* the line, and the part of it you have passed, glowing */
+  .tva-down::before,
+  .tva-down::after {
+    content: "";
+    position: absolute;
+    left: var(--x);
+    top: 0.5rem;
+    width: 2px;
+    border-radius: 2px;
+  }
+
+  .tva-down::before {
+    bottom: 0.5rem;
+    background: rgba(255, 170, 90, 0.16);
+  }
+
+  .tva-down::after {
+    height: calc(var(--lit, 0) * (100% - 1rem));
+    background: linear-gradient(180deg, var(--amber), var(--amber-hot, #ffb46a));
+    box-shadow: 0 0 12px var(--amber);
+  }
+
+  .tva-down__ev {
+    position: relative;
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .tva-down__node {
+    position: absolute;
+    left: calc(-2.1rem + var(--x) - 5px + 1px);
+    top: 0.2rem;
+    width: 10px;
+    height: 10px;
+    border: 2px solid rgba(255, 170, 90, 0.45);
+    border-radius: 50%;
+    background: #171513;
+    transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+  }
+
+  .tva-down__ev.is-lit .tva-down__node {
+    border-color: var(--amber-hot, #ffb46a);
+    background: var(--amber);
+    box-shadow: 0 0 10px var(--amber);
+  }
+
+  .tva-down__ev.is-nexus .tva-down__node {
+    width: 14px;
+    height: 14px;
+    left: calc(-2.1rem + var(--x) - 7px + 1px);
+    border-color: var(--nexus);
+  }
+
+  .tva-down__ev.is-nexus.is-lit .tva-down__node {
+    background: var(--nexus);
+    box-shadow: 0 0 14px var(--nexus);
+  }
+
+  .tva-down h3 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-stretch: 125%;
+    font-weight: 500;
+    font-size: 1.05rem;
+    line-height: 1.2;
+    text-transform: uppercase;
+    color: var(--color-text-primary);
+  }
+
+  .tva-down p {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: rgba(244, 223, 200, 0.62);
+  }
+
+  .tva-down a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    justify-self: start;
+    font-family: var(--font-code);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: var(--amber);
+    text-decoration: none;
   }
 }

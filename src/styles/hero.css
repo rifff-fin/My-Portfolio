@@ -1,7 +1,7 @@
 /* ---------------------------------------------------------
-   LANDING — 00, the start. One sentence says who he is (as rauno.me does: the name, then
-   what he does), and a warm light follows the pointer. Scrolling on, the words rise away
-   (--split, from useScrollMotion).
+   LANDING — 00, the start: liquid ink (hero/fluid.js). The landing is taller than the
+   screen; its stage holds while you scroll through it (--p, 0 → 1, set by Hero.jsx), the
+   labels fade, and the picture settles into the page's own dark before the TV rises.
 --------------------------------------------------------- */
 main section#hero {
   padding: 0;
@@ -9,125 +9,151 @@ main section#hero {
 
 .landing {
   position: relative;
-  min-height: 100svh;
-  display: grid;
-  align-items: center;
-  padding: 96px clamp(1rem, 4vw, 3.5rem) clamp(2.5rem, 7vh, 4.5rem);
+  height: 210svh;
+}
+
+/* no background of its own: the liquid paints it, and at the end lets the page show through */
+.hero__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
   overflow: hidden;
 }
 
-/* ---------- the light ---------- */
-.landing__stage {
+.hero__ink {
   position: absolute;
   inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
 }
 
-.landing__light {
+/* no WebGL2: a still of the two inks meeting, settling with the rest */
+.hero__still {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(34vmax circle at var(--lx, 70%) var(--ly, 40%), rgba(255, 122, 27, 0.16), transparent 62%),
-    radial-gradient(70vmax 45vmax at 60% 110%, rgba(255, 122, 27, 0.06), transparent 70%);
+    radial-gradient(42% 55% at 22% 58%, rgba(255, 106, 0, 0.75), rgba(120, 30, 0, 0.35) 45%, transparent 72%),
+    radial-gradient(48% 60% at 78% 42%, #000 0%, rgba(0, 0, 0, 0.6) 50%, transparent 75%),
+    #090909;
+  opacity: calc(1 - var(--p, 0));
 }
 
-/* ---------- the sentence ---------- */
-.landing__copy {
-  position: relative;
-  z-index: 3;
+/* ---------- the words, few and quiet ---------- */
+.hero__ui {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
   display: grid;
-  gap: clamp(1.25rem, 3vh, 2rem);
-  max-width: 1180px;
-  transform: translate3d(0, calc(var(--split, 0) * -6svh), 0);
-  opacity: calc(1 - var(--split, 0) * 0.85);
+  grid-template-rows: auto 1fr auto;
+  padding: 100px clamp(1rem, 4vw, 3.5rem) clamp(1.5rem, 5vh, 2.75rem);
+  pointer-events: none;
+  opacity: calc(1 - var(--p, 0) * 2.6);
+  transform: translate3d(0, calc(var(--p, 0) * -9svh), 0);
 }
 
-.landing__kicker {
+.hero__tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+}
+
+.hero__tags p {
   margin: 0;
   font-family: var(--font-code);
-  font-size: 0.68rem;
-  letter-spacing: 0.2em;
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--color-accent);
+  color: rgba(244, 240, 217, 0.7);
 }
 
-.landing__title {
+.hero__tags p:first-child {
+  color: #ff6a00;
+}
+
+.hero__tags span {
+  color: #ff6a00;
+}
+
+/* the name, and under it the way into the game */
+.hero__lead {
+  align-self: end;
+  display: grid;
+  justify-items: start;
+  gap: clamp(1rem, 2.4vh, 1.5rem);
+  margin-bottom: clamp(1.25rem, 4vh, 2.25rem);
+}
+
+.hero__name {
   margin: 0;
   font-family: var(--font-heading);
+  font-stretch: 125%;
   font-weight: 500;
-  font-size: clamp(2.6rem, 1rem + 5.2vw, 6.6rem);
-  line-height: 1.02;
-  letter-spacing: -0.045em;
-  color: rgba(244, 230, 210, 0.5);
-  text-wrap: balance;
+  font-size: clamp(2rem, 0.9rem + 4.6vw, 6.2rem);
+  line-height: 1;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  color: #f4f0d9;
+  text-shadow: 0 6px 40px rgba(0, 0, 0, 0.35);
 }
 
-/* each word rises out of its own line box */
-.landing__word {
+.hero__word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.hero__cmask {
   display: inline-block;
   overflow: hidden;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
+  padding-bottom: 0.06em;
   vertical-align: top;
 }
 
-.landing__word > span {
+.hero__c {
   display: inline-block;
 }
 
-.landing__word .is-name {
-  color: var(--color-text-primary);
+.hero__c.is-soft {
+  color: rgba(244, 240, 217, 0.66);
 }
 
-.landing__dot {
-  display: inline-block;
-  width: 0.14em;
-  height: 0.14em;
-  margin-left: -0.12em;
-  background: var(--color-accent);
+.hero__sq {
+  width: 0.12em;
+  height: 0.12em;
+  margin-left: 0.06em;
+  background: #ff6a00;
 }
 
-/* ---------- the way in, and the facts ---------- */
-.landing__foot {
-  display: grid;
-  gap: 1.1rem;
-}
-
-.landing__ctas {
+.hero__foot {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  font-size: 0.85rem;
+  color: rgba(244, 240, 217, 0.62);
 }
 
-.landing__ctas .btn {
+.hero__foot span {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
 }
 
-.landing__status {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 1.4rem;
-  margin: 0;
-  font-size: 0.88rem;
-  color: rgba(244, 223, 200, 0.7);
-}
-
-.landing__status .landing__live {
-  vertical-align: 1px;
-}
-
-.landing__time {
+.hero__foot b {
+  margin-left: 0.5em;
   font-family: var(--font-code);
-  font-size: 0.85em;
+  font-weight: 400;
+  font-size: 0.9em;
   font-variant-numeric: tabular-nums;
+  color: #f4f0d9;
 }
 
 .landing__live {
   display: inline-block;
   width: 7px;
   height: 7px;
-  margin-right: 0.3rem;
+  margin-right: 0.55rem;
   border-radius: 50%;
   background: #5ddb7a;
   box-shadow: 0 0 0 0 rgba(93, 219, 122, 0.6);
@@ -144,6 +170,79 @@ html[data-reduced] .landing__live {
   animation: none;
 }
 
+/* ---------- the game: a small glass pill, easy to see over the ink ---------- */
+.hero__play {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.45rem 1.1rem 0.45rem 0.45rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 12px 32px rgba(0, 0, 0, 0.35);
+  color: #f4f0d9;
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.4s var(--ease-out), border-color 0.3s ease, background 0.3s ease;
+}
+
+.hero__play-ic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #ff6a00;
+  color: #160b02;
+  animation: playPulse 2.4s ease-out infinite;
+}
+
+@keyframes playPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 106, 0, 0.55);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 11px rgba(255, 106, 0, 0);
+  }
+}
+
+.hero__play-txt em {
+  font-style: normal;
+  color: rgba(244, 240, 217, 0.62);
+}
+
+.hero__play-go {
+  flex: none;
+  color: #ff6a00;
+  transition: transform 0.35s var(--ease-out);
+}
+
+.hero__play:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.42);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.07));
+}
+
+.hero__play:hover .hero__play-go {
+  transform: translateX(3px);
+}
+
+.hero__play:focus-visible {
+  outline: 2px solid #ff6a00;
+  outline-offset: 3px;
+}
+
+html[data-reduced] .hero__play-ic {
+  animation: none;
+}
+
 /* ---------- scroll cue ---------- */
 .scroll-cue {
   position: absolute;
@@ -157,7 +256,7 @@ html[data-reduced] .landing__live {
   padding: 0.4rem;
   background: none;
   border: 0;
-  color: rgba(244, 223, 200, 0.55);
+  color: rgba(244, 240, 217, 0.6);
   cursor: pointer;
 }
 
@@ -173,7 +272,7 @@ html[data-reduced] .landing__live {
   width: 1px;
   height: 30px;
   overflow: hidden;
-  background: rgba(244, 223, 200, 0.15);
+  background: rgba(244, 240, 217, 0.18);
 }
 
 .scroll-cue__line::after {
@@ -183,7 +282,7 @@ html[data-reduced] .landing__live {
   top: -40%;
   width: 1px;
   height: 40%;
-  background: var(--color-accent);
+  background: #ff6a00;
   animation: cueDrop 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
@@ -193,15 +292,32 @@ html[data-reduced] .landing__live {
   }
 }
 
-/* ---------- narrow ---------- */
 @media (max-width: 899px) {
-  .landing {
-    padding-top: 78px;
+  .hero__ui {
+    padding-top: 84px;
   }
-  .landing__title {
-    font-size: clamp(2.3rem, 11vw, 3.6rem);
+  .hero__play {
+    font-size: 0.88rem;
+    border-radius: 26px;
+  }
+  .hero__play-txt em {
+    display: block;
+  }
+  .hero__tags {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .hero__foot {
+    display: grid;
+    gap: 0.35rem;
+    margin-bottom: 2.5rem;
   }
   .scroll-cue {
     display: none;
   }
+}
+
+/* motion off: one still frame of the liquid, which fades as you scroll past */
+html[data-reduced] .hero__ink {
+  opacity: calc(1 - var(--p, 0) * 1.15);
 }

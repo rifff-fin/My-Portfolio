@@ -1,11 +1,12 @@
 /*
  * Riff's sound, made live with the Web Audio API (no audio files): a looping lo-fi tune
  * (Am7 – Fmaj7 – Cmaj7 – G, 96 BPM: pad, bass, an arpeggio with an echo, soft drums) and the
- * game's effects. Music and effects each have a switch, remembered in localStorage. Browsers
+ * game's effects. Music and effects each have a switch, and there is one volume for both, all
+ * remembered in localStorage. Browsers
  * only start audio after the visitor has clicked or tapped, which they have by then.
  */
 
-const KEY = { music: "riff-music", sfx: "riff-sfx" };
+const KEY = { music: "riff-music", sfx: "riff-sfx", volume: "riff-volume" };
 const read = (k, d) => {
   try {
     const v = localStorage.getItem(k);
@@ -22,7 +23,16 @@ const write = (k, v) => {
   }
 };
 
-const prefs = { music: read(KEY.music, true), sfx: read(KEY.sfx, true) };
+const readVolume = () => {
+  try {
+    const v = parseFloat(localStorage.getItem(KEY.volume));
+    return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.8;
+  } catch {
+    return 0.8;
+  }
+};
+
+const prefs = { music: read(KEY.music, true), sfx: read(KEY.sfx, true), volume: readVolume() };
 const listeners = new Set();
 const emit = () => listeners.forEach((fn) => fn({ ...prefs }));
 
@@ -42,7 +52,7 @@ function ensure() {
   if (!AC) return null;
   ctx = new AC();
   master = ctx.createGain();
-  master.gain.value = 0.8;
+  master.gain.value = prefs.volume;
   master.connect(ctx.destination);
   musicBus = ctx.createGain();
   musicBus.gain.value = prefs.music ? 0.32 : 0;
@@ -185,6 +195,18 @@ export function setMusic(on) {
   if (ctx) musicBus.gain.setTargetAtTime(on ? 0.32 : 0, ctx.currentTime, 0.15);
   emit();
 }
+/** The volume of everything, 0 to 1. */
+export function setVolume(v) {
+  prefs.volume = Math.min(1, Math.max(0, v));
+  try {
+    localStorage.setItem(KEY.volume, String(prefs.volume));
+  } catch {
+    /* private mode */
+  }
+  if (ctx) master.gain.setTargetAtTime(prefs.volume, ctx.currentTime, 0.05);
+  emit();
+}
+
 export function setSfx(on) {
   prefs.sfx = on;
   write(KEY.sfx, on);

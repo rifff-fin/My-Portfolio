@@ -6,8 +6,8 @@ import "../styles/strip.css";
 
 /**
  * The film strip: the TV, About me, the Career journey and Skills side by side. On wide
- * screens with motion on, the strip holds the screen while you scroll: first the TV comes
- * closer, then everything moves left, one panel after the other. One line runs through it
+ * screens with motion on, the strip holds the screen while you scroll and everything moves
+ * left, one panel after the other. One line runs through it
  * all, drawn once and the same all the way (the time path's own bundle of strands, glow and
  * wave): out from behind the TV, through the middle of About me, along the years (the time
  * path keeps only its branches, ticks and cards), and on to the skills globe, where it
@@ -39,7 +39,6 @@ export default function Strip({ children }) {
       strip.setActive(true);
       const panels = () => [...track.querySelectorAll(":scope > section")];
       const tv = track.querySelector(".tv");
-      const zoom = () => window.innerHeight * 0.8; // the scroll spent bringing the TV closer
       const travel = () => Math.max(0, track.scrollWidth - window.innerWidth);
       let st = null;
       // where things are along the track (px from its left edge), measured on refresh
@@ -65,10 +64,10 @@ export default function Strip({ children }) {
           M.pathFrom = line.getBoundingClientRect().left - t.left;
           M.pathTo = M.pathFrom + line.offsetWidth;
         }
-        // it starts behind the TV (the set hides its start, however close it has come)
+        // it starts at the TV's right side (out of the set, never across it)
         if (tv) {
           const r = tv.getBoundingClientRect();
-          M.from = (r.left + r.right) / 2 - t.left;
+          M.from = r.right - t.left - 6;
         }
         // and ends at the dotted globe's rim (its dust is 84% of the ball, the globe 0.42 of
         // that across), the last stretch as dots
@@ -99,10 +98,7 @@ export default function Strip({ children }) {
       };
 
       const apply = (dist) => {
-        const z = Math.min(1, dist / zoom());
-        const k = 0.68 + z * 0.32;
-        if (tv) tv.style.setProperty("--zoom", k.toFixed(4));
-        const x = Math.max(0, dist - zoom());
+        const x = Math.max(0, dist);
         track.style.transform = `translate3d(${-x}px, 0, 0)`;
         const mid = x + window.innerWidth / 2; // the middle of the screen, along the track
         // lit up to the middle of the screen; "now" rides there, into the dots, gone at the rim
@@ -126,26 +122,26 @@ export default function Strip({ children }) {
         st = ScrollTrigger.create({
           trigger: root,
           start: "top top",
-          end: () => `+=${zoom() + travel()}`,
+          end: () => `+=${travel()}`,
           pin: true,
           // it is made after the pins further down the page: it must be measured before them
           refreshPriority: 10,
           invalidateOnRefresh: true,
-          onUpdate: (self) => apply(self.progress * (zoom() + travel())),
+          onUpdate: (self) => apply(self.progress * travel()),
           onRefresh: (self) => {
             measure();
-            apply(self.progress * (zoom() + travel()));
+            apply(self.progress * travel());
           },
         });
         // where each panel is reached: the TV at the start, the others once their left edge
         // meets the screen's; an inner anchor (the studio) a little before it is centred
         for (const p of panels()) {
           if (!p.id) continue;
-          strip.setAnchor(p.id, () => (st ? st.start + (p.offsetLeft ? zoom() + p.offsetLeft : 0) : 0));
+          strip.setAnchor(p.id, () => (st ? st.start + p.offsetLeft : 0));
           p.querySelectorAll("[data-anchor]").forEach((a) =>
             strip.setAnchor(a.id, () => {
               const ax = a.getBoundingClientRect().left - track.getBoundingClientRect().left;
-              return st ? st.start + zoom() + Math.max(0, ax - window.innerWidth * 0.25) : 0;
+              return st ? st.start + Math.max(0, ax - window.innerWidth * 0.25) : 0;
             })
           );
         }
@@ -161,7 +157,6 @@ export default function Strip({ children }) {
         root.style.removeProperty("--line-y");
         beadsG.replaceChildren();
         track.style.transform = "";
-        tv?.style.removeProperty("--zoom");
       };
     });
     return () => mm.revert();

@@ -7,11 +7,11 @@ import "../styles/riffguide.css";
 
 // what Riff points out, wherever you are on the page
 const TIPS = {
-  showreel: "Turn the dial to change the channel. Channel 01 is a TV ad: tap the speaker for sound.",
+  showreel: "Turn the dial to change the channel. Channel 02 is a TV ad: tap the speaker for sound.",
   about: "Point at what the studio builds to read about it. Scroll on, I’ll keep up.",
   timeline: "Keep scrolling: the line runs on through the years. The red branch is the nexus.",
   skills: "Click any point on the globe to zoom into a skill. Then use ← →.",
-  projects: "Watch the AI film with sound, and hover the index for previews.",
+  projects: "Point at the work going by to see what it is. The VERSA film plays with sound.",
   achievements: "Hover a card with a certificate to see it.",
   contact: "Send Rifat a note. He’ll get back to you.",
   fin: "That’s the end of the road. Want to walk it as a game?",

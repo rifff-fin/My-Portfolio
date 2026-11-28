@@ -131,3 +131,19 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* narrow phones: the count goes under the name */
+@media (max-width: 420px) {
+  .skills-drop__btn {
+    height: auto;
+    min-height: 46px;
+    padding: 0.45rem 0.9rem 0.45rem 1.15rem;
+    border-radius: 24px;
+  }
+  .skills-drop__title {
+    white-space: nowrap;
+  }
+  .skills-drop__meta {
+    font-size: 0.56rem;
+  }
+}

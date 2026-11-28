@@ -1,10 +1,9 @@
 /* ---------------------------------------------------------
-   LOADER — a camera focusing on the name, then the iris opens.
-   --f (0..1) is set every frame by Loader.jsx; --iris is animated on exit.
+   LOADER — a camera focusing on the name, then it fades onto the site.
+   --f (0..1) is set every frame by Loader.jsx.
 --------------------------------------------------------- */
 .loader {
   --f: 0;
-  --iris: 0vmax;
   position: fixed;
   inset: 0;
   z-index: 10000;
@@ -12,24 +11,6 @@
   place-items: center;
   background: #050506;
   color: var(--color-text-primary);
-  /* the iris: a hole that opens from the centre onto the page */
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--iris), #000 calc(var(--iris) + 0.5px));
-  mask-image: radial-gradient(circle at 50% 50%, transparent var(--iris), #000 calc(var(--iris) + 0.5px));
-}
-
-/* the iris edge glows orange as it opens */
-.loader__iris {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: calc(var(--iris) * 2);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  box-shadow:
-    0 0 0 1.5px rgba(255, 122, 27, 0.9),
-    0 0 48px 6px rgba(255, 122, 27, 0.35);
-  pointer-events: none;
 }
 
 /* ---------- corner readouts ---------- */

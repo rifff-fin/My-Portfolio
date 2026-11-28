@@ -96,18 +96,19 @@ html.dust .dust-fallback {
   color: #15110d;
 }
 
-/* ---------- section titles: a big, quiet grotesk (as on sandrabamboo.com); the second voice
-   is lighter, and an orange square is the full stop ---------- */
+/* ---------- section titles: the finale motto's voice (Archivo at its widest, in capitals,
+   set loose); the second voice is lighter, and an orange square is the full stop ---------- */
 .app h2.split-text,
 .app .fin-title {
   font-family: var(--font-heading);
-  font-stretch: 100%;
+  font-stretch: 125%;
   font-weight: 500;
-  font-size: clamp(2.7rem, 1.5rem + 4.6vw, 6rem);
-  line-height: 0.98;
-  letter-spacing: -0.055em;
-  text-transform: none;
+  font-size: clamp(1.5rem, 0.85rem + 3.5vw, 4.3rem);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
   color: var(--color-text-primary);
+  overflow-wrap: break-word;
 }
 
 .app h2.split-text em,
@@ -118,7 +119,7 @@ html.dust .dust-fallback {
   font-weight: 400;
   font-size: 1em;
   letter-spacing: inherit;
-  text-transform: none;
+  text-transform: inherit;
   color: rgba(244, 223, 200, 0.42);
   background: none;
   -webkit-text-fill-color: currentColor;
@@ -142,192 +143,39 @@ html.dust .dust-fallback {
   font-size: clamp(2.3rem, 1.4rem + 3.4vw, 4.6rem);
 }
 
-/* ---------- chapter heads: a plate label, like a slide in a set ---------- */
-.app .chapter__label {
-  font-size: 0.68rem;
-  letter-spacing: 0.24em;
-}
-
-.app .chapter__n::after {
-  content: " —";
-  color: rgba(244, 223, 200, 0.35);
-}
-
-/* ---------- emblems: a dust stop beside a section's title ---------- */
-.app .has-emblem {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1.5rem;
-}
-
-.app .has-emblem .projects-subtitle,
-.app .has-emblem .achievements-subtitle,
-.app .has-emblem .skills-intro {
-  justify-self: start;
-  max-width: 46ch;
-  margin: 0.9rem 0 0;
-}
-
-.emblem {
-  width: clamp(110px, 20vw, 250px);
-  aspect-ratio: 1;
-}
-
 /* ---------- Fin Projukti: the 3D logo (fin/finLogoScene.js) inside the frame ---------- */
-/* ---------- the ruler and readouts (components/JourneyHUD.jsx) ---------- */
-.hud {
-  --p: 0;
-  --track: min(52vh, 460px);
-  display: none;
-}
-
-@media (min-width: 900px) {
-  .hud {
-    display: block;
-  }
-}
-
-/* on the landing the journey hasn't started: the ruler comes in once you set off */
-.hud > * {
-  transition: opacity 0.5s ease;
-}
-
-.hud.is-start > * {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.hud-ruler {
-  position: fixed;
-  right: clamp(14px, 2vw, 28px);
-  top: 50%;
-  z-index: 90;
-  transform: translateY(-50%);
-}
-
-.hud-ruler__track {
-  position: relative;
-  width: 12px;
-  height: var(--track);
-  /* minor ticks */
-  background: repeating-linear-gradient(180deg, rgba(244, 223, 200, 0.22) 0 1px, transparent 1px 9px) right / 5px 100% no-repeat;
-}
-
-.hud-ruler__marker {
-  position: absolute;
-  right: -2px;
-  top: 0;
-  width: 18px;
-  height: 2px;
-  background: var(--color-accent);
-  box-shadow: 0 0 10px rgba(255, 122, 27, 0.9);
-  transform: translateY(calc(var(--p) * var(--track)));
-  pointer-events: none;
-}
-
-.hud-stop {
-  position: absolute;
-  right: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  transform: translateY(-50%);
-  padding: 0.3rem 0;
-  background: none;
-  border: 0;
-  cursor: pointer;
-  font-family: var(--font-code);
-  font-size: 0.6rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(244, 223, 200, 0.4);
-}
-
-/* the major tick */
-.hud-stop::after {
-  content: "";
-  width: 12px;
-  height: 1px;
-  background: currentColor;
-}
-
-.hud-stop__label {
-  opacity: 0;
-  transform: translateX(6px);
-  white-space: nowrap;
-  transition: opacity 0.3s ease, transform 0.3s ease;
-}
-
-.hud-stop:hover,
-.hud-stop:focus-visible,
-.hud-stop.is-past {
-  color: rgba(244, 223, 200, 0.75);
-}
-
-.hud-stop.is-active {
-  color: var(--color-accent-alt);
-}
-
-.hud-stop:hover .hud-stop__label,
-.hud-stop:focus-visible .hud-stop__label,
-.hud-stop.is-active .hud-stop__label {
-  opacity: 1;
-  transform: none;
-}
-
-.hud-readout {
-  position: fixed;
-  bottom: clamp(14px, 2.4vh, 24px);
-  z-index: 90;
-  display: none;
-  gap: 0.5rem;
-  margin: 0;
-  font-family: var(--font-code);
-  font-size: 0.6rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: rgba(244, 223, 200, 0.45);
-  font-variant-numeric: tabular-nums;
-  pointer-events: none;
-}
-
-.hud-readout b,
-.hud-readout__n {
-  font-weight: 600;
-  color: var(--color-text-primary);
-}
-
-.hud-readout--left {
-  left: clamp(14px, 2vw, 28px);
-}
-
-.hud-readout--right {
-  right: clamp(14px, 2vw, 28px);
-}
-
-/* only where the margins are wide enough to keep them off the content */
-@media (min-width: 1360px) {
-  .hud-readout {
-    display: flex;
-  }
-}
-
-@media (max-width: 1359px) {
-  .hud-stop__label {
-    display: none;
-  }
-}
-
 /* ---------- the finale: "Fin." in dust, and the motto ---------- */
 #fin {
   position: relative;
 }
 
 .finale {
+  display: grid;
   max-width: var(--content-w, 1120px);
   margin: 0 auto;
   padding: clamp(4rem, 12vh, 8rem) clamp(1rem, 3vw, 1.5rem) clamp(4rem, 10vh, 7rem);
+}
+
+.finale__label {
+  margin: 0 0 clamp(1rem, 4vh, 2rem);
+  font-family: var(--font-code);
+  font-size: 0.68rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(244, 223, 200, 0.5);
+}
+
+.finale__label span {
+  color: var(--color-accent);
+}
+
+.finale__again {
+  justify-self: center;
+  margin-top: clamp(2.5rem, 7vh, 4rem);
+}
+
+.finale__again .mi {
+  color: var(--color-accent);
 }
 
 .finale__stage {
@@ -364,7 +212,7 @@ html.dust .dust-fallback {
 }
 
 /* the third line steps in, like a sentence finding its feet */
-@media (min-width: 900px) {
+@media (min-width: 1200px) {
   .finale__line:nth-child(3) {
     padding-left: 22%;
   }

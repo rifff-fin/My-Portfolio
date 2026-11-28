@@ -22,7 +22,7 @@ import { GEM, SETTINGS } from "./gems";
 import { hoodedFigure } from "./figures";
 
 /**
- * The other dimension, reached by the Bifrost: a floating island in a nebula, far from the
+ * Another realm, reached by the Bifrost: a floating island in a nebula, far from the
  * path (its own sky and fog come from scenery.js). Crystals on its rim, rocks orbiting it, a
  * ringed planet overhead, the Bifrost pad — and on a pedestal, the Gauntlet: a gold glove with
  * six empty settings, and the Keeper beside it, who knows where the gems went.
@@ -259,7 +259,7 @@ export function buildRealm({ scene, mats, block, bifrost, small, glow }) {
   block(KEEP.x, KEEP.z, 0.9);
 
   /* ---------- the sign, and the Bifrost ---------- */
-  const sign = textPlane(labelTexture("ANOTHER DIMENSION", "The Other Realm", 1024, 300), 5.2, 1.52);
+  const sign = textPlane(labelTexture("ANOTHER REALM", "Across the Bifrost", 1024, 300), 5.2, 1.52);
   sign.position.set(RX, 4.6, RZ - 10.5);
   group.add(sign);
   dust.push(sign);

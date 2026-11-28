@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { FolderOpen, Gamepad2, House, Layers, Mail, Route, Sparkles, Trophy, Tv, UserRound } from "lucide-react";
 import FinMark from "./FinMark";
-import { CHAPTERS, chapterNo } from "../data/chapters";
+import { CHAPTERS } from "../data/chapters";
 import { scrollToSection } from "../lib/smoothScroll";
 import { setMotion, useReduced } from "../lib/motionPref";
 import "../styles/header.css";
@@ -18,9 +18,9 @@ const ICONS = {
   contact: Mail,
 };
 const ITEMS = [
-  { id: "hero", n: "00", label: "Start", Icon: House, home: true },
-  { id: "showreel", n: "On air", label: "Showreel", Icon: Tv },
-  ...CHAPTERS.map((c, i) => ({ ...c, n: chapterNo(i), Icon: ICONS[c.id] })),
+  { id: "hero", label: "Start", Icon: House, home: true },
+  { id: "showreel", label: "Showreel", Icon: Tv },
+  ...CHAPTERS.map((c) => ({ ...c, Icon: ICONS[c.id] })),
 ];
 
 /**
@@ -49,13 +49,13 @@ export default function Header({ onPlay }) {
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
     >
-      {ITEMS.map(({ id, n, label, Icon, home }) => (
+      {ITEMS.map(({ id, label, Icon, home }) => (
         <button
           key={id}
           type="button"
           className={`dock__btn ${active === id ? "is-active" : ""} ${home ? "is-home" : ""}`}
           onClick={() => scrollToSection(id)}
-          aria-label={`${n} ${label}`}
+          aria-label={label}
           aria-current={active === id ? "location" : undefined}
         >
           {active === id && (
@@ -63,7 +63,7 @@ export default function Header({ onPlay }) {
           )}
           <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
           <span className="dock__tip" aria-hidden="true">
-            <b>{n}</b> {label}
+            {label}
           </span>
         </button>
       ))}

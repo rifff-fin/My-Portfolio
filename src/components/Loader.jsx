@@ -25,7 +25,7 @@ function bytesReceived() {
 /**
  * The opening shot: the page "focuses" on the name like a camera (the name sharpens while the
  * focus scale runs to ∞), with real readouts in the corners — how much of the page is ready
- * and how much has arrived over the network. Then the iris opens onto the site.
+ * and how much has arrived over the network. Then it fades away onto the site.
  * About 2.2 s with motion, half a second without.
  */
 export default function Loader({ onComplete }) {
@@ -78,15 +78,11 @@ export default function Loader({ onComplete }) {
     <motion.div
       ref={rootRef}
       className="loader"
-      initial={{ "--iris": "0vmax" }}
-      animate={{ "--iris": "0vmax" }}
-      exit={{ "--iris": "76vmax" }}
-      transition={{ duration: 1.05, ease: EASE }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.7, ease: EASE }}
       role="status"
       aria-label="Loading the portfolio"
     >
-      <span className="loader__iris" aria-hidden="true" />
-
       <div className="loader__hud loader__hud--tl">
         <FinMark className="loader__mark" draw />
         <span>abdullahalrifat.me — 2026</span>

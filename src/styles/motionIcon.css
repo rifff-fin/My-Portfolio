@@ -1,0 +1,105 @@
+/* ---------------------------------------------------------
+   MOTION ICONS — Lucide icons that draw themselves stroke by stroke, then each has a small
+   motion of its own (components/MotionIcon.jsx).
+--------------------------------------------------------- */
+.mi {
+  display: inline-grid;
+  place-items: center;
+  line-height: 0;
+}
+
+.mi svg {
+  overflow: visible;
+}
+
+.mi svg > * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.mi:not(.is-ready) svg {
+  opacity: 0;
+}
+
+/* drawing in: each stroke after the one before */
+.mi.is-ready svg > * {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.mi.is-ready.is-drawn svg > * {
+  stroke-dashoffset: 0;
+}
+
+.mi svg > :nth-child(2) { transition-delay: 0.08s; }
+.mi svg > :nth-child(3) { transition-delay: 0.16s; }
+.mi svg > :nth-child(4) { transition-delay: 0.24s; }
+.mi svg > :nth-child(5) { transition-delay: 0.32s; }
+.mi svg > :nth-child(n + 6) { transition-delay: 0.4s; }
+
+/* ---------- the motions ---------- */
+/* code: the brackets open, the slash tips */
+.mi--code.is-play svg > :nth-child(1) { animation: mi-right 0.7s ease-in-out; }
+.mi--code.is-play svg > :nth-child(2) { animation: mi-left 0.7s ease-in-out; }
+.mi--code.is-play svg > :nth-child(3) { animation: mi-tip 0.7s ease-in-out; }
+
+/* cart: rolls off and back */
+.mi--cart.is-play svg { animation: mi-roll 0.8s ease-in-out; }
+
+/* boxes: hop one after another */
+.mi--boxes.is-play svg > * { animation: mi-hop 0.6s ease-in-out; }
+.mi--boxes.is-play svg > :nth-child(n + 4) { animation-delay: 0.1s; }
+.mi--boxes.is-play svg > :nth-child(n + 7) { animation-delay: 0.2s; }
+
+/* workflow: the link redraws between the two steps, the steps pulse */
+.mi--flow.is-play svg > :nth-child(2) { animation: mi-redraw 0.8s ease-in-out; }
+.mi--flow.is-play svg > :nth-child(1) { animation: mi-pulse 0.5s ease-in-out; }
+.mi--flow.is-play svg > :nth-child(3) { animation: mi-pulse 0.5s ease-in-out 0.45s; }
+
+/* nfc: the waves go out */
+.mi--nfc.is-play svg > * { animation: mi-wave 0.9s ease-in-out both; }
+.mi--nfc.is-play svg > :nth-child(2) { animation-delay: 0.12s; }
+.mi--nfc.is-play svg > :nth-child(3) { animation-delay: 0.24s; }
+.mi--nfc.is-play svg > :nth-child(4) { animation-delay: 0.36s; }
+
+/* globe: turns */
+.mi--globe.is-play svg > :nth-child(2) { animation: mi-turn 1s ease-in-out; }
+
+/* arrow: out and back */
+.mi--arrow.is-play svg { animation: mi-out 0.6s ease-in-out; }
+
+/* rotate-ccw: goes round once, backwards */
+.mi--spin.is-play svg { animation: mi-spin 0.8s cubic-bezier(0.65, 0, 0.35, 1); }
+
+/* up arrow: a hop */
+.mi--hop.is-play svg { animation: mi-up 0.6s ease-in-out; }
+
+/* anything else: a nod */
+.mi--nod.is-play svg { animation: mi-nod 0.7s ease-in-out; }
+
+@keyframes mi-right { 50% { transform: translateX(2px); } }
+@keyframes mi-left { 50% { transform: translateX(-2px); } }
+@keyframes mi-tip { 50% { transform: rotate(14deg); } }
+@keyframes mi-roll {
+  30% { transform: translateX(4px) rotate(-5deg); }
+  60% { transform: translateX(-2px) rotate(2deg); }
+}
+@keyframes mi-hop { 45% { transform: translateY(-2.5px); } }
+@keyframes mi-redraw { 0% { stroke-dashoffset: 1; } 100% { stroke-dashoffset: 0; } }
+@keyframes mi-pulse { 50% { transform: scale(1.18); } }
+@keyframes mi-wave { 0%, 100% { opacity: 1; } 40% { opacity: 0.15; } }
+@keyframes mi-turn { 50% { transform: scaleX(0.15); } }
+@keyframes mi-spin { to { transform: rotate(-360deg); } }
+@keyframes mi-up { 45% { transform: translateY(-3px); } }
+@keyframes mi-out { 50% { transform: translate(2px, -2px); } }
+@keyframes mi-nod {
+  25% { transform: rotate(-10deg); }
+  60% { transform: rotate(7deg); }
+}
+
+html[data-reduced] .mi svg,
+html[data-reduced] .mi svg > * {
+  animation: none !important;
+  transition: none !important;
+}
