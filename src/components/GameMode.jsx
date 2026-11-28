@@ -515,12 +515,14 @@ export default function GameMode({ onExit }) {
             <div className="ghud-chips">
               <span className="ghud-chip" title="Time shards">
                 <Diamond size={15} className="ic-shard" aria-hidden="true" />
-                <b>{stats.shards}</b>/{stats.totalShards}
+                <b>{stats.shards}</b>
+                <small className="ghud-of">/{stats.totalShards}</small>
                 <em style={{ transform: `scaleX(${stats.totalShards ? stats.shards / stats.totalShards : 0})` }} />
               </span>
               <span className="ghud-chip" title="Gold hourglasses">
                 <Hourglass size={15} className="ic-gold" aria-hidden="true" />
-                <b>{stats.hourglasses}</b>/{stats.totalHourglasses}
+                <b>{stats.hourglasses}</b>
+                <small className="ghud-of">/{stats.totalHourglasses}</small>
               </span>
               <span key={`h${stats.hearts}`} className="ghud-chip ghud-hearts" aria-label={`${stats.hearts} hearts`}>
                 {[0, 1, 2].map((i) => (
