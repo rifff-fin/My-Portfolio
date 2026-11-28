@@ -108,7 +108,6 @@ html.dust .dust-fallback {
   letter-spacing: -0.01em;
   text-transform: uppercase;
   color: var(--color-text-primary);
-  overflow-wrap: break-word;
 }
 
 .app h2.split-text em,

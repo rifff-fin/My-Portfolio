@@ -13,7 +13,8 @@
   .app .projects-header,
   .app .achievements-header {
     display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    /* the title's column is never narrower than its longest word */
+    grid-template-columns: minmax(min-content, 1.5fr) minmax(14rem, 1fr);
     align-items: end;
     gap: 2rem;
   }

@@ -40,6 +40,9 @@ export default function Strip({ children }) {
       const panels = () => [...track.querySelectorAll(":scope > section")];
       const tv = track.querySelector(".tv");
       const travel = () => Math.max(0, track.scrollWidth - window.innerWidth);
+      // once Skills is in the middle, the strip holds it there a while before the page goes on
+      const hold = () => window.innerHeight * 0.65;
+      const at = (p) => Math.min(travel(), p * (travel() + hold()));
       let st = null;
       // where things are along the track (px from its left edge), measured on refresh
       const M = { from: 0, end: 0, rim: 0, pathFrom: 0, pathTo: 0, length: 1 };
@@ -122,15 +125,15 @@ export default function Strip({ children }) {
         st = ScrollTrigger.create({
           trigger: root,
           start: "top top",
-          end: () => `+=${travel()}`,
+          end: () => `+=${travel() + hold()}`,
           pin: true,
           // it is made after the pins further down the page: it must be measured before them
           refreshPriority: 10,
           invalidateOnRefresh: true,
-          onUpdate: (self) => apply(self.progress * travel()),
+          onUpdate: (self) => apply(at(self.progress)),
           onRefresh: (self) => {
             measure();
-            apply(self.progress * travel());
+            apply(at(self.progress));
           },
         });
         // where each panel is reached: the TV at the start, the others once their left edge
