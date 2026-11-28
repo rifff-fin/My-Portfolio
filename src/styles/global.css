@@ -129,3 +129,9 @@ html::-webkit-scrollbar-thumb:hover {
   z-index: 9000;
   background: #0c0907;
 }
+
+/* while the loader plays, the page under it stays put */
+html.is-loading,
+html.is-loading body {
+  overflow: hidden;
+}

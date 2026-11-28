@@ -39,7 +39,8 @@ export default function Loader({ onComplete }) {
   useEffect(() => {
     const reduced = isReduced();
     const duration = reduced ? 500 : 2100;
-    const tasks = [document.fonts?.ready ?? Promise.resolve()];
+    // the fonts, if they come in time; a slow network never holds the page past the animation
+    const tasks = [Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise((r) => setTimeout(r, duration))])];
     let ready = 0;
     tasks.forEach((p) => Promise.resolve(p).catch(() => {}).then(() => (ready += 1)));
 
@@ -66,7 +67,7 @@ export default function Loader({ onComplete }) {
       else raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    const safety = setTimeout(finish, 6000); // a slow network never holds the page back
+    const safety = setTimeout(finish, duration + 800); // and nothing else does either
 
     return () => {
       cancelAnimationFrame(raf);

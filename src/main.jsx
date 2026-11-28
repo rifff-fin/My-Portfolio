@@ -10,6 +10,16 @@ import "./styles/premium.css"; // the finprojukti.tech design language
 import "./styles/classy.css"; // hairline grids, editorial headers, contact and footer
 import "./styles/journey.css"; // the journey: titles, dust stops, ruler, finale — last
 
+// the web fonts (preloaded in index.html) go on without holding the first paint; until they
+// arrive the text shows in the system font (display=swap)
+const fonts = document.querySelector('link[rel="preload"][as="style"]');
+if (fonts) {
+  const sheet = document.createElement("link");
+  sheet.rel = "stylesheet";
+  sheet.href = fonts.href;
+  document.head.appendChild(sheet);
+}
+
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <App />

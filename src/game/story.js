@@ -153,7 +153,8 @@ const pick = () => {
 
 export function speak(text, who = "riff") {
   const synth = typeof window !== "undefined" ? window.speechSynthesis : null;
-  if (!synth || !getPrefs().sfx || !text || text === "…") return;
+  const prefs = getPrefs();
+  if (!synth || prefs.muted || !prefs.sfx || !text || text === "…") return;
   synth.cancel();
   const u = new SpeechSynthesisUtterance(text.replace(/[’‘]/g, "'"));
   const v = pick();

@@ -14,13 +14,23 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- the web fonts: fetched at once, applied by main.jsx, so the first paint never waits for them -->
     <link
-      rel="stylesheet"
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
     />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- the loader's first frame, painted before any script has arrived (Loader.jsx takes over) -->
+      <div class="loader" role="status" aria-label="Loading the portfolio">
+        <div class="loader__frame" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
+          <p class="loader__name">Abdullah <span>Al Rifat</span></p>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

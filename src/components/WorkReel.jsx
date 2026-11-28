@@ -72,6 +72,7 @@ function Tile({ item, open, onToggle, onHover, hidden }) {
   const ref = useRef(null);
   const videoRef = useRef(null);
   const [sound, setSound] = useState(false);
+  const [near, setNear] = useState(false); // the poster loads only when the row comes near
 
   useEffect(() => {
     const v = videoRef.current;
@@ -86,7 +87,12 @@ function Tile({ item, open, onToggle, onHover, hidden }) {
       }
     }, { threshold: 0.25 }); // a sliver at the edge does not play
     io.observe(ref.current);
-    return () => io.disconnect();
+    const io2 = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "900px 600px" });
+    io2.observe(ref.current);
+    return () => {
+      io.disconnect();
+      io2.disconnect();
+    };
   }, [item.film]);
 
   const act = (l) => {
@@ -109,7 +115,7 @@ function Tile({ item, open, onToggle, onHover, hidden }) {
 
   return (
     <div ref={ref} className={`reel-tile ${open ? "is-open" : ""}`} onPointerEnter={() => onHover(true)} onPointerLeave={() => onHover(false)}>
-      <video ref={videoRef} src={item.video} poster={item.poster} muted loop playsInline preload="none" disablePictureInPicture aria-hidden="true" />
+      <video ref={videoRef} src={item.video} poster={near ? item.poster : undefined} muted loop playsInline preload="none" disablePictureInPicture aria-hidden="true" />
       <span className="reel-tile__cap" aria-hidden="true">
         <b>{item.title}</b>
         <span>{item.kind}</span>

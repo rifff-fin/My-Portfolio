@@ -207,8 +207,9 @@ export function createFluid(canvas, { reduced = false, getScrollVelocity = () =>
   const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, depth: false, stencil: false, antialias: false, powerPreference: "high-performance" });
   if (!gl || !gl.getExtension("EXT_color_buffer_float")) return null;
   const small = Math.min(window.innerWidth, window.innerHeight) < 700;
-  const SIM = small ? 96 : 128;
-  const DYE = small ? 512 : 900;
+  const SIM = small ? 72 : 128;
+  const DYE = small ? 448 : 900;
+  const SOLVE = small ? 12 : 20; // pressure iterations
 
   // ---------- programs ----------
   const compile = (type, src) => {
@@ -293,7 +294,7 @@ export function createFluid(canvas, { reduced = false, getScrollVelocity = () =>
   let divergence;
   let curlT;
   const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, small ? 1 : 1.5);
     const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
     const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
     if (canvas.width === w && canvas.height === h && velocity) return false;
@@ -394,7 +395,7 @@ export function createFluid(canvas, { reduced = false, getScrollVelocity = () =>
     u = bind("pressure");
     gl.uniform2f(u.texelSize, pressure.read.tx, pressure.read.ty);
     tex(u.uDivergence, 1, divergence);
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < SOLVE; i++) {
       tex(u.uPressure, 0, pressure.read);
       draw(pressure.write);
       pressure.swap();

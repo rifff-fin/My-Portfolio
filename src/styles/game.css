@@ -1728,7 +1728,8 @@ html[data-reduced] .ghud-hearts {
   position: absolute;
   z-index: 14;
   top: clamp(7.5rem, 16vh, 9rem);
-  left: 50%;
+  left: 0;
+  right: 0;
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -1741,9 +1742,9 @@ html[data-reduced] .ghud-hearts {
   background: rgba(20, 14, 30, 0.82);
   backdrop-filter: blur(8px);
   box-shadow: 0 0 30px rgba(160, 110, 255, 0.3);
+  margin: 0 auto;
   font-size: 0.88rem;
   color: #f3eaff;
-  transform: translateX(-50%);
   pointer-events: none;
 }
 
@@ -1757,9 +1758,115 @@ html[data-reduced] .ghud-hearts {
 }
 
 @media (max-width: 640px) {
+  /* above the thumb controls, clear of the stop card at the top */
   .g-tip {
-    top: 12.5rem;
+    top: auto;
+    bottom: 13.5rem;
     border-radius: 16px;
     font-size: 0.8rem;
+  }
+}
+
+/* the sound button: says what a tap does */
+.ghud-btn.ghud-sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: auto;
+  padding: 0 0.85rem;
+}
+
+.ghud-sound span {
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.ghud-sound.is-off {
+  opacity: 1;
+  border-color: rgba(255, 122, 27, 0.6);
+  color: #ffb27a;
+}
+
+/* ---------- phones: the boxes stay small, so Riff and where he stands stay in sight ---------- */
+@media (max-width: 760px) {
+  /* the stop you stand at: a slim card under the HUD, not over Riff or the thumb controls */
+  .game.is-touch .game-card {
+    top: calc(env(safe-area-inset-top) + 12.2rem);
+    bottom: auto;
+    width: calc(100% - 1.5rem);
+    gap: 0.25rem;
+    padding: 0.65rem 0.85rem 0.75rem;
+    border-radius: 14px;
+  }
+
+  .game.is-touch .game-card h2 {
+    font-size: 1rem;
+  }
+
+  .game.is-touch .game-card p {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .game.is-touch .game-card ul {
+    display: none;
+  }
+
+  .game.is-touch .game-card .g-btn {
+    justify-self: start;
+    min-height: 0;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.8rem;
+  }
+
+  /* where to: a short sheet at the bottom, the world still in view (and unblurred) above it */
+  .g-dim.is-soft {
+    place-items: end stretch;
+    padding: 0;
+    background: rgba(8, 6, 5, 0.2);
+    backdrop-filter: none;
+  }
+
+  .g-panel.g-travel {
+    width: 100%;
+    max-height: 56%;
+    margin: 0;
+    gap: 0.6rem;
+    padding: 0.9rem 0.9rem calc(0.9rem + env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0;
+  }
+
+  .g-travel .g-head {
+    font-size: 1.35rem;
+  }
+
+  .g-travel__lede {
+    display: none;
+  }
+
+  .g-travel__list {
+    gap: 0.35rem;
+  }
+
+  .g-travel .g-dest {
+    min-height: 0;
+    padding: 0.45rem 0.7rem;
+  }
+
+  .g-travel .g-dest__name b {
+    font-size: 0.88rem;
+  }
+
+  .g-travel .g-dest__name small {
+    font-size: 0.68rem;
+  }
+
+  /* talks: smaller words, the speaker still in view */
+  .game.is-touch.is-talk [class*="talk"] p {
+    font-size: 0.95rem;
   }
 }

@@ -36,13 +36,17 @@ const SECTIONS = CHAPTERS.map(({ id, label }) => ({ id, label, Section: COMPONEN
 // the film strip after the TV: these chapters ride in it, side by side (components/Strip.jsx)
 const IN_STRIP = new Set(["about", "timeline", "skills"]);
 
-
 export default function App() {
   const [loading, setLoading] = useState(true);
   // after the loader, the site itself; the game is an option on it (the landing and the dock)
   const [view, setView] = useState("site"); // "site" | "game"
   const reduced = useReduced();
   const onSite = !loading && view === "site";
+
+  // no scrolling the page behind the loader
+  useEffect(() => {
+    document.documentElement.classList.toggle("is-loading", loading);
+  }, [loading]);
 
   useEffect(() => {
     if (!onSite || reduced) return undefined;
@@ -68,9 +72,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion={reduced ? "always" : "never"}>
-      <AnimatePresence>
-        {loading && <Loader key="loader" onComplete={() => setLoading(false)} />}
-      </AnimatePresence>
+      <AnimatePresence>{loading && <Loader key="loader" onComplete={() => setLoading(false)} />}</AnimatePresence>
 
       <AnimatePresence>
         {!loading && view === "game" && (
@@ -80,37 +82,36 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {!loading && (
-        <div className="app" aria-hidden={view !== "site" ? true : undefined}>
-          <Background />
-          <Header onPlay={play} />
-          <main>
-            <section id="hero">
-              <Hero ready={onSite} onPlay={play} />
+      {/* built under the loader while it plays (not after it), so it is ready when the loader fades */}
+      <div className="app" aria-hidden={loading || view !== "site" ? true : undefined}>
+        <Background />
+        <Header onPlay={play} />
+        <main>
+          <section id="hero">
+            <Hero ready={onSite} onPlay={play} />
+          </section>
+          <Strip>
+            <section id="showreel" aria-label="Showreel">
+              <Showreel />
             </section>
-            <Strip>
-              <section id="showreel" aria-label="Showreel">
-                <Showreel />
-              </section>
-              {SECTIONS.filter((s) => IN_STRIP.has(s.id)).map(({ id, label, Section }) => (
-                <section id={id} key={id} aria-label={label} data-wide={id === "timeline" ? "1" : undefined}>
-                  <Section />
-                </section>
-              ))}
-            </Strip>
-            {SECTIONS.filter((s) => !IN_STRIP.has(s.id)).map(({ id, label, Section }) => (
-              <section id={id} key={id} aria-label={label}>
+            {SECTIONS.filter((s) => IN_STRIP.has(s.id)).map(({ id, label, Section }) => (
+              <section id={id} key={id} aria-label={label} data-wide={id === "timeline" ? "1" : undefined}>
                 <Section />
               </section>
             ))}
-            <section id="fin" aria-label="Fin">
-              <Finale />
+          </Strip>
+          {SECTIONS.filter((s) => !IN_STRIP.has(s.id)).map(({ id, label, Section }) => (
+            <section id={id} key={id} aria-label={label}>
+              <Section />
             </section>
-          </main>
-          <Footer />
-          <RiffGuide onPlay={play} active={onSite} />
-        </div>
-      )}
+          ))}
+          <section id="fin" aria-label="Fin">
+            <Finale />
+          </section>
+        </main>
+        <Footer />
+        <RiffGuide onPlay={play} active={onSite} />
+      </div>
     </MotionConfig>
   );
 }

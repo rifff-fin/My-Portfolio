@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Gamepad2, X } from "lucide-react";
 import { canWebGL } from "../utils/webgl";
+import { afterSettle } from "../lib/later";
 import { useReduced } from "../lib/motionPref";
 import "../styles/riffguide.css";
 
@@ -67,9 +68,9 @@ export default function RiffGuide({ onPlay, active = true }) {
           sceneRef.current = s;
         })
         .catch(() => {});
-    const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 400));
-    idle(start, { timeout: 1500 });
+    const cancel = afterSettle(start, 5000); // after the first screen, not with it
     return () => {
+      cancel();
       disposed = true;
       sceneRef.current?.dispose();
       sceneRef.current = null;

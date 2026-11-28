@@ -1,8 +1,9 @@
 /*
  * Riff's sound, made live with the Web Audio API (no audio files): a looping lo-fi tune
  * (Am7 – Fmaj7 – Cmaj7 – G, 96 BPM: pad, bass, an arpeggio with an echo, soft drums) and the
- * game's effects. Music and effects each have a switch, and there is one volume for both, all
- * remembered in localStorage. Browsers
+ * game's effects. The game starts muted on every visit, with one button to turn the sound on
+ * (remembered for the rest of the visit). Music and effects each have a switch and there is
+ * one volume for both, remembered in localStorage. Browsers
  * only start audio after the visitor has clicked or tapped, which they have by then.
  */
 
@@ -32,7 +33,17 @@ const readVolume = () => {
   }
 };
 
-const prefs = { music: read(KEY.music, true), sfx: read(KEY.sfx, true), volume: readVolume() };
+// muted until turned on, again on every new visit
+const readMuted = () => {
+  try {
+    return sessionStorage.getItem("riff-muted") !== "0";
+  } catch {
+    return true;
+  }
+};
+
+const prefs = { music: read(KEY.music, true), sfx: read(KEY.sfx, true), volume: readVolume(), muted: readMuted() };
+const level = () => (prefs.muted ? 0 : prefs.volume);
 const listeners = new Set();
 const emit = () => listeners.forEach((fn) => fn({ ...prefs }));
 
@@ -52,7 +63,7 @@ function ensure() {
   if (!AC) return null;
   ctx = new AC();
   master = ctx.createGain();
-  master.gain.value = prefs.volume;
+  master.gain.value = level();
   master.connect(ctx.destination);
   musicBus = ctx.createGain();
   musicBus.gain.value = prefs.music ? 0.32 : 0;
@@ -203,7 +214,19 @@ export function setVolume(v) {
   } catch {
     /* private mode */
   }
-  if (ctx) master.gain.setTargetAtTime(prefs.volume, ctx.currentTime, 0.05);
+  if (ctx) master.gain.setTargetAtTime(level(), ctx.currentTime, 0.05);
+  emit();
+}
+
+/** Sound off (the start) or on. */
+export function setMuted(on) {
+  prefs.muted = on;
+  try {
+    sessionStorage.setItem("riff-muted", on ? "1" : "0");
+  } catch {
+    /* private mode */
+  }
+  if (ctx) master.gain.setTargetAtTime(level(), ctx.currentTime, 0.05);
   emit();
 }
 

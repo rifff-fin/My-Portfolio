@@ -23,7 +23,7 @@ import {
   Gem,
 } from "lucide-react";
 import { STATIONS } from "../game/stations";
-import { getPrefs, onPrefs, setMusic, setSfx, setVolume, sfx, startMusic, stopMusic } from "../game/audio";
+import { getPrefs, onPrefs, setMusic, setMuted, setSfx, setVolume, sfx, startMusic, stopMusic } from "../game/audio";
 import { GEM, GEMS } from "../game/gems";
 import { hush, MIGHTY, speak, SPEAKERS, talkFor } from "../game/story";
 import { lockScroll } from "../lib/smoothScroll";
@@ -424,7 +424,7 @@ export default function GameMode({ onExit }) {
       } else if (p === "play") {
         if (e.key === "Escape" || e.key === "p" || e.key === "P") setPhase("pause");
         else if ((e.key === "e" || e.key === "E" || e.key === "Enter") && !onButton) act();
-        else if (e.key === "m" || e.key === "M") setMusic(!getPrefs().music);
+        else if (e.key === "m" || e.key === "M") setMuted(!getPrefs().muted);
         else if (e.key === "f" || e.key === "F") worldRef.current?.snap();
       } else if (p === "pause" && (e.key === "Escape" || e.key === "p" || e.key === "P")) setPhase("play");
       else if (p === "talk") {
@@ -582,35 +582,14 @@ export default function GameMode({ onExit }) {
           <div className="ghud__right">
             <button
               type="button"
-              className={`ghud-btn ${prefs.music ? "" : "is-off"}`}
-              onClick={() => setMusic(!prefs.music)}
-              aria-pressed={prefs.music}
-              title="Music (M)"
+              className={`ghud-btn ghud-sound ${prefs.muted ? "is-off" : ""}`}
+              onClick={() => setMuted(!prefs.muted)}
+              aria-pressed={!prefs.muted}
+              title={prefs.muted ? "Sound on (M)" : "Sound off (M)"}
             >
-              <Music size={17} aria-hidden="true" />
+              {prefs.muted ? <VolumeX size={17} aria-hidden="true" /> : <Volume2 size={17} aria-hidden="true" />}
+              <span>{prefs.muted ? "Unmute" : "Sound on"}</span>
             </button>
-            <button
-              type="button"
-              className={`ghud-btn ${prefs.sfx ? "" : "is-off"}`}
-              onClick={() => setSfx(!prefs.sfx)}
-              aria-pressed={prefs.sfx}
-              title="Sound effects"
-            >
-              <Sparkles size={17} aria-hidden="true" />
-            </button>
-            <label className="ghud-vol" title="Volume">
-              {prefs.volume > 0 ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}
-              <input
-                type="range"
-                min="0"
-                max="1"
-                step="0.05"
-                value={prefs.volume}
-                onChange={(e) => setVolume(Number(e.target.value))}
-                aria-label="Volume"
-                style={{ "--v": prefs.volume }}
-              />
-            </label>
             <button type="button" className="ghud-btn is-pause" onClick={() => setPhase("pause")} title="Pause (P / Esc)">
               <Pause size={17} aria-hidden="true" />
             </button>

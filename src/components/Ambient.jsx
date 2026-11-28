@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { canWebGL } from "../utils/webgl";
 import { ScrollTrigger } from "../lib/gsap";
+import { afterSettle } from "../lib/later";
 import "../styles/ambient.css";
 
 /*
@@ -10,14 +11,12 @@ import "../styles/ambient.css";
  */
 const HAS_GL = canWebGL();
 document.documentElement.classList.toggle("dust", HAS_GL);
-// start fetching the engine (and three.js) now, while the loader runs
-const dustModule = HAS_GL ? import("../space/dust") : null;
-dustModule?.catch(() => {}); // a failure is handled where the engine starts
 
 /**
  * Behind the whole site: plain charcoal with a film grain (the look of sandrabamboo.com), and
  * the dust engine's canvas (space/dust.js, three.js), which draws the shapes at the journey's
- * stops. It loads once the page is idle and fades in.
+ * stops. It (and three.js) loads once the visitor starts moving, or after a few seconds, and
+ * fades in: its first stop is far down the page, and the first screen comes first.
  */
 export function Background() {
   const glRef = useRef(null);
@@ -26,11 +25,11 @@ export function Background() {
   useEffect(() => {
     let stopDust = null;
     let disposed = false;
+    let cancel = null;
     if (HAS_GL) {
-      const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 200));
-      idle(
+      cancel = afterSettle(
         () =>
-          dustModule
+          import("../space/dust")
             .then(({ createDust }) => createDust(glRef.current))
             .then((stop) => {
               if (disposed) return stop();
@@ -41,10 +40,11 @@ export function Background() {
               document.documentElement.classList.remove("dust");
               ScrollTrigger.refresh();
             }),
-        { timeout: 600 }
+        5000
       );
     }
     return () => {
+      cancel?.();
       disposed = true;
       stopDust?.();
     };
